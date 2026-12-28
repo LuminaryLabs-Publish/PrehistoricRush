@@ -1,3 +1,5 @@
+import {courseDressing} from "../../render/tour-view.js";
+import { createRaceFieldView } from "../../render/race-field-view.js";
 import { applyCreaturePoseDamped, createCreatureMesh } from "../../render/three-procedural-creature.js";
 import { createThreePrebuiltRacerModel } from "../../render/three-prebuilt-racer-model.js";
 import { createThreePrebuiltTreeModel } from "../../render/three-prebuilt-tree-model.js";
@@ -195,9 +197,11 @@ function createTerrainPatch(THREE, world, patchX, patchZ, material) {
   geometry.translate((patchX + 0.5) * size, 0, (patchZ + 0.5) * size);
   const position = geometry.attributes.position;
   const colors = new Float32Array(position.count * 3);
-  const low = new THREE.Color(0x355f2d);
-  const high = new THREE.Color(0x6e7650);
-  const wet = new THREE.Color(0x2b4a2c);
+  const swatch={
+    "desert-plains":[0xcb8140,0xffcd71,0xab642b],"swamp-basin":[0x285544,0x6f9356,0x214f51],
+    "volcanic-highlands":[0x493943,0x946451,0x322e40],"coastal-jungle":[0x31855a,0x98ae5d,0x26675a]
+  }[world.recipe?.id]||[0x355f2d,0x6e7650,0x2b4a2c];
+  const [low,high,wet]=swatch.map(rgb=>new THREE.Color(rgb));
   const color = new THREE.Color();
 
   for (let index = 0; index < position.count; index += 1) {
@@ -403,12 +407,21 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
   const prebuiltTreePreparations = new Map();
   const terrainMaterial = createTerrainMaterial(THREE);
   const terrainPatches = new Map();
+  // Hold the nine opening meshes for a clean retry, even from the other end of the valley.
+  const startingTerrain = new Map();
   function ensureTerrain(state = {}, maximumNewPatches = Infinity) {
     const activePlan = createCenteredPatchPlan(state, { size: FOUNDATION_TERRAIN_PATCH_SIZE, radius: FOUNDATION_TERRAIN_ACTIVE_RADIUS, prefix: "foundation-terrain" });
     const retainedIds = new Set(createCenteredPatchPlan(state, { size: FOUNDATION_TERRAIN_PATCH_SIZE, radius: FOUNDATION_TERRAIN_RETAIN_RADIUS, prefix: "foundation-terrain" }).map((entry) => entry.id));
     let created = 0;
     for (const entry of activePlan) {
       if (terrainPatches.has(entry.id)) continue;
+      const openingMesh = startingTerrain.get(entry.id);
+      if (openingMesh) {
+        openingMesh.visible = !denseWorldGPUActive;
+        terrainPatches.set(entry.id, openingMesh);
+        scene.add(openingMesh);
+        continue;
+      }
       if (created >= maximumNewPatches) break;
       const mesh = createTerrainPatch(THREE, world, entry.x, entry.z, terrainMaterial);
       mesh.visible = !denseWorldGPUActive;
@@ -420,7 +433,7 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
       if (retainedIds.has(id)) continue;
       terrainPatches.delete(id);
       scene.remove(mesh);
-      mesh.geometry?.dispose?.();
+      if (!startingTerrain.has(id)) mesh.geometry?.dispose?.();
     }
   }
 
@@ -428,13 +441,14 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
   const terrainStartedAt = performance.now();
   const initialFoundationPatchCount = 9;
   for (let patchIndex = 0; patchIndex < initialFoundationPatchCount; patchIndex += 1) {
-    ensureTerrain({ x: 0, z: 0 }, 1);
+    ensureTerrain(gameplay.readState(), 1);
     onProgress(0.08 + ((patchIndex + 1) / initialFoundationPatchCount) * 0.06, `Preparing starting terrain ${patchIndex + 1}/${initialFoundationPatchCount}`);
     surface.renderLoadingFrame?.();
     if (patchIndex + 1 < initialFoundationPatchCount) await yieldRenderingStartupFrame();
   }
   const initialTerrainMs = performance.now() - terrainStartedAt;
 
+  if (gameplay.field) for (const [id,mesh] of terrainPatches) startingTerrain.set(id,mesh);
   const hemisphere = new THREE.HemisphereLight(0xe1f2cf, 0x2c3d25, 1.5);
   const sun = new THREE.DirectionalLight(0xffdda0, 2.6);
   sun.position.set(-30, 55, -20);
@@ -469,6 +483,7 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
   let cinematicGround = null;
   let playerMesh = null;
   let prebuiltRacer = null;
+  let fieldView = null, landmarks=null;
   let playerModelStatus = diagnosticFoundationOnly ? "disabled" : "procedural-fallback";
   let abilityPulse = null;
   let speedWake = null;
@@ -531,6 +546,11 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
       if (!playerMesh) playerMesh = createCreatureMesh(THREE, racerBody);
       playerMesh.name = resolvedRacerPresentation.meshName;
       scene.add(playerMesh);
+      if (gameplay.field) {
+        onProgress(0.18, "Gathering the 12 racers");
+        landmarks=courseDressing(THREE,scene,gameplay.field,world,false);
+        fieldView = await createRaceFieldView(THREE, scene, gameplay.field, world, playerMesh);
+      }
       abilityPulse = new THREE.Mesh(
         new THREE.RingGeometry(0.7, 0.82, 48),
         new THREE.MeshBasicMaterial({ color: resolvedRacerPresentation.accent, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
@@ -851,7 +871,7 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
       if (playerMesh) {
         playerMesh.position.set(state.x, state.y + state.jumpHeight + resolvedRacerPresentation.rootOffsetY, state.z);
         playerMesh.rotation.y = state.yaw;
-        if (prebuiltRacer) prebuiltRacer.update(state, dt);
+        if (prebuiltRacer) prebuiltRacer.update(state.status === "grid" || state.status === "finished" ? {speed:0} : state, dt);
         else if (creatureApi?.createPose) {
           const turn = Math.max(-1, Math.min(1, Number(state.steer ?? 0))) * resolvedRacerPresentation.turnScale;
           const pose = creatureApi.createPose(racerBody.id, {
@@ -872,6 +892,7 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
         abilityPulse.scale.setScalar(1 + progress * 4.2);
         abilityPulse.material.opacity = active ? Math.max(0.12, 0.82 * (1 - progress)) : 0;
       }
+      landmarks?.update();fieldView?.draw(dt);
       treeFidelity?.update(state, dt);
       syncFidelityState();
       cinematicGround?.update(state, dt);
@@ -914,6 +935,9 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
   const playableRendererMs = performance.now() - renderStartedAt;
   globalThis.addEventListener?.("pagehide", () => {
     workerStreaming?.dispose();
+    landmarks?.dispose();fieldView?.dispose();
+    for (const [id,mesh] of startingTerrain) if (!terrainPatches.has(id)) mesh.geometry.dispose();
+    startingTerrain.clear();
     prebuiltRacer?.dispose();
     for (const effect of [abilityPulse, speedWake, pickupPulse]) {
       effect?.geometry?.dispose?.();
@@ -935,6 +959,7 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
       denseWorldPresentation: denseWorldGPUActive ? "nexus-webgpu" : "three-webgl2",
       racerId: resolvedRacerPresentation?.racerId ?? null,
       playerPresentation: playerMesh ? (prebuiltRacer ? `prebuilt-glb-${resolvedRacerPresentation.racerId}` : resolvedRacerPresentation.snapshotName) : diagnosticFoundationOnly ? "disabled-for-diagnostic" : "unavailable",
+      opponents: fieldView?.snapshot() ?? [],
       playerModelStatus,
       playerAnimationClips: prebuiltRacer?.animations ?? [],
       abilityEffectVisible: Boolean(abilityPulse?.visible),

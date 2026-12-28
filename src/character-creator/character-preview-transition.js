@@ -42,7 +42,7 @@ export function createCharacterPreviewTransition(options) {
     throw new TypeError("Preview transition dependencies are required.");
   }
   const articulatedMotion = engine.n.articulatedMotion;
-  const coreCharacter = engine.coreCharacter ?? engine.n.coreCharacter;
+  const coreCharacter = engine.n.character ?? engine.coreCharacter ?? engine.n.coreCharacter;
   if (!articulatedMotion || !coreCharacter) throw new Error("Character preview domains did not install.");
 
   function compose(profile) {

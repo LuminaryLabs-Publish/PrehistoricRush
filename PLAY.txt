@@ -1,0 +1,39 @@
+PREHISTORIC RUSH
+Luminary Labs · Nexus (Monarch) Engine 0.0.7 · Pass 9
+
+Extract the whole archive. In that folder run python3 play.py
+(or py play.py on Windows). Open the printed local address in a WebGL2
+browser. For local PeerJS rooms also install Node.js before starting.
+The bundled PeerServer needs no npm install. The server binds to loopback.
+Opening index.html as a file will block JavaScript modules.
+
+Choose one of twelve racers, then a course or Valley Cup. Join multiplayer
+finds the first open room on this course. Wait for the group, then press
+Ready. Empty seats race as AI. Seven original human votes settle a full
+room. A tie holds the last agreed checkpoint and retries the disputed block.
+A single browser can use several separate profiles or tabs.
+
+Steer with A and D or left and right. Hold W or up to sprint. Release to
+recover stamina. Space jumps and E uses your skill. Draft behind rivals.
+The center is safe. Use blue arrows for a speed boost with a clear lane
+ahead. Green pads restore stamina. The marked obstacle rewards a jump or
+a well-timed sprint through loose sand. Read the pulse of the vent or the
+tide before taking the inside shortcut. You can always take the free line.
+Escape or Pause suspends solo play. Enter restarts a solo race, advances
+scored cup events or requests a rematch. Change sound and motion in Guide
+& settings. The first gesture on the race page enables audio.
+
+The launcher keeps port 8773 by default. Saves belong to this browser
+and address. Use --port N to choose a different port if busy. Returning
+to Valley Cup continues an unfinished season. Finish all five races to
+earn amber trim. All twelve racers start unlocked.
+
+Internet play depends on signaling, NAT traversal and browser support.
+The optional --public-rooms switch uses public PeerJS signaling. The
+local trial does not establish cross-network operation. No relay is bundled.
+
+Art, racer data and world designs from the Prehistoric Rush project.
+Original canopy loop generated with Sound. Event cues use Web Audio.
+Engine and Three.js notices are under vendor/monarch-ca2a2584b3d1.
+PeerJS license is under vendor/peerjs-1.5.5 and server dependency notices
+are in tools/rooms/NOTICES.txt.

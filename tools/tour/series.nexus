@@ -1,0 +1,14 @@
+{
+  "id":"islandTour","version":"2",
+  "inputs":{"world":"string","variant":"number"},
+  "outputs":{"stage":"data","dressing":"array","track":"data","review":"data"},
+  "steps":[
+    {"id":"land","use":"terrain","version":"2","bind":{"world":"input.world"}},
+    {"id":"road","use":"course","version":"2","bind":{"terrain":"land.recipe"}},
+    {"id":"race","use":"hazards","version":"2","bind":{"terrain":"land.recipe","route":"road.track","variant":"input.variant"}},
+    {"id":"schedule","use":"events","version":"2","bind":{"base":"race.stage","variant":"input.variant"}},
+    {"id":"art","use":"scenery","version":"2","bind":{"stage":"schedule.stage","variant":"input.variant"}},
+    {"id":"reviewed","use":"review","version":"2","bind":{"stage":"schedule.stage","track":"road.track","dressing":"art.dressing"}}
+  ],
+  "publish":{"stage":"schedule.stage","dressing":"art.dressing","track":"road.track","review":"reviewed.report"}
+}

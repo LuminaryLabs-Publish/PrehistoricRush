@@ -26,6 +26,7 @@ export function createPrehistoricRushPlayerImplementation(options = {}) {
   }
   const resolvedProfile = profileWithLegacyConfig(profile, config);
   return createPrehistoricRushRacerImplementation({
+    initialState: options.course?.startingGrid,
     ...rest,
     engine,
     profile: resolvedProfile,

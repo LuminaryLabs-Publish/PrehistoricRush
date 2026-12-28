@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import {listRacerProfiles} from "../src/racers/racer-catalog.js";
+import {begin,load,commit,standings,save,circuit,points} from "../src/shared/championship.js";
+const data=new Map();
+globalThis.localStorage={getItem:key=>data.get(key),setItem:(key,v)=>data.set(key,v)};
+const ids=listRacerProfiles({playableOnly:true}).map(p=>p.id);
+const [a,b]=ids;
+const row=order=>order.map((id,i)=>[id,140+i]);
+const original=row(ids),swapped=row([b,a,...ids.slice(2)]);
+const tie=standings([{results:original},{results:swapped}]);
+assert.equal(tie[0].id,[a,b].sort()[0]);
+swapped[0][1]-=.004;
+assert.equal(standings([{results:original},{results:swapped}])[0].id,b);
+assert.equal(points.length,12);assert.equal(points[11],1);
+assert.match(begin(a),/round=0/);
+const cup=load().cup.id;
+for(const [round,world] of circuit.entries()){
+  assert.equal(load().cup.racer,a);
+  assert.ok(begin(b).includes('racer='+a));
+  const input={results:original,round,world,cup,racer:a};
+  const out=commit(input);
+  assert.ok(out.next.includes(round===4?'standings':'round='+(round+1)));
+  const receipt=load();
+  assert.match(commit(input).message,/Already/);
+  assert.deepEqual(load(),receipt);
+}
+assert.equal(load().cups,1);assert.equal(load().medals,1);
+assert.equal(Object.keys(load().bests).length,5);
+assert.equal(standings(load().cup.events)[0].points,125);
+begin(b);
+assert.equal(load().cup.racer,b);assert.notEqual(load().cup.id,cup);
+assert.throws(()=>commit({world:circuit[2],racer:a,results:original.slice(0,10)}));
+assert.throws(()=>commit({world:circuit[2],racer:a,results:Array(12).fill(original[0])}));
+assert.doesNotThrow(()=>{const p=load();p.settings.sound=false;save(p)});
+assert.equal(load().settings.sound,false);
+console.log("Five events, resume, 12 places, time and ID ties, stale URLs, repeat scoring, records, medals, new cup and invalid results passed.");
+
+const current="rush.championship.1",known=load();
+data.set(current,"not valid JSON");assert.deepEqual(load(),known);
+assert.deepEqual(JSON.parse(data.get(current)),known);
+data.set(current,'{"cup":{"events":[1]}}');assert.deepEqual(load(),known);
+const set=localStorage.setItem;
+localStorage.setItem=()=>{throw Error("quota")};
+const changed=load();changed.settings.steady=true;
+assert.equal(save(changed),false);assert.equal(load().settings.steady,true);
+assert.equal(begin(a),null);localStorage.setItem=set;
+assert.match(begin(b),/round=0/);assert.ok(load().settings.steady);
+console.log("Damaged JSON, invalid event, temporary quota failure and safe retry passed.");

@@ -39,7 +39,7 @@ try {
   assert.equal(state.rendering.treeFidelityError, null, "background Tree Fidelity must not fail during playable startup");
   assert.ok(state.rendering.terrainPatchCount >= 9, "playable terrain uses the local 3x3 Foundation ring");
   assert.ok(state.rendering.terrainPatchCount <= 25, "startup must not recreate the old full-world terrain mesh");
-  assert.equal(state.versions.nexus, "main", "production intentionally follows NexusEngine/main");
+  assert.equal(state.versions.nexus, "0.0.7", "production uses the pinned Monarch build");
   assert.ok(state.versions.nexusValidatedCommit, "production records the exact validated Nexus SHA");
   assert.ok(state.compute?.selected?.backend, "Compute Host must select an execution backend");
   assert.deepEqual(pageErrors, [], "production game must have no page errors");

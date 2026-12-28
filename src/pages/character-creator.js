@@ -207,32 +207,26 @@ function stagedBounds(localBounds, mesh) {
 }
 
 async function startShowcase() {
-  const [NexusEngine, SeedModule, CreatureModule, THREE] = await Promise.all([
+  const [NexusEngine, Actor, Simulation, Motion, Presentation, Camera, CreatureModule, THREE] = await Promise.all([
     import(RUNTIME_URLS.nexus),
-    import(RUNTIME_URLS.seedKit),
+    import(RUNTIME_URLS.nexusActor),
+    import(RUNTIME_URLS.nexusSimulationRuntime),
+    import(RUNTIME_URLS.nexusMotionDomain),
+    import(RUNTIME_URLS.nexusPresentation),
+    import(RUNTIME_URLS.nexusCameraFraming),
     import(RUNTIME_URLS.creatureKit),
     import(RUNTIME_URLS.three)
   ]);
-  const required = [
-    NexusEngine?.createRealtimeGame,
-    NexusEngine?.createCoreCreatureDomain,
-    NexusEngine?.createCoreCharacterDomain,
-    NexusEngine?.createCoreMotionDomain,
-    NexusEngine?.createCoreCameraFramingKit,
-    SeedModule?.createSeedKit,
-    CreatureModule?.createProceduralCreatureBodyKit,
-    THREE?.WebGLRenderer
-  ];
-  if (required.some((entry) => typeof entry !== "function")) throw new Error("Preview modules did not load.");
-
-  const engine = NexusEngine.createRealtimeGame({
+  const engine = NexusEngine.createEngine({
     kits: [
-      ...NexusEngine.createCoreCreatureDomain(),
-      ...NexusEngine.createCoreCharacterDomain(),
-      ...NexusEngine.createCoreMotionDomain(),
-      NexusEngine.createCoreCameraFramingKit(),
-      SeedModule.createSeedKit({ seed: draft.creature.seed }),
-      CreatureModule.createProceduralCreatureBodyKit({ creatures: [draft.creature] })
+      Actor.createActorRegistryKit(),
+      Actor.createCreatureKit(),
+      Actor.createCharacterKit(),
+      Simulation.createSimulationKit({ resolution: true }),
+      ...Motion.createMotionDomain(),
+      ...Presentation.createPresentationDomain(),
+      Camera.createCameraFramingKit(),
+      CreatureModule.createProceduralCreatureBodyKit({ seed: draft.creature.seed, creatures: [draft.creature], requires: [] })
     ]
   });
   const creatureApi = engine.n.proceduralCreatureBody;

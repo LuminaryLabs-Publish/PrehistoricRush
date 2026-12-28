@@ -99,7 +99,7 @@ export function resolvePrehistoricVisualQuality(locationLike = globalThis.locati
   const explicitProfile = requestedProfile(locationLike);
   const id = explicitProfile ?? automaticProfile(environment, rendererIdentity);
   const profile = PREHISTORIC_VISUAL_QUALITY_PROFILES[id];
-  let rendererPreference = profile.preferUnifiedWebGPU ? "webgpu" : "webgl2";
+  let rendererPreference = profile.preferUnifiedWebGPU && !isSoftwareRenderer(rendererIdentity) ? "webgpu" : "webgl2";
   try {
     const url = new URL(locationLike?.href ?? String(locationLike ?? ""), "https://prehistoric-rush.local/");
     const explicitRenderer = String(url.searchParams.get("renderer") ?? "").toLowerCase();

@@ -3,7 +3,8 @@ import { createPlayerArticulatedRig } from "./player-articulation.js";
 const clone = (value) => value === undefined ? undefined : structuredClone(value);
 
 function requireApi(engine, name) {
-  const api = engine?.[name] ?? engine?.n?.[name];
+  const domain = { coreCreature: "creature", coreCharacter: "character", corePlayer: "player" }[name] ?? name;
+  const api = engine?.n?.[domain] ?? engine?.[name] ?? engine?.n?.[name];
   if (!api) throw new TypeError(`PrehistoricRush player-character composition requires ${name}.`);
   return api;
 }

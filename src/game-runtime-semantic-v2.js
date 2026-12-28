@@ -1,4 +1,8 @@
-import { NEXUS_COMMIT, RUNTIME_URLS } from "./shared/runtime-versions.js";
+import {raceCompanion} from "./pages/race-companion.js";
+import {load as loadProgress} from "./shared/championship.js";
+import { createRaceField } from "./domains/prehistoric-rush/race-field.js";
+import { createRaceHud } from "./pages/race-hud.js";
+import { NEXUS_REF, NEXUS_COMMIT, RUNTIME_URLS } from "./shared/runtime-versions.js";
 import { loadPlayerCharacterProfile } from "./shared/player-character-store.js";
 import { getPrehistoricRushWorldRecipe, resolvePrehistoricRushWorldId } from "./domains/prehistoric-rush/world-recipes.js";
 import { createPrehistoricRushCoreKits } from "./domains/prehistoric-rush/core-assembly.js";
@@ -70,7 +74,7 @@ function yieldStartupFrame() {
 }
 
 setLoading(0.04, "Loading Nexus semantic domains");
-const [Nexus, Runtime, Actor, Spatial, Interaction, SimulationRuntime, Motion, Physics, Asset, ObjectDomain, World, FoundationSampling, Presentation, Graphics, Animation, Render, Compute, CreatureModule, THREE] = await measureStartupAsync("domainImports", () => Promise.all([
+const [Nexus, Runtime, Actor, Spatial, Interaction, SimulationRuntime, Motion, Physics, Asset, ObjectDomain, World, FoundationSampling, Presentation, Camera, RenderBatch, Animation, Render, Compute, CreatureModule, THREE] = await measureStartupAsync("domainImports", () => Promise.all([
   import(RUNTIME_URLS.nexus),
   import(RUNTIME_URLS.nexusRuntime),
   import(RUNTIME_URLS.nexusActor),
@@ -84,7 +88,8 @@ const [Nexus, Runtime, Actor, Spatial, Interaction, SimulationRuntime, Motion, P
   import(RUNTIME_URLS.nexusWorld),
   import(RUNTIME_URLS.nexusFoundationSampling),
   import(RUNTIME_URLS.nexusPresentation),
-  import(RUNTIME_URLS.nexusGraphics),
+  import(RUNTIME_URLS.nexusCameraFraming),
+  import(RUNTIME_URLS.nexusRenderBatch),
   import(RUNTIME_URLS.nexusAnimation),
   import(RUNTIME_URLS.nexusRender),
   import(RUNTIME_URLS.nexusCompute),
@@ -92,7 +97,7 @@ const [Nexus, Runtime, Actor, Spatial, Interaction, SimulationRuntime, Motion, P
   import(RUNTIME_URLS.three)
 ]));
 if (typeof Compute.createComputeHost !== "function" || typeof Compute.createJavaScriptComputeProvider !== "function") {
-  throw new Error("Nexus Compute Host is unavailable from NexusEngine/main.");
+  throw new Error("Nexus Compute Host is unavailable from the pinned Monarch runtime.");
 }
 
 const computeProviders = [Compute.createJavaScriptComputeProvider({ id: "prehistoric-rush-javascript-compute", priority: 10 })];
@@ -110,10 +115,25 @@ const computeSelection = computeHost.selectProvider({ preferredBackends: ["webgp
 
 setLoading(0.12, "Composing Prehistoric Rush");
 const Simulation = Object.freeze({ ...SimulationRuntime, ...Motion, ...Physics });
-const modules = { Nexus, Runtime, Actor, Spatial, Interaction, Simulation, Asset, Object: ObjectDomain, World, Presentation, Graphics, Animation, Render };
+const modules = { Nexus, Runtime, Actor, Spatial, Interaction, Simulation, Asset, Object: ObjectDomain, World, Presentation, Camera, RenderBatch, Animation, Render };
 const worldRecipe = getPrehistoricRushWorldRecipe(resolvePrehistoricRushWorldId());
 const requestedRacerId = loadSelectedRacerId(globalThis.location);
-const racerProfile = resolvePlayableRacerProfile(requestedRacerId);
+let room=null;
+if(runtimeSearch.get("online")==="1"&&!diagnosticFoundationOnly){
+  try{
+    const {joinValley}=await import("./network/valley-room.js");
+    room=await joinValley(resolvePlayableRacerProfile(requestedRacerId).id,text=>setLoading(0.13,text), worldRecipe);
+  }catch(error){
+    statusNode.style.pointerEvents="auto";
+    statusNode.textContent=error.message+" ";
+    const a=document.createElement("a");a.href="./menu.html";a.textContent="Return to menu";a.style.color="#ffd15c";statusNode.appendChild(a);
+    await new Promise(()=>{});
+  }
+}
+const map=room&&runtimeSearch.get("view")==="map"?await import("./render/valley-map.js"):null;
+const useTour=!map&&!diagnosticFoundationOnly&&runtimeSearch.get("view")==="tour";
+const tour=useTour?await import("./render/tour-view.js"):null;
+const racerProfile = resolvePlayableRacerProfile(room?.racer??requestedRacerId);
 const racerModelVariant = racerProfile.id === "triceratops" && runtimeSearch.get("model") === "reviewed-candidate"
   ? "reviewed-candidate"
   : "production";
@@ -169,8 +189,8 @@ globalThis.addEventListener?.("unhandledrejection", onStartupRejection);
 
 startup.working("renderer", 0, "Creating the WebGL canvas");
 setLoading(startup.getDescriptor().progress, "Preparing renderer");
-const renderSurface = measureStartup("rendererSurfaceCreation", () => createPrehistoricRushRenderSurface(THREE, { host }));
-startup.ready("renderer", { canvas: true, backend: "webgl2" }, "Renderer and canvas ready");
+const renderSurface = map?map.mapSurface(host):tour?tour.compactSurface(THREE,host):measureStartup("rendererSurfaceCreation", () => createPrehistoricRushRenderSurface(THREE, { host }));
+startup.ready("renderer", { canvas: true, backend: map?"map":"webgl2" }, "Renderer and canvas ready");
 await yieldStartupFrame();
 
 startup.working("playable-assets", 0, "Loading playable assets: 0/4");
@@ -202,8 +222,8 @@ const course = measureStartup("courseConstruction", () => createPrehistoricRushC
 startup.ready("course", { sampleCount: course.snapshot?.().samples?.length ?? null }, "Route ready");
 await yieldStartupFrame();
 
-startup.working("world", 0, "Projecting Jurassic world features");
-setLoading(startup.getDescriptor().progress, "Projecting Jurassic world features");
+startup.working("world", 0, "Shaping "+worldRecipe.name);
+setLoading(startup.getDescriptor().progress, "Shaping "+worldRecipe.name);
 const world = measureStartup("worldConstruction", () => createPrehistoricRushWorldImplementation({ engine, World, FoundationSampling, recipe: worldRecipe, cellSize: 96 }));
 startup.ready("world", { worldId: worldRecipe.id, revision: worldRecipe.revision }, "World semantics ready");
 await yieldStartupFrame();
@@ -213,7 +233,17 @@ setLoading(startup.getDescriptor().progress, "Installing selected racer");
 measureStartup("playerActorInstallation", () => installPrehistoricRushPlayerActor(engine, { profile: racerProfile }));
 const player = measureStartup("playerConstruction", () => createPrehistoricRushPlayerImplementation({ engine, course, world, profile: racerProfile }));
 startup.working("player", 0.7, "Preparing race rules");
-const gameplay = measureStartup("gameplayConstruction", () => createPrehistoricRushGameplayImplementation({ player, course, world, goalDistance: worldRecipe.runtime.goalDistance }));
+const goalDistance = worldRecipe.runtime.goalDistance;
+const field = !diagnosticFoundationOnly
+  ? createRaceField({engine, course, world, player, goalDistance, rotation:room?room.report().rotation:runtimeSearch.has("cup")?Number(runtimeSearch.get("round")||0)*5%12:null}) : null;
+const gameplay = measureStartup("gameplayConstruction", () => createPrehistoricRushGameplayImplementation({ player, course, world, goalDistance, field }));
+function restartRace(){
+  if(room){const p=room.report().phase;if(p==="lobby"||p==="results")room.ready();}
+  else if(!companion?.advance())gameplay.start();
+}
+const raceHud = field ? createRaceHud(field, rosterDetails, restartRace, worldRecipe) : null;
+const roomHud=room?(await import("./pages/room-hud.js")).createRoomHud(room,field,worldRecipe):null;
+const companion=field?raceCompanion(field,room,runtimeSearch,rosterDetails):null;
 startup.ready("player", { racerId: racerProfile.id }, "Player and gameplay ready");
 engine.n.prehistoricRush.bindCompute({ computeHost, selection: computeSelection });
 await yieldStartupFrame();
@@ -232,7 +262,7 @@ const racerPresentation = Object.freeze({
 startup.working("foundation", 0, "Committing visible Foundation terrain");
 setLoading(startup.getDescriptor().progress, "Preparing starting area");
 let foundationStartupProgressActive = true;
-const rendering = await measureStartupAsync("rendererStartup", () => createPrehistoricRushRenderingImplementation(THREE, {
+const rendering = map?map.createMapView(THREE,{renderSurface,gameplay,world}):tour?await tour.createTourView(THREE,{surface:renderSurface,field,world,assets:assetSession}):await measureStartupAsync("rendererStartup", () => createPrehistoricRushRenderingImplementation(THREE, {
   host,
   world,
   course,
@@ -267,17 +297,17 @@ const framing = engine.n.cameraFraming.create({
 });
 document.body.dataset.racerId = racerProfile.id;
 const reducedMotionQuery = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)") ?? null;
-let reducedMotion = Boolean(reducedMotionQuery?.matches);
+let reducedMotion = Boolean(loadProgress().settings.steady||reducedMotionQuery?.matches);
 const cameraMotion = {
   fov: racerProfile.camera.verticalFov,
   runId: null
 };
 const cameraResponseOptions = {
-  movement: racerProfile.movement,
+  movement: field ? { ...racerProfile.movement, boostSpeed: field.human.pace[1] } : racerProfile.movement,
   camera: { ...racerProfile.camera, jumpNormalization: racerProfile.presentation.jumpNormalization }
 };
 const syncReducedMotion = () => {
-  reducedMotion = Boolean(reducedMotionQuery?.matches);
+  reducedMotion = Boolean(loadProgress().settings.steady||reducedMotionQuery?.matches);
   document.documentElement.dataset.prehistoricReducedMotion = reducedMotion ? "true" : "false";
 };
 syncReducedMotion();
@@ -288,19 +318,31 @@ let right = false;
 let boost = false;
 let lastSteer = 0;
 let lastBoost = false;
+  function pollControls(){
+  const steer = (left ? 1 : 0) - (right ? 1 : 0);
+  if (steer !== lastSteer || boost !== lastBoost) {
+    gameplay.setInput({ steer, boost });
+    lastSteer = steer;
+    lastBoost = boost;
+  }
+  }
+
 addEventListener("keydown", (event) => {
+  if(companion?.paused)return;
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space", "KeyE"].includes(event.code)) event.preventDefault();
   if (["KeyA", "ArrowLeft"].includes(event.code)) left = true;
   if (["KeyD", "ArrowRight"].includes(event.code)) right = true;
   if (["KeyW", "ArrowUp"].includes(event.code)) boost = true;
+  pollControls();
   if (event.code === "Space") gameplay.setInput({ jump: true });
   if (event.code === "KeyE") gameplay.setInput({ ability: true });
-  if (event.code === "Enter") gameplay.start();
+  if (event.code === "Enter" && !event.repeat && !event.target.closest?.("button,a")) { restartRace(); last = performance.now(); }
 });
 addEventListener("keyup", (event) => {
   if (["KeyA", "ArrowLeft"].includes(event.code)) left = false;
   if (["KeyD", "ArrowRight"].includes(event.code)) right = false;
   if (["KeyW", "ArrowUp"].includes(event.code)) boost = false;
+  pollControls();
 });
 addEventListener("blur", () => {
   left = false; right = false; boost = false;
@@ -332,6 +374,9 @@ function cameraFrame(state, dt) {
     reducedMotion
   });
   if (cameraMotion.runId !== state.runId) {
+    cameraMotion.pack = 1;
+    cameraMotion.lift = 0;
+    cameraMotion.lead = 0;
     cameraMotion.runId = state.runId;
     cameraMotion.fov = racerProfile.camera.verticalFov;
   }
@@ -351,13 +396,45 @@ function cameraFrame(state, dt) {
   cameraRequest.camera.preferredDirection[1] = racerProfile.camera.preferredDirection[1];
   cameraRequest.camera.preferredDirection[2] = -Math.cos(state.yaw);
   cameraRequest.deltaTime = dt;
+  if (field) {
+    const hero = field.human;
+    let pressure = 0;
+    for (const rival of field.rivals) {
+      const ahead = rival.track.metres - hero.track.metres;
+      if (rival.finish != null || ahead < -4 || ahead > 16) continue;
+      const tall = rival.profile.id === "brachiosaurus";
+      pressure += (tall ? 0.7 : 0.22) * Math.min(1, (16 - ahead) / 8);
+    }
+    cameraMotion.pack = smoothCameraValue(cameraMotion.pack, reducedMotion ? 0.55 : Math.min(1,pressure), dt, 3);
+    cameraMotion.lift = smoothCameraValue(cameraMotion.lift, Math.min(3.8,state.jumpHeight * 0.66), dt, 8);
+    cameraMotion.lead = smoothCameraValue(cameraMotion.lead, response.turnLead, dt, 4.5);
+  }
   const frame = framing.update(cameraRequest);
   const subjectCenter = [state.x, state.y + racerProfile.camera.height * 0.55, state.z];
   const distanceRange = Math.max(0, racerProfile.camera.minimumDistance - racerProfile.camera.closeDistance);
   const chaseDistance = racerProfile.camera.closeDistance + (reducedMotion ? 0 : response.speed01 * distanceRange * 0.4);
   const chasePosition = resolveCloseChasePosition(frame.position, subjectCenter, chaseDistance);
+  if(room||tour){
+    // A render frame can skip several simulation ticks. Keep the camera
+    // anchored to the local runner instead of chasing an obsolete focus point.
+    const tilt=0.44;
+    const back=Math.sqrt(1-tilt*tilt)*chaseDistance;
+    chasePosition[0]=state.x-Math.sin(state.yaw)*back;
+    chasePosition[1]=subjectCenter[1]+tilt*chaseDistance;
+    chasePosition[2]=state.z-Math.cos(state.yaw)*back;
+  }
   const position = resolveCameraTerrainClearance(chasePosition, world.sampleElevation, 2.2);
-  const target = frame.target && typeof frame.target.length === "number" ? Array.from(frame.target) : frame.target;
+  if (field) {
+    // Give the grid additional vertical separation, then ease into chase position.
+    const opening = Math.max(0, 1 - field.clock/3.5);
+    const reveal = reducedMotion ? 0 : opening*opening*(3-2*opening);
+    const bend= Math.min(1,Math.abs(cameraMotion.lead)*2);
+    const pullBack = 1.06*cameraMotion.pack + 1.18*reveal + (reducedMotion?0:0.55*bend);
+    position[1] += 1.18 + 1.77*cameraMotion.pack + 1.52*reveal + cameraMotion.lift;
+    position[0] -= Math.sin(state.yaw)*pullBack;
+    position[2] -= Math.cos(state.yaw)*pullBack;
+  }
+  const target = room||tour ? [...subjectCenter] : frame.target && typeof frame.target.length === "number" ? Array.from(frame.target) : frame.target;
   if (Array.isArray(target)) {
     const routeSamples = course?.route?.samples ?? [];
     const routeSampleOffset = Math.max(1, Math.round(lookAhead / 2.5));
@@ -374,15 +451,18 @@ function cameraFrame(state, dt) {
     target[0] += focusDx / focusLength * targetLead;
     target[2] += focusDz / focusLength * targetLead;
     target[1] += response.targetLift;
-    target[0] += Math.cos(state.yaw) * response.turnLead;
-    target[2] -= Math.sin(state.yaw) * response.turnLead;
+    if (field) target[1] += cameraMotion.lift + 0.36*cameraMotion.pack;
+    const turnLead = field ? cameraMotion.lead : response.turnLead;
+    target[0] += Math.cos(state.yaw) * turnLead;
+    target[2] -= Math.sin(state.yaw) * turnLead;
   }
   const { near: _subjectNear, far: _subjectFar, ...worldFrame } = frame;
   return { ...worldFrame, position, target, fov: cameraMotion.fov, speed01: response.speed01, sprint01: response.sprint01, jump01: response.jump01 };
 }
 
-measureStartup("foundationFocusCommit", () => world.focus({ x: 0, y: 0, z: 0 }));
-let worldFocusCell = "0:0";
+const startPosition = gameplay.getState();
+measureStartup("foundationFocusCommit", () => world.focus({ x: startPosition.x, y: startPosition.y, z: startPosition.z }));
+let worldFocusCell = `${Math.floor(startPosition.x / world.cellSize)}:${Math.floor(startPosition.z / world.cellSize)}`;
 let last = performance.now();
 let lastHudAt = -Infinity;
 let lastDatasetStatus = "";
@@ -420,39 +500,61 @@ function updateAutomationDataset(state) {
   }
 }
 
+function requestNextFrame() {
+  requestAnimationFrame(loop);
+}
+
 function loop(now) {
-  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  const wallDt = Math.max(0, (now - last) / 1000);
+  const dt = Math.min(0.05, wallDt);
   last = now;
-  const steer = (left ? 1 : 0) - (right ? 1 : 0);
-  if (steer !== lastSteer || boost !== lastBoost) {
-    gameplay.setInput({ steer, boost });
-    lastSteer = steer;
-    lastBoost = boost;
+  if(companion?.paused){requestNextFrame();return;}
+  pollControls();
+  if(!room){
+    // A slow frame during a restart must not consume the entire countdown.
+    gameplay.tick(dt,field?.countdown>0?Math.min(wallDt,0.30):wallDt);
+    engine.tick(dt);
   }
-  gameplay.tick(dt);
-  engine.tick(dt);
   const state = gameplay.readState();
   const nextWorldFocusCell = `${Math.floor(state.x / world.cellSize)}:${Math.floor(state.z / world.cellSize)}`;
   if (nextWorldFocusCell !== worldFocusCell) {
     world.focus({ x: state.x, y: state.y, z: state.z });
     worldFocusCell = nextWorldFocusCell;
   }
+  raceHud?.update(state);
+  roomHud?.();
+  companion?.update(state);
   updateAutomationDataset(state);
   updateStaminaHud(now, state);
-  rendering.draw(state, cameraFrame(state, dt), dt);
+  const predicted=room?.prediction();
+  const pose=predicted ? {...state,...predicted,y:world.sampleElevation(predicted.x,predicted.z)} : state;
+  rendering.draw(pose, cameraFrame(pose, dt), dt);
   try { engine.n.prehistoricRush.dispatchFrame({ now, dt, state, camera: rendering.camera }); }
   catch (error) { console.warn("PrehistoricRush frame hook failed:", error); }
-  requestAnimationFrame(loop);
+  if (map) setTimeout(requestNextFrame,54);
+  else if (tour && room) setTimeout(requestNextFrame, runtimeSearch.has("captureInterval")?Math.min(1500,Math.max(32,Number(runtimeSearch.get("captureInterval"))||32)):document.hidden?200:32);
+  else requestNextFrame();
 }
 
 const initial = gameplay.readState();
 rendering.draw(initial, cameraFrame(initial, 1 / 60), 1 / 60);
+// Let the actual streaming pipeline settle behind the starting grid.
+if(field&&!map&&!tour){
+  for(let pass=0;pass<14;pass++){
+    const view=rendering.snapshot();
+    if(view.activeForestPatches>0 && view.treeFidelityPackageCount>0)break;
+    await yieldStartupFrame();
+    rendering.draw(initial,cameraFrame(initial,1/60),1/60);
+  }
+}
+raceHud?.update(initial);
+roomHud?.();
 updateAutomationDataset(initial);
 updateStaminaHud(performance.now(), initial);
 startup.presentFirstFrame({
   frameId: "prehistoric-rush:first-foundation-frame",
-  presentationId: "prehistoric-rush:webgl2",
-  backend: "webgl2",
+  presentationId: map?"prehistoric-rush:map":"prehistoric-rush:webgl2",
+  backend: map?"map":"webgl2",
   receipt: { terrainPatchCount: rendering.snapshot().terrainPatchCount }
 });
 startup.enter({ inputReady: true });
@@ -496,10 +598,10 @@ const getState = () => {
     },
     streamingReadiness: {
       foundationReady: true,
-      rendererReady: presentation.terrainPatchCount >= 9,
+      rendererReady: !!map || presentation.terrainPatchCount >= 9,
       terrainPatchCount: presentation.terrainPatchCount,
-      vegetationRequired: !diagnosticFoundationOnly,
-      vegetationReady: diagnosticFoundationOnly || presentation.treeFidelityPackageCount === 12,
+      vegetationRequired: !map && !diagnosticFoundationOnly,
+      vegetationReady: diagnosticFoundationOnly || (tour ? presentation.activeForestPatches>0 : presentation.treeFidelityPackageCount === 12),
       backgroundForestPending: diagnosticFoundationOnly ? 0 : Math.max(0, presentation.forestTargetPatchCount - presentation.activeForestPatches)
     },
     worldUpdate: {
@@ -510,7 +612,7 @@ const getState = () => {
       focusUpdateCount: worldState.focusUpdateCount ?? 0,
       terrainPatchIds: presentation.terrainPatchIds,
       activeForestPatchIds: presentation.activeForestPatchIds,
-      streamingHoleCount: Math.max(0, 9 - presentation.terrainPatchCount),
+      streamingHoleCount: map?null:Math.max(0, 9 - presentation.terrainPatchCount),
       playerWorldPosition: playerSnapshot
     },
     treeFidelity: { disabled: diagnosticFoundationOnly, packageCount: presentation.treeFidelityPackageCount, counts: presentation.treeFidelityCounts, treeCount: presentation.treeCount },
@@ -527,13 +629,18 @@ const getState = () => {
       required: assetState.required,
       optional: assetState.optional
     },
-    versions: { nexus: "main", nexusValidatedCommit: NEXUS_COMMIT }
+    versions: { nexus: NEXUS_REF, nexusValidatedCommit: NEXUS_COMMIT }
   };
 };
 engine.n.prehistoricRush.bindSnapshotReader(getState);
+if(room){
+  room.bind(gameplay,engine);
+  engine.n.prehistoricRush.bindOptionalPresentation("room",room);
+}
 globalThis.addEventListener?.("pagehide", () => {
   globalThis.removeEventListener?.("error", onStartupError);
   globalThis.removeEventListener?.("unhandledrejection", onStartupRejection);
   reducedMotionQuery?.removeEventListener?.("change", syncReducedMotion);
 }, { once: true });
+last = performance.now();
 requestAnimationFrame(loop);

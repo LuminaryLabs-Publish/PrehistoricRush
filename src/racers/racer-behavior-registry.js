@@ -48,9 +48,10 @@ export function registerRacerPassive(definition, registry = DEFAULT_RACER_BEHAVI
 }
 
 registerRacerAbility({
+  staminaCost: 24,
   id: "vine-swing",
   canActivate: ({ state }) => Boolean(state.grounded),
-  activate: () => ({ duration: 0.85, cooldown: 2.25, staminaCost: 24, verticalImpulse: 11, speedImpulse: 2.5, effect: "traversal-arc" }),
+  activate: () => ({ duration: 0.85, cooldown: 2.25, verticalImpulse: 11, speedImpulse: 2.5, effect: "traversal-arc" }),
   getModifiers: () => ({ speedMultiplier: 1.12, turnMultiplier: 1.35, gravityMultiplier: 0.35 })
 });
 
@@ -60,9 +61,10 @@ registerRacerPassive({
 });
 
 registerRacerAbility({
+  staminaCost: 28,
   id: "charge-ram",
   canActivate: ({ state }) => Boolean(state.grounded),
-  activate: () => ({ duration: 0.9, cooldown: 2.2, staminaCost: 28, speedImpulse: 2.8, effect: "forward-displacement" }),
+  activate: () => ({ duration: 0.9, cooldown: 2.2, speedImpulse: 2.8, effect: "forward-displacement" }),
   getModifiers: () => ({ speedMultiplier: 1.32, turnMultiplier: 0.55, jumpImpulseMultiplier: 0 })
 });
 
@@ -73,9 +75,10 @@ registerRacerPassive({
 });
 
 registerRacerAbility({
+  staminaCost: 26,
   id: "roar-shockwave",
   canActivate: ({ state }) => Boolean(state.grounded),
-  activate: () => ({ duration: 0.55, cooldown: 3.2, staminaCost: 26, speedImpulse: 1.2, effect: "radial-line-displacement" }),
+  activate: () => ({ duration: 0.55, cooldown: 3.2, speedImpulse: 1.2, effect: "radial-line-displacement" }),
   getModifiers: () => ({ speedMultiplier: 1.04, turnMultiplier: 0.82 })
 });
 
@@ -88,9 +91,10 @@ registerRacerPassive({
 });
 
 registerRacerAbility({
+  staminaCost: 22,
   id: "tail-sweep",
   canActivate: ({ state }) => Boolean(state.grounded),
-  activate: () => ({ duration: 0.65, cooldown: 2.7, staminaCost: 22, effect: "wide-side-displacement" }),
+  activate: () => ({ duration: 0.65, cooldown: 2.7, effect: "wide-side-displacement" }),
   getModifiers: () => ({ speedMultiplier: 0.96, turnMultiplier: 1.28 })
 });
 
@@ -101,8 +105,9 @@ registerRacerPassive({
 });
 
 registerRacerAbility({
+  staminaCost: 25,
   id: "water-rush",
-  activate: () => ({ duration: 1.05, cooldown: 2.5, staminaCost: 25, speedImpulse: 2, effect: "wet-line-rush" }),
+  activate: () => ({ duration: 1.05, cooldown: 2.5, speedImpulse: 2, effect: "wet-line-rush" }),
   getModifiers: ({ state }) => ({ speedMultiplier: ["edge", "verge"].includes(state.region) ? 1.4 : 1.22, turnMultiplier: 1.08 })
 });
 
@@ -114,9 +119,10 @@ registerRacerPassive({
 });
 
 registerRacerAbility({
+  staminaCost: 21,
   id: "tail-slam",
   canActivate: ({ state }) => Boolean(state.grounded),
-  activate: () => ({ duration: 0.58, cooldown: 2.9, staminaCost: 21, effect: "rear-line-displacement" }),
+  activate: () => ({ duration: 0.58, cooldown: 2.9, effect: "rear-line-displacement" }),
   getModifiers: () => ({ speedMultiplier: 0.9, turnMultiplier: 0.7 })
 });
 
@@ -127,8 +133,9 @@ registerRacerPassive({
 });
 
 registerRacerAbility({
+  staminaCost: 18,
   id: "headbutt-redirect",
-  activate: ({ intent }) => ({ duration: 0.52, cooldown: 1.9, staminaCost: 18, speedImpulse: 1.8, yawImpulse: Number(intent.steer || 1) * 0.14, effect: "impact-redirect" }),
+  activate: ({ intent }) => ({ duration: 0.52, cooldown: 1.9, speedImpulse: 1.8, yawImpulse: Number(intent.steer || 1) * 0.14, effect: "impact-redirect" }),
   getModifiers: () => ({ speedMultiplier: 1.1, turnMultiplier: 1.75 })
 });
 
@@ -138,9 +145,10 @@ registerRacerPassive({
 });
 
 registerRacerAbility({
+  staminaCost: 27,
   id: "sprint-burst",
   canActivate: ({ state }) => Boolean(state.grounded),
-  activate: () => ({ duration: 0.72, cooldown: 2.15, staminaCost: 27, speedImpulse: 3.5, effect: "sprint-window" }),
+  activate: () => ({ duration: 0.72, cooldown: 2.15, speedImpulse: 3.5, effect: "sprint-window" }),
   getModifiers: () => ({ speedMultiplier: 1.42, turnMultiplier: 0.74, accelerationMultiplier: 1.65 })
 });
 
@@ -150,9 +158,10 @@ registerRacerPassive({
 });
 
 registerRacerAbility({
+  staminaCost: 24,
   id: "momentum-run",
   canActivate: ({ state }) => Math.abs(Number(state.steer ?? 0)) < 0.45,
-  activate: () => ({ duration: 1.45, cooldown: 2.35, staminaCost: 24, speedImpulse: 2.2, effect: "clean-line-pace" }),
+  activate: () => ({ duration: 1.45, cooldown: 2.35, speedImpulse: 2.2, effect: "clean-line-pace" }),
   getModifiers: ({ state }) => ({ speedMultiplier: 1.2 - Math.min(0.12, Math.abs(Number(state.steer ?? 0)) * 0.12), turnMultiplier: 0.92 })
 });
 
@@ -162,9 +171,10 @@ registerRacerPassive({
 });
 
 registerRacerAbility({
+  staminaCost: 23,
   id: "claw-vault",
   canActivate: ({ state }) => Boolean(state.grounded),
-  activate: () => ({ duration: 0.95, cooldown: 2.2, staminaCost: 23, verticalImpulse: 13.5, speedImpulse: 1.5, effect: "vault-route" }),
+  activate: () => ({ duration: 0.95, cooldown: 2.2, verticalImpulse: 13.5, speedImpulse: 1.5, effect: "vault-route" }),
   getModifiers: () => ({ speedMultiplier: 1.08, turnMultiplier: 1.22, gravityMultiplier: 0.72 })
 });
 
@@ -174,9 +184,10 @@ registerRacerPassive({
 });
 
 registerRacerAbility({
+  staminaCost: 30,
   id: "ground-stomp",
   canActivate: ({ state }) => Boolean(state.grounded),
-  activate: () => ({ duration: 0.7, cooldown: 3.4, staminaCost: 30, effect: "terrain-line-pulse" }),
+  activate: () => ({ duration: 0.7, cooldown: 3.4, effect: "terrain-line-pulse" }),
   getModifiers: () => ({ speedMultiplier: 0.86, turnMultiplier: 0.68 })
 });
 
@@ -187,11 +198,11 @@ registerRacerPassive({
 });
 
 registerRacerAbility({
+  staminaCost: 26,
   id: "glide-dive",
   activate: ({ state }) => ({
     duration: 1.35,
     cooldown: 2.45,
-    staminaCost: 26,
     verticalImpulse: state.grounded ? 12 : 0,
     speedImpulse: 2,
     effect: "glide-dive-line"

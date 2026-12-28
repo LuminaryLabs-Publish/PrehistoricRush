@@ -35,7 +35,7 @@ function createRoutePickups(course) {
   return pickups;
 }
 
-export function createPrehistoricRushGameplayImplementation({ player, course, world, goalDistance = 3600 } = {}) {
+export function createPrehistoricRushGameplayImplementation({ player, course, world, goalDistance = 3600, field = null } = {}) {
   if (!player?.tick) throw new TypeError("Gameplay requires the PrehistoricRush Player implementation.");
   if (!course?.route || !world?.sampleElevation) throw new TypeError("Gameplay pickups require Course and World implementations.");
   const pickups = createRoutePickups(course);
@@ -72,6 +72,9 @@ export function createPrehistoricRushGameplayImplementation({ player, course, wo
     run.z = playerState.z;
     run.yaw = playerState.yaw;
     run.speed = playerState.speed;
+    run.paceMode = playerState.paceMode;
+    run.speed01 = field ? Math.max(0, Math.min(1, (run.speed-player.profile.movement.baseSpeed) /
+      (field.human.pace[1]-player.profile.movement.baseSpeed))) : playerState.speed01;
     run.verticalVelocity = playerState.verticalVelocity;
     run.jumpHeight = playerState.jumpHeight;
     run.grounded = playerState.grounded;
@@ -99,11 +102,13 @@ export function createPrehistoricRushGameplayImplementation({ player, course, wo
     activePickups.push(...pickups);
     pickupRevision += 1;
     run.runId += 1;
-    run.status = status;
+    field?.reset(run.runId);
+    run.status = field ? "grid" : status;
+    input.jump = input.ability = false;
     run.elapsed = 0;
     run.shards = 0;
     run.collectedShardIds = [];
-    copyPlayerState(playerState);
+    copyPlayerState(field ? player.readState() : playerState);
     return clone(run);
   }
 
@@ -135,16 +140,22 @@ export function createPrehistoricRushGameplayImplementation({ player, course, wo
     }
   }
 
-  function tick(dt) {
-    if (run.status !== "game") return run;
-    const nextPlayer = player.tick(dt, input);
+  function tick(dt, wallDt = dt, drivers = null) {
+    if (field) {
+      if (field.complete) return run;
+      field.tick(dt, input, wallDt, drivers);
+      if (field.countdown > 0) return run;
+      run.status = field.human.finish == null ? "game" : "finished";
+    } else if (run.status !== "game") return run;
+    const nextPlayer = field ? player.readState() : player.tick(dt, input);
     hydratePickupElevations();
-    input.jump = false;
-    input.ability = false;
+    // In a room the outbound sampler owns one-shot inputs. An arriving
+    // remote tick must never consume them before they have been transmitted.
+    if(!drivers){input.jump = false; input.ability = false;}
     collectNearby(nextPlayer);
     copyPlayerState(nextPlayer);
-    run.elapsed += Number(dt || 0);
-    if (run.distance >= goalDistance) run.status = "win";
+    run.elapsed = field ? (field.human.finish ?? field.clock) : run.elapsed + Number(dt || 0);
+    if (!field && run.distance >= goalDistance) run.status = "win";
     return run;
   }
 
@@ -153,8 +164,15 @@ export function createPrehistoricRushGameplayImplementation({ player, course, wo
     start: () => resetRun("game"),
     setInput,
     tick,
+    reconcile(checkpoint) {
+      field.restore(checkpoint);
+      copyPlayerState(player.readState());
+      run.status=field.countdown>0?"grid":field.human.finish==null?"game":"finished";
+      run.elapsed=field.human.finish??field.clock;
+    },
     readState: () => run,
     readInput: () => input,
+    field,
     readPickups: () => activePickups,
     getPickupRevision: () => pickupRevision,
     hydratePickupElevations,
@@ -163,6 +181,7 @@ export function createPrehistoricRushGameplayImplementation({ player, course, wo
     snapshotPickups: () => activePickups.map(clone),
     snapshot: () => ({
       run: clone(run),
+      competition: field?.snapshot() ?? null,
       input: clone(input),
       goalDistance: Number(goalDistance),
       pickups: {

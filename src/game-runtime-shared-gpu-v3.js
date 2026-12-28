@@ -41,34 +41,34 @@ function disableGPUScene() {
 
 if (rendererPreference === "webgpu" && globalThis.navigator?.gpu && rendering.getDenseWorldPresentation) {
   try {
-    const [Host, Compute, Graphics, Render] = await Promise.all([
+    const [Host, Compute, Contributions, Providers] = await Promise.all([
       import(VALIDATED_RUNTIME_URLS.nexusHost),
       import(VALIDATED_RUNTIME_URLS.nexusCompute),
-      import(VALIDATED_RUNTIME_URLS.nexusGraphics),
-      import(VALIDATED_RUNTIME_URLS.nexusRender)
+      import(VALIDATED_RUNTIME_URLS.nexusContribution),
+      import(VALIDATED_RUNTIME_URLS.webgpuProviders)
     ]);
-    if (typeof Host.createGPUHost !== "function" || typeof Host.createWebGPUHostProvider !== "function") throw new Error("Nexus Host GPU capability is unavailable from validated NexusEngine/main.");
-    if (typeof Compute.createWebGPUComputeProvider !== "function" || typeof Compute.createComputeHost !== "function") throw new Error("Nexus shared WebGPU Compute provider is unavailable.");
-    if (typeof Graphics.defineVisualContribution !== "function" || typeof Graphics.composeVisualContributions !== "function") throw new Error("Nexus portable VisualContribution capability is unavailable.");
-    if (typeof Render.createWebGPUFrameExecutor !== "function") throw new Error("Nexus unified WebGPU frame executor is unavailable.");
+    if (typeof Host.createGPUHost !== "function" || typeof Providers.createWebGPUHostProvider !== "function") throw new Error("Nexus Host GPU capability is unavailable from the pinned Monarch runtime.");
+    if (typeof Providers.createWebGPUComputeProvider !== "function" || typeof Compute.createComputeHost !== "function") throw new Error("Nexus shared WebGPU Compute provider is unavailable.");
+    if (typeof Contributions.defineVisualContribution !== "function" || typeof Contributions.composeVisualContributions !== "function") throw new Error("Nexus portable VisualContribution capability is unavailable.");
+    if (typeof Providers.createWebGPUFrameExecutor !== "function") throw new Error("Nexus unified WebGPU frame executor is unavailable.");
 
     gpuHost = Host.createGPUHost({
       id: "prehistoric-rush:shared-gpu-host",
-      provider: Host.createWebGPUHostProvider({ id: "prehistoric-rush:webgpu-host-provider", gpu: globalThis.navigator.gpu })
+      provider: Providers.createWebGPUHostProvider({ id: "prehistoric-rush:webgpu-host-provider", gpu: globalThis.navigator.gpu })
     });
     const deviceDescriptor = await gpuHost.ensureDevice({ requiredBackend: "webgpu", requiredFeatures: ["compute", "render", "storage-buffer", "vertex-buffer", "indirect-buffer"], compute: true, render: true });
     const providers = [
-      Compute.createWebGPUComputeProvider({ id: "prehistoric-rush:webgpu-compute", gpuHost, priority: 100, awaitCompletion: true }),
+      Providers.createWebGPUComputeProvider({ id: "prehistoric-rush:webgpu-compute", gpuHost, priority: 100, awaitCompletion: true }),
       typeof Compute.createJavaScriptComputeProvider === "function" ? Compute.createJavaScriptComputeProvider({ id: "prehistoric-rush:javascript-compute", priority: 10 }) : null
     ].filter(Boolean);
     computeHost = Compute.createComputeHost({ id: "prehistoric-rush:compute-host-v4", providers });
     computeSelection = computeHost.selectProvider({ preferredBackends: ["webgpu", "javascript"], allowFallback: true });
-    frameExecutor = Render.createWebGPUFrameExecutor({ id: "prehistoric-rush:webgpu-world-frame", gpuHost, gpu: globalThis.navigator.gpu, awaitCompletion: true });
+    frameExecutor = Providers.createWebGPUFrameExecutor({ id: "prehistoric-rush:webgpu-world-frame", gpuHost, gpu: globalThis.navigator.gpu, awaitCompletion: true });
 
     await rendering.whenRichPresentationReady?.();
     const denseState = rendering.getDenseWorldPresentation();
     if (denseState.treePackageCount !== 12) throw new Error(`Unified GPU handoff requires all 12 Tree Fidelity packages; received ${denseState.treePackageCount}.`);
-    const contributions = createPrehistoricRushDenseVisualContributions({ defineVisualContribution: Graphics.defineVisualContribution, composeVisualContributions: Graphics.composeVisualContributions, recipe: worldRecipe, denseState });
+    const contributions = createPrehistoricRushDenseVisualContributions({ defineVisualContribution: Contributions.defineVisualContribution, composeVisualContributions: Contributions.composeVisualContributions, recipe: worldRecipe, denseState });
     const renderHost = document.querySelector("#prehistoric-render-host");
     if (!renderHost) throw new Error("PrehistoricRush render host is unavailable for unified GPU presentation.");
 
@@ -101,6 +101,7 @@ if (rendererPreference === "webgpu" && globalThis.navigator?.gpu && rendering.ge
 }
 
 function gpuSnapshot() {
+  if (rendererPreference==="map") return {active:false,backend:"canvas2d",mode:"course-map",contributionIds:[]};
   if (gpuScene) return gpuScene.snapshot();
   const presentation = rendering.snapshot();
   return Object.freeze({ active: false, backend: "webgl2-fallback", mode: "three-webgl2", sharedDeviceId: null, contributionIds: [], terrainAuthority: "n:world:foundation", terrainPatchCount: presentation.terrainPatchCount, treeCount: presentation.treeCount, treeSpeciesCount: presentation.treeFidelityPackageCount, grassLogicalCount: presentation.grassCount, sharedDepth: false, singleCanvas: false, singleFrameSubmission: false, gpuCulling: false, gpuLod: false, indirectDraw: false, zeroCopy: false, passCount: 0, computeDispatches: 0, renderSubmissions: 0, frameSequence: gpuFrame, skippedFrames: 0, uploadedBytes: 0, gpuReadbackBytes: 0, resourceCount: 0, error: gpuUpgradeError?.message ?? null });

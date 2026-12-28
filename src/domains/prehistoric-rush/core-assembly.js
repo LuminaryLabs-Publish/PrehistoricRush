@@ -1,5 +1,5 @@
 export function createPrehistoricRushCoreKits(modules) {
-  const { Nexus, Runtime, Actor, Spatial, Interaction, Simulation, Asset, Object: ObjectDomain, World, Presentation, Graphics, Animation, Render } = modules;
+  const { Nexus, Runtime, Actor, Spatial, Interaction, Simulation, Asset, Object: ObjectDomain, World, Presentation, Camera, RenderBatch, Animation, Render } = modules;
   const root = Nexus.defineDomainServiceKit({
     id: "prehistoric-rush-root-domain-kit",
     domain: "prehistoric-rush",
@@ -121,9 +121,10 @@ export function createPrehistoricRushCoreKits(modules) {
     World.createWorldDomain(),
     World.createSceneKit({ allowDirectTransitions: true, initialSceneId: "game", scenes: [{ id: "game", kind: "web-three-scene" }] }),
     ...(Presentation.createPresentationDomain?.() ?? []),
-    Graphics.createGraphicsKit(),
+    Camera.createCameraFramingKit(),
     Animation.createAnimationKit(),
-    ...(Render.createRenderDomain?.() ?? []),
+    ...Render.createRenderDomain(),
+    RenderBatch.createRenderBatchKit(),
     root
   ];
 }

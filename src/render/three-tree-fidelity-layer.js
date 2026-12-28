@@ -153,7 +153,10 @@ function suppressLegacyTreeMeshes(scene, typeCount) {
 function addInstanceAttributes(THREE, geometry, capacity, withFrames = false) {
   geometry.setAttribute("fidelityFade", new THREE.InstancedBufferAttribute(new Float32Array(capacity).fill(1), 1));
   geometry.setAttribute("instanceTint", new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3).fill(1), 3));
-  if (withFrames) geometry.setAttribute("frameRect", new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4));
+  if (withFrames) {
+    for (const name of ["frameRect","adjacentRect"]) geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4));
+    geometry.setAttribute("frameMix", new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1));
+  }
   return geometry;
 }
 
@@ -302,9 +305,13 @@ function createBillboardMaterial(THREE, scene, atlasTexture, options = {}) {
     },
     vertexShader: `
       attribute vec4 frameRect;
+      attribute vec4 adjacentRect;
+      attribute float frameMix;
       attribute float fidelityFade;
       attribute vec3 instanceTint;
       varying vec2 vAtlasUv;
+      varying vec2 vAdjacentUv;
+      varying float vFrameMix;
       varying float vFidelityFade;
       varying vec3 vInstanceTint;
       varying float vViewDistance;
@@ -312,6 +319,8 @@ function createBillboardMaterial(THREE, scene, atlasTexture, options = {}) {
       void main() {
         vec2 topLeftUv = vec2(uv.x, 1.0 - uv.y);
         vAtlasUv = frameRect.xy + topLeftUv * frameRect.zw;
+        vAdjacentUv = adjacentRect.xy + topLeftUv * adjacentRect.zw;
+        vFrameMix = frameMix;
         vFidelityFade = fidelityFade;
         vInstanceTint = instanceTint;
         vLocalHeight = uv.y;
@@ -328,22 +337,31 @@ function createBillboardMaterial(THREE, scene, atlasTexture, options = {}) {
       uniform float ambientLift;
       uniform float topLight;
       varying vec2 vAtlasUv;
+      varying vec2 vAdjacentUv;
+      varying float vFrameMix;
       varying float vFidelityFade;
       varying vec3 vInstanceTint;
       varying float vViewDistance;
       varying float vLocalHeight;
       float fidelityHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main() {
-        vec4 sampleColor = texture2D(atlasMap, vAtlasUv);
-        if (sampleColor.a < 0.38) discard;
-        if (fidelityHash(gl_FragCoord.xy) > clamp(vFidelityFade, 0.0, 1.0)) discard;
-        vec3 color = sampleColor.rgb * vInstanceTint;
+        // Interpolate adjacent views once in linear light. Discarding independent
+        // pixels in two overlaid quads made the crowns shimmer through turns.
+        vec4 a = texture2D(atlasMap, vAtlasUv);
+        vec4 b = texture2D(atlasMap, vAdjacentUv);
+        float alpha = mix(a.a, b.a, vFrameMix);
+        if (alpha < mix(0.30,0.20,smoothstep(60.0,160.0,vViewDistance))) discard;
+        if (vFidelityFade < 1.0 && fidelityHash(gl_FragCoord.xy) > vFidelityFade) discard;
+        vec3 color = mix(a.rgb*a.a, b.rgb*b.a, vFrameMix) / max(0.001, alpha);
+        color *= vInstanceTint;
         float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
         color = mix(vec3(luminance), color, saturation);
         color *= ambientLift + vLocalHeight * topLight;
         float fogFactor = 1.0 - exp(-fogDensity * fogDensity * vViewDistance * vViewDistance);
         color = mix(color, fogColor, clamp(fogFactor, 0.0, 0.96));
-        gl_FragColor = vec4(color, sampleColor.a);
+        gl_FragColor = vec4(color, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }
     `,
     transparent: false,
@@ -750,8 +768,14 @@ export function createThreeTreeFidelityLayer(THREE, options = {}) {
           const bounds = presentationBounds(layer.packageValue, { trunk, crown }, semanticBounds);
           const distance = Math.max(0.001, camera.position.distanceTo(position.set(...bounds.center)));
           const pixels = projectedPixels(camera, renderer, bounds.height, distance);
-          const prior = selections.get(treeId) ?? { form: rawForm(layer.packageValue, pixels, projectedThresholdScale), transition: null, candidate: null, candidateFrames: 0 };
-          const desired = retainWithHysteresis(layer.packageValue, pixels, prior.transition?.to ?? prior.form, projectedThresholdScale);
+          // Prebuilt near and medium share one geometry. Keep that silhouette
+          // at mid-range before switching to the more distant atlas.
+          const scaleForTree = layer.prebuilt ? Math.min(1.24,projectedThresholdScale) : projectedThresholdScale;
+          const prior = selections.get(treeId) ?? { form: rawForm(layer.packageValue, pixels, scaleForTree), transition: null, candidate: null, candidateFrames: 0 };
+          const desired = retainWithHysteresis(layer.packageValue, pixels, prior.transition?.to ?? prior.form, scaleForTree);
+          if (layer.prebuilt && ["near","medium"].includes(prior.form) && ["near","medium"].includes(desired) && !prior.transition) {
+            prior.form = desired;
+          }
           const stableFrames = Math.max(1, Number(layer.packageValue?.change?.stableSelectionFrames ?? 3));
 
           if (!prior.transition && desired !== prior.form) {
@@ -784,7 +808,7 @@ export function createThreeTreeFidelityLayer(THREE, options = {}) {
               prior.transition = null;
             }
           } else {
-            prior.form = desired;
+            // Keep the previous form while the candidate is still settling.
             pushRecord(perType[typeIndex], prior.form, record, 1);
           }
           selections.set(treeId, prior);
@@ -831,20 +855,20 @@ export function createThreeTreeFidelityLayer(THREE, options = {}) {
         for (const entry of selection[formId]) {
           const yawDegrees = Number(variationFor(entry.record).yawDegrees ?? 0);
           const bindings = resolveTreeImpostorBlend(form.frames, camera.position, entry.record.bounds, yawDegrees);
-          for (const binding of bindings) {
-            const fade = entry.fade * binding.weight;
-            if (fade > 0.005) rendered.push({ entry, binding, fade });
-          }
+          if (bindings.length && entry.fade>0) rendered.push({entry,bindings});
         }
         const count = Math.min(layer.capacities[formId], rendered.length);
         for (let index = 0; index < count; index += 1) {
-          const { entry, binding, fade } = rendered[index];
-          const frame = binding.frame;
+          const { entry, bindings } = rendered[index];
+          const frame = bindings[0].frame;
+          const adjacent = bindings[1]?.frame ?? frame;
           writeBillboard(mesh, index, entry.record.bounds, entry.record, frame);
-          setScalarAttribute(mesh, "fidelityFade", index, fade);
+          setScalarAttribute(mesh, "fidelityFade", index, entry.fade);
           setVector3Attribute(mesh, "instanceTint", index, tintFor(entry.record));
           setVector4Attribute(mesh, "frameRect", index, frame.uvRect ?? fallbackFrameRect(form, frame));
-          frameBindings.push({
+          setVector4Attribute(mesh, "adjacentRect", index, adjacent.uvRect ?? fallbackFrameRect(form, adjacent));
+          setScalarAttribute(mesh, "frameMix", index, bindings[1]?.weight ?? 0);
+          for (const binding of bindings) frameBindings.push({
             treeId: entry.record.treeId,
             formId,
             frameIndex: binding.frameIndex,
@@ -856,7 +880,7 @@ export function createThreeTreeFidelityLayer(THREE, options = {}) {
         }
         mesh.count = count;
         mesh.instanceMatrix.needsUpdate = true;
-        markAttributes(mesh, ["fidelityFade", "instanceTint", "frameRect"]);
+        markAttributes(mesh, ["fidelityFade", "instanceTint", "frameRect", "adjacentRect", "frameMix"]);
         layer.counts[formId] = count;
         view.counts[formId] += count;
       }

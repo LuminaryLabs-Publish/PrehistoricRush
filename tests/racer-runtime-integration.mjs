@@ -72,7 +72,8 @@ createPrehistoricRushCoreKits({
     createSceneKit: staticKit("scene")
   },
   Presentation: { createPresentationDomain() { return []; } },
-  Graphics: { createGraphicsKit: staticKit("graphics") },
+  Camera: { createCameraFramingKit: staticKit("camera-framing") },
+  RenderBatch: { createRenderBatchKit: staticKit("render-batch") },
   Animation: { createAnimationKit: staticKit("animation") },
   Render: { createRenderDomain() { return []; } }
 });

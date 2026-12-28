@@ -91,21 +91,9 @@ assert.ok(
   gameSource.indexOf("engine.tick(dt);") < gameSource.indexOf("adapter.render(state, dt);"),
   "rendering observes the pose after the authoritative simulation tick"
 );
-assert.equal(NEXUS_REF, "main", "development consumes NexusEngine main");
-assert.match(
-  runtimeSource,
-  /NEXUS_REF = "main"/,
-  "the exported live engine reference is main"
-);
-assert.equal(
-  RUNTIME_URLS.nexus,
-  "https://cdn.jsdelivr.net/gh/LuminaryLabs-Dev/NexusEngine@main/src/index.js",
-  "the game loads Core Creature, Character, and Player from NexusEngine main through jsDelivr"
-);
-assert.match(
-  runtimeSource,
-  /nexus:\s*`https:\/\/cdn\.jsdelivr\.net\/gh\/LuminaryLabs-Dev\/NexusEngine@\$\{NEXUS_REF\}\/src\/index\.js`/,
-  "the runtime URL is governed by the live NexusEngine reference"
-);
+assert.equal(NEXUS_REF, "0.0.7");
+assert.match(runtimeSource, /NEXUS_REF = "0.0.7"/);
+assert.equal(RUNTIME_URLS.nexus, new URL("../vendor/monarch-ca2a2584b3d1/nexus.js",import.meta.url).href);
+assert.match(runtimeSource, /NEXUS_COMMIT\.slice\(0,12\)/, "runtime paths use the pinned revision");
 
 console.log("player pose authority test ok");

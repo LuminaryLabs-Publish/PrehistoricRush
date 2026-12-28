@@ -21,7 +21,7 @@ page.on("pageerror", (error) => pageErrors.push(error.message));
 page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
 
 try {
-  await page.goto(`${baseUrl}/game.html?validation=software-webgpu`, { waitUntil: "domcontentloaded", timeout: 120_000 });
+  await page.goto(`${baseUrl}/game.html?validation=software-webgpu&renderer=webgpu`, { waitUntil: "domcontentloaded", timeout: 120_000 });
   const gpuAvailable = await page.evaluate(() => Boolean(navigator.gpu));
   assert.equal(gpuAvailable, true, "software validation requires navigator.gpu");
 
@@ -114,7 +114,7 @@ try {
   assert.equal(result.gpuCanvasCount, 1, "dense world must use exactly one Nexus WebGPU canvas");
   assert.ok(result.hiddenDenseFallbacks > 0, "Three dense fallback meshes must be hidden after unified WebGPU activation");
   assert.equal(result.visibleDenseFallbacks, 0, "no dense Three fallback mesh may remain visible behind the unified GPU scene");
-  assert.equal(result.versions.nexusValidatedCommit, "4d550be678b721a435495b7b8b7196c294cbc561");
+  assert.equal(result.versions.nexusValidatedCommit, "ca2a2584b3d173b245a11101ecf7abd0c8fd968b");
   assert.deepEqual(pageErrors, []);
   assert.deepEqual(consoleErrors, []);
 

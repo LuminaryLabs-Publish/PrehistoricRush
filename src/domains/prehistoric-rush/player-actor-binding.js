@@ -33,6 +33,7 @@ export function installPrehistoricRushPlayerActor(engine, options = {}) {
     bindings: { poseId: null, motionActorId, physicsBodyId: null },
     status: "active"
   });
+  if (options.control === "ai") return Object.freeze({ racerId: profile.id, characterId, creatureId, motionActorId });
   if (!player.has(playerId)) player.register({ id: playerId, characterId: null, controlStatus: "disabled" });
   player.possess(playerId, characterId);
   return Object.freeze({ racerId: profile.id, playerId, characterId, creatureId, motionActorId });

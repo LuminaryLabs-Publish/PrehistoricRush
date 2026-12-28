@@ -1,0 +1,6 @@
+{
+  "id":"shape","version":"2","inputs":{"id":"string","seed":"string"},
+  "outputs":{"model":"data"},
+  "steps":[{"id":"build","use":"organism","version":"2","bind":{"asset":"input.id","seed":"input.seed"}}],
+  "publish":{"model":"build.model"}
+}

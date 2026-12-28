@@ -10,6 +10,7 @@ export function createElevationCacheSampler(sample, { limit = ELEVATION_CACHE_LI
   if (typeof sample !== "function") throw new TypeError("Elevation cache sampler requires a sample function.");
   const maximum = Math.max(256, Math.floor(Number(limit) || ELEVATION_CACHE_LIMIT));
   const cache = new Map();
+  const oldest=[];let slot=0;
   let hits = 0;
   let misses = 0;
   function keyFor(x, z) {
@@ -23,12 +24,14 @@ export function createElevationCacheSampler(sample, { limit = ELEVATION_CACHE_LI
       if (cache.has(key)) { hits += 1; return cache.get(key); }
       const value = sample(Number(x), Number(z));
       misses += 1;
+      // Rotate a bounded FIFO cursor instead of scanning tombstones on every terrain miss.
+      if(oldest.length>=maximum)cache.delete(oldest[slot]);
+      oldest[slot]=key;slot=(slot+1)%maximum;
       cache.set(key, value);
-      if (cache.size > maximum) cache.delete(cache.keys().next().value);
       return value;
     },
     snapshot() { return Object.freeze({ size: cache.size, limit: maximum, hits, misses }); },
-    clear() { cache.clear(); }
+    clear() { cache.clear();oldest.length=slot=0; }
   });
 }
 

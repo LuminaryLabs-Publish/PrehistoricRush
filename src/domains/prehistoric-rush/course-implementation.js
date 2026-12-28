@@ -13,7 +13,17 @@ export function createPrehistoricRushCourseImplementation({ engine, config = {} 
     vergeWidth: config.vergeWidth ?? 3.2
   });
 
+  // The seeded path bends before z=0. Place the grid on its centerline and face down-track.
+  const start = route.nearest(0, 0);
+  const startingGrid = Object.freeze({
+    x: start.x - start.z * start.tangentX / start.tangentZ,
+    z: 0,
+    yaw: Math.atan2(start.tangentX, start.tangentZ),
+    routeIndex: start.index
+  });
+
   return Object.freeze({
+    startingGrid,
     id: "prehistoric-rush-course",
     route,
     nearest: (...args) => route.nearest(...args),

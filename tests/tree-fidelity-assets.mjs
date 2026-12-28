@@ -30,7 +30,7 @@ assert.ok(PREHISTORIC_TREE_ARCHETYPES.every((tree) => tree.id && tree.maxHeight 
 assert.ok(PREHISTORIC_TREE_TYPES.every((tree) => Object.isFrozen(tree) && tree.length === 7));
 assert.equal(new Set(PREHISTORIC_TREE_ARCHETYPES.map((tree) => tree.shape)).size, 12);
 assert.equal(new Set(PREHISTORIC_TREE_ARCHETYPES.map((tree) => tree.foliageColor)).size, 12);
-assert.equal(NEXUS_COMMIT, "4d550be678b721a435495b7b8b7196c294cbc561");
+assert.equal(NEXUS_COMMIT, "ca2a2584b3d173b245a11101ecf7abd0c8fd968b");
 
 const vegetationSource = readFileSync(new URL("../src/shared/prehistoric-vegetation-domain.js", import.meta.url), "utf8");
 const composedFidelitySource = readFileSync(new URL("../src/shared/prehistoric-tree-fidelity-runtime.js", import.meta.url), "utf8");
@@ -132,7 +132,7 @@ assert.match(generatorSource, /treeDensity/);
 assert.match(generatorSource, /groundCoverDensity/);
 assert.match(generatorSource, /grassDensity/);
 assert.doesNotMatch(generatorSource, /function chooseTreeType|function treeVariation/);
-assert.match(workerSource, /createPrehistoricVegetationRuntime\(NexusEngine\)/);
+assert.match(workerSource, /createPrehistoricVegetationRuntime\(NexusEngine, \{ objectDomain: NexusObject \}\)/);
 assert.match(workerSource, /createPrehistoricVegetationGeneratorOptions/);
 assert.doesNotMatch(runtimeSource, /loadTreeFidelityPackages/, "renderer no longer owns a duplicate all-species fetch path");
 assert.match(runtimeSource, /assetSession\.requestSpecies/, "renderer requests optional fidelity through the shared Core Assets session");

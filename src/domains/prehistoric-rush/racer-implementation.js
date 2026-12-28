@@ -99,6 +99,7 @@ export function createPrehistoricRushRacerImplementation({
     paceMode: "run",
     speed01: 0,
     abilityId: racerProfile.abilities.active,
+    abilityCost: activeDefinition?.staminaCost ?? 0,
     abilityStatus: activeDefinition ? "ready" : "unavailable",
     abilityElapsed: 0,
     abilityCooldown: 0,
@@ -122,6 +123,7 @@ export function createPrehistoricRushRacerImplementation({
     sequence: 0
   };
   let frame = 0;
+  const racingIntentId=resolvedIntentPrefix+"-track";
   let lastIntent = normalizeRacerIntent();
   let activeAbility = null;
   let abilityCooldown = 0;
@@ -161,7 +163,23 @@ export function createPrehistoricRushRacerImplementation({
     };
   }
 
-  function reset() {
+  function saveRace() {
+    const {y, ...plane}=state;
+    // Foundation elevation is sampled locally. Race physics uses jump height.
+    return {plane,activeAbility:activeAbility && {...activeAbility},abilityCooldown,sprintActive,sprintLocked,frame};
+  }
+  function loadRace(value) {
+    if(frame) engine.n.motion.clearIntent?.(motionIntent.id);
+    for(const k of Object.keys(state)) if(k!=="y") state[k]=value.plane[k];
+    state.y=world.sampleElevation(state.x,state.z);
+    activeAbility=value.activeAbility && {...value.activeAbility};
+    ({abilityCooldown,sprintActive,sprintLocked,frame}=value);
+    motionIntent.id=racingIntentId;
+  }
+
+  function reset(start) {
+    if(start?.routeIndex!=null) Object.assign(spawn,start);
+    if (frame) engine.n.motion.clearIntent?.(motionIntent.id);
     frame = 0;
     activeAbility = null;
     abilityCooldown = 0;
@@ -195,7 +213,7 @@ export function createPrehistoricRushRacerImplementation({
     const context = behaviorContext(dt, intent, environment);
     if (activeDefinition.canActivate?.(context) === false) return;
     const activation = activeDefinition.activate?.(context) ?? {};
-    const staminaCost = Math.max(0, finite(activation.staminaCost, 0));
+    const staminaCost = Math.max(0, finite(activation.staminaCost ?? activeDefinition.staminaCost, 0));
     if (state.stamina < staminaCost) return;
     state.stamina -= staminaCost;
     state.speed = Math.min(movement.boostSpeed * 1.25, state.speed + Math.max(0, finite(activation.speedImpulse, 0)));
@@ -224,7 +242,7 @@ export function createPrehistoricRushRacerImplementation({
     syncAbilityState();
   }
 
-  function tick(dtInput, input = {}) {
+  function tick(dtInput, input = {}, throttle = 1, racePace = null) {
     const dt = Math.max(0, Math.min(0.05, Number(dtInput) || 0));
     const intent = normalizeRacerIntent(input);
     const environment = typeof abilityContextProvider === "function"
@@ -261,7 +279,9 @@ export function createPrehistoricRushRacerImplementation({
     state.steer = intent.steer;
     state.yaw += intent.steer * movement.turnRate * modifiers.turnMultiplier * dt;
 
-    const nearest = course.route.nearest(state.x, state.z, state.routeIndex, 120);
+    let nearest = course.route.nearest(state.x, state.z, state.routeIndex, racePace ? 4 : 120);
+    if(racePace && (nearest.distance>7 || Math.abs(nearest.index-state.routeIndex)>=4))
+      nearest=course.route.nearest(state.x,state.z,state.routeIndex,120);
     state.routeIndex = nearest.index;
     state.routeProgress = nearest.progress;
     state.region = course.route.classify(nearest.distance, nearest.width);
@@ -274,10 +294,13 @@ export function createPrehistoricRushRacerImplementation({
       targetMultiplier = clamp(finite(modifiedSurfaceMultiplier, targetMultiplier), 0, 2);
     }
     state.surfaceMultiplier += (targetMultiplier - state.surfaceMultiplier) * (1 - Math.exp(-surfaces.response * dt));
-    const sprintTarget = movement.maximumSpeed + (movement.boostSpeed - movement.maximumSpeed) * sprintResponse;
-    const desiredSpeed = (sprintActive ? sprintTarget : movement.maximumSpeed)
+    const cruise = racePace?.[0] ?? movement.maximumSpeed;
+    const top = racePace?.[1] ?? movement.boostSpeed;
+    const sprintTarget = cruise + (top - cruise) * sprintResponse;
+    const desiredSpeed = (sprintActive ? sprintTarget : cruise) * (racePace?.[2] ?? 1)
       * state.surfaceMultiplier
-      * modifiers.speedMultiplier;
+      * modifiers.speedMultiplier
+      * clamp(throttle, 0.38, 1);
     state.speed += (desiredSpeed - state.speed) * Math.min(1, dt * movement.accelerationResponse * modifiers.accelerationMultiplier);
 
     const wasGrounded = state.grounded;
@@ -302,21 +325,26 @@ export function createPrehistoricRushRacerImplementation({
       }
     }
 
-    const dx = Math.sin(state.yaw) * state.speed * dt;
-    const dz = Math.cos(state.yaw) * state.speed * dt;
+    const forwardX=Math.sin(state.yaw), forwardZ=Math.cos(state.yaw);
+    const dx = forwardX * state.speed * dt;
+    const dz = forwardZ * state.speed * dt;
     state.x += dx;
     state.z += dz;
     state.distance += Math.hypot(dx, dz);
     state.y = world.sampleElevation(state.x, state.z);
 
     const safeDt = Math.max(dt, 0.000001);
-    motionIntent.id = `${resolvedIntentPrefix}-${frame}`;
+    // Preserve the standalone frame ID contract. A race owns one replaceable
+    // slot per actor in Monarch. Sequence still advances every simulation step.
+    const nextId=racePace?racingIntentId:`${resolvedIntentPrefix}-${frame}`;
+    if(frame>1&&motionIntent.id!==nextId)engine.n.motion.clearIntent?.(motionIntent.id);
+    motionIntent.id=nextId;
     motionIntent.mode = state.grounded ? "run" : "airborne";
     motionIntent.desiredVelocity.x = dx / safeDt;
     motionIntent.desiredVelocity.y = state.verticalVelocity;
     motionIntent.desiredVelocity.z = dz / safeDt;
-    motionIntent.desiredFacing.x = Math.sin(state.yaw);
-    motionIntent.desiredFacing.z = Math.cos(state.yaw);
+    motionIntent.desiredFacing.x = forwardX;
+    motionIntent.desiredFacing.z = forwardZ;
     motionIntent.grounded = state.grounded;
     motionIntent.sequence = frame;
     engine.n.motion.submitIntent(motionIntent);
@@ -335,8 +363,19 @@ export function createPrehistoricRushRacerImplementation({
     return state;
   }
 
+  function separate(dx, dz) {
+    state.x += dx;
+    state.z += dz;
+    state.y = world.sampleElevation(state.x, state.z);
+  }
+
   reset();
   return Object.freeze({
+    separate, saveRace, loadRace,
+    restoreStamina(fraction){
+      state.stamina=Math.min(staminaCapacity,state.stamina+fraction*staminaCapacity);
+      syncPaceState();
+    },
     profile: racerProfile,
     actorId: resolvedActorId,
     reset,

@@ -30,9 +30,9 @@ assert.match(renderer, /createWorkerPatchStreamingService/, "the semantic render
 assert.match(renderer, /workerStreaming\?\.update\(state\)/, "the frame loop pumps bounded streaming");
 assert.match(renderer, /onActivate\(patch\)/, "completed worker patches enter presentation through one activation boundary");
 assert.match(renderer, /onRelease\(id\)/, "released patches leave presentation through one release boundary");
-assert.match(renderer, /ensureTerrain\(\{ x: 0, z: 0 \}, 1\)/, "initial Foundation terrain commits at most one patch per startup frame");
+assert.match(renderer, /ensureTerrain\(gameplay\.readState\(\), 1\)/, "initial Foundation terrain commits at most one patch per startup frame");
 assert.match(renderer, /surface\.renderLoadingFrame\?\.\(\)[\s\S]*await yieldRenderingStartupFrame\(\)/, "initial Foundation terrain renders progress and yields between bounded commits");
-assert.doesNotMatch(renderer, /ensureTerrain\(\{ x: 0, z: 0 \}, 9\)/, "no synchronous nine-patch startup loop remains");
+assert.doesNotMatch(renderer, /ensureTerrain\(.*?, 9\)/, "no synchronous nine-patch startup loop remains");
 assert.match(renderer, /fullFidelityAttemptComplete && pendingPackageUpgrades === 0/, "rich-presentation readiness settles after the optional attempt and all successful in-place upgrades");
 assert.match(renderer, /Forest fidelity settled with/, "degraded optional fidelity explicitly retains proxy presentation instead of hanging readiness");
 assert.doesNotMatch(renderer, /function createForestPatch|function ensureForest/, "main-thread forest generation is removed");

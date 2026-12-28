@@ -39,6 +39,7 @@ jobs:
           cp -R assets/* _site/assets/
           cp -R validation/* _site/validation/
           cp -R kits/* _site/kits/
+          cp -R vendor _site/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
