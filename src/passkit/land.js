@@ -37,19 +37,19 @@ export function terrain(T,land,F,kind){
  float flecks=heightAt(floor(earth*vec2(8.,14.)));
  diffuseColor.rgb*=1.-.28*smoothstep(.74,.86,flecks)*(.58+rim*.42);
  
- if(features[31]>.5){vec2 par=earth;for(int q=0;q<6;q++){if(float(q)/6.>heightAt(par*2.))break;par-=viewDir.xz*.024/max(.4,abs(viewDir.y));}
+ if(features[31]>.5&&distance(wp,cameraPosition)<22.){vec2 par=earth;for(int q=0;q<3;q++){if(float(q)/3.>heightAt(par*2.))break;par-=viewDir.xz*.046/max(.4,abs(viewDir.y));}
  diffuseColor.rgb*=1.+.43*(heightAt(par*2.)-.5);}
  if(features[27]>.5){roughnessFactor=clamp(roughnessFactor,.45,.74);diffuseColor.rgb=clamp(diffuseColor.rgb,vec3(.025),vec3(.84));metalnessFactor=0.;}
  if(features[28]>.5)roughnessFactor=clamp(.33+layer*.61,.3,.98);
  if(features[29]>.5)diffuseColor.rgb*=.78+.44*heightAt(earth*8.);
- if(features[30]>.5){float h=heightAt(earth*3.);vec3 tn=normalize(vec3(h-heightAt(earth*3.+vec2(.19,0)),1.,h-heightAt(earth*3.+vec2(0,.19))));
+ if(features[30]>.5&&distance(wp,cameraPosition)<38.){float h=heightAt(earth*3.);vec3 tn=normalize(vec3(h-heightAt(earth*3.+vec2(.19,0)),1.,h-heightAt(earth*3.+vec2(0,.19))));
  normal=normalize(normal+mat3(viewMatrix)*(tn-vec3(0.,1.,0.))*.84);}
  if(features[32]>.5)diffuseColor.rgb+=vec3(.154,.098,.048)*smoothstep(.009,.075,length(fwidth(planeN))+length(fwidth(vColor.rgb))+.083*tracks+.13*max(0.,1.-abs(dist-3.28)*3.));
  if(features[33]>.5)diffuseColor.rgb*=1.-.28*smoothstep(.42,.95,layer)*(.5+.5*abs(planeN.y));
  if(features[34]>.5){float wet=smoothstep(.60,.85,heightAt(earth*.18));roughnessFactor=mix(roughnessFactor,.16,wet);diffuseColor.rgb*=1.-.24*wet;}
  if(features[36]>.5)diffuseColor.rgb+=vec3(.10,.16,.19)*pow(1.-abs(dot(viewDir,planeN)),3.);
  if(features[37]>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.24,.087),.23*smoothstep(.41,.73,layer+1.-abs(planeN.y)));
- if(features[38]>.5)diffuseColor.rgb*=.86+.28*heightAt(earth*.36+heightAt(earth*.075)*8.);
+ if(features[38]>.5)diffuseColor.rgb*=.77+.46*heightAt(earth*.36+heightAt(earth*.075)*8.);
  if(features[39]>.5){vec3 w=pow(abs(planeN),vec3(3.));w/=max(.001,dot(w,vec3(1.)));diffuseColor.rgb*=.76+.48*dot(w,vec3(heightAt(wp.zy),heightAt(wp.xz),heightAt(wp.xy)));}
  if(features[40]>.5){vec2 cell=floor(earth*1.4);vec2 uv=fract(earth*1.4)-.5;
  uv.y+=.24*uv.x;float fleck=1.-smoothstep(.072,.115,length(uv*vec2(.46,1.9)));diffuseColor.rgb*=1.-.34*fleck*step(.61,hash21(cell));}
@@ -113,7 +113,10 @@ export function dressing(T,scene,field,world,land,F){
   mesh.setColorAt(mesh.count++,rgb);clearance=Math.min(clearance,Math.abs(side)-Math.max(w,d));
  };
  function update(metre){
-  const next=Math.floor(metre/12),sig=Array.from(F).join('');
+  const next=Math.floor(metre/12);
+  let sig=0;
+  for(let k=41;k<=55;k++)sig=sig*2+F[k];
+  for(let k=116;k<=122;k++)sig=sig*2+F[k];
   if(cell===next&&sig===signature)return;
   cell=next;signature=sig;clearance=Infinity;
   batches.forEach(o=>o.count=0);

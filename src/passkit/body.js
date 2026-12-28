@@ -22,15 +22,20 @@ export function pose(T,object,world,F){
   if(F[78]&&head&&s.idle){head.rotation.y+=Math.sin(t*1.9)*.3;neck&&(neck.rotation.x+=wave*.09)}
   if(F[80])object.rotation.x+=s.pulse*(s.last==='miss'?-.17:.085);
   if(grounded&&s.fly!==true)for(const [leg,foot] of legs){
-   remember(leg);remember(foot);
+   remember(leg);remember(foot.parent);remember(foot);
    foot.getWorldPosition(pos);const y=world.sampleElevation(pos.x,pos.z),d=clamp(y+.09-pos.y,-.17,.17);
    if(F[75]){
-    // Solve one joint in the sagittal plane, constrain the residual at the foot.
-    const local=leg.worldToLocal(pos.clone());const r=Math.hypot(local.y,local.z);
-    const target=leg.worldToLocal(footP.set(pos.x,pos.y+d,pos.z));
-    const current=Math.atan2(local.z,-local.y);
-    leg.rotation.x+=clamp(current-Math.atan2(target.z,-target.y),-.25,.25);
-    if(r&&Math.abs(d)>.001)foot.position.y+=d*.32;
+    // Two-link sagittal solution. Preserve the airborne phase of each stride.
+    const shin=foot.parent,hip=leg.getWorldPosition(footP);
+    const A=shin.position.length(),B=foot.position.length();
+    const dz=(pos.x-hip.x)*Math.sin(s.yaw)+(pos.z-hip.z)*Math.cos(s.yaw);
+    const knee=r=>Math.acos(clamp((r*r-A*A-B*B)/(2*A*B),-1,1));
+    const flex=clamp(knee(Math.hypot(dz,hip.y-pos.y-d))-knee(Math.hypot(dz,hip.y-pos.y)),-.48,.48);
+    if(pos.y-y<.34){
+     shin.rotation.x+=flex;
+     leg.rotation.x-=flex*B/(A+B);
+     foot.rotation.x-=flex*A/(A+B);
+    }
    }
    if(F[77]){
     foot.getWorldPosition(pos);
@@ -46,37 +51,74 @@ export function pose(T,object,world,F){
  }
  return {apply,restore}
 }
-export function cameraRig(T,cam,world,F){
- let prev=null;
+// Use the road tangent and an explicit screen anchor. Never accumulate camera
+// state on the render camera itself, which can be reused for secondary views.
+export function cameraRig(T,cam,world,F,field){
+ let prev=null,trail=null;
+ const ground=(x,z)=>world.sampleElevation(x,z);
+ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
  function apply(s,dt){
- const {x,y,z,yaw,speed01:v,steady}=s;
- const p=cam.position,raw=p.clone();
- let fov=cam.fov;
- if(!steady){
-  if(F[82]&&prev&&prev.distanceTo(p)<5)p.lerp(prev,Math.exp(-dt*16));
-  if(F[83])fov+=v*5;
-  if(F[84]){p.x+=.17*s.pulse*Math.sin(s.age*50);p.y+=.11*s.pulse*Math.cos(s.age*44)}
-
-  if(F[89]&&s.age<.6)fov-=3*s.pulse;
-  if(F[91]&&s.time<1.2)p.y+=1.85*(1-clamp(s.time/1.2))**2;
- }
- if(F[86]){
-  const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz),height=y+1.06+s.jumpHeight*.45+(s.fly?.85:0);
-  const scale=Math.min(1,8.12/Math.max(d,1));
-  p.set(x+dx*scale,height+Math.max(2.21,Math.min(3.62,(p.y-height)*.54)),z+dz*scale);
-  cam.lookAt(x+Math.sin(yaw)*6.5,height-.35,z+Math.cos(yaw)*6.5);
-  fov=Math.min(57,fov);
- }
- if(F[85]){
-  for(let i=1;i<=6;i++){
-   const q=i/6,terrain=world.sampleElevation(x+(p.x-x)*q,z+(p.z-z)*q);
-   const low=y+1.8+(p.y-y-1.8)*q;
-   if(low<terrain+.54)p.y+=(terrain+.54-low)/q
+  const {x,y,z,yaw,steady}=s,p=cam.position;
+  const m=field?.human.track.metres??0,v=clamp(s.speed01??s.speed/25);
+  const cut=!prev||m<prev.m-1||Math.hypot(x-prev.x,z-prev.z)>6||s.time<prev.time;
+  const smooth=(rate)=>cut||!F[82]?1:1-Math.exp(-clamp(dt,.001,.1)*rate);
+  const pulse=steady?0:(s.pulse||0),steer=s.steer||0;
+  let fov=cam.fov,heading=yaw,rise=4;
+  const shake=F[84]?pulse:0;
+  if(F[86]){
+   // Interpolate an 18 metre route chord to avoid stepping through segment angles.
+   const k=Math.floor(m/4)*4;
+   if(!trail||trail.k!==k){
+    const point=n=>{const a=field.point(Math.max(0,n));return {...a,y:ground(a.x,a.z)}};
+    trail={k,a:point(k-4),b:point(k),c:point(k+14),d:point(k+18)};
+   }
+   const {a,b,c,d}=trail,u=clamp((m-k)/4);
+   const span=key=>(1-u)*(c[key]-a[key])+u*(d[key]-b[key]);
+   const route=Math.atan2(span('x'),span('z'));
+   const grade=clamp(span('y')/18,-.52,.52);
+   const aim=F[88]?yaw+.74*clamp(wrap(route-yaw),-.38,.38):yaw;
+   heading=cut?aim:prev.heading+wrap(aim-prev.heading)*smooth(9);
+   const opening=!steady&&F[91]?1.18*(1-clamp(s.time/2.2))**2:0;
+   const jump=Math.max(0,s.jumpHeight||0);
+   // Cap vertical lag on high launches so the race leader stays on screen.
+   const height=y+1.06+(s.fly?1.65:0)+jump-Math.min(.79,jump*.32);
+   const back=(s.fly?9.4:8.68)+opening*.6+clamp(1.16-cam.aspect,0,.65)*2.4;
+   const sx=Math.sin(heading),cz=Math.cos(heading);
+   const desired=4.08-6.6*grade+opening+(s.fly?.15:0);
+   rise=clamp(desired,2.55,7.4);
+   if(F[85]){
+    // Clear the sight line before orienting the lens. Short climbs need
+    // a faster response than the return from a crest.
+    for(let i=1;i<=4;i++){
+     const q=i/4,terrain=ground(x-sx*back*q,z-cz*back*q);
+     rise=Math.max(rise,(terrain+.78-height)/q);
+    }
+   }
+   if(!cut){
+    const eased=prev.rise+(rise-prev.rise)*smooth(rise>prev.rise?9:4.8);
+    rise=Math.max(eased,rise-.38);
+   }
+   const hFov=53.4+(F[83]&&!steady?2.6*v:0)-(F[89]?1.05*pulse:0);
+   fov=cut?hFov:prev.fov+(hFov-prev.fov)*smooth(5);
+   const lean=!steady&&F[88]?steer*.024:0;
+   const bias=cut?lean:prev.bias+(lean-prev.bias)*smooth(6);
+   const sway=.047*shake*Math.sin(s.age*40);
+   p.set(x-back*sx+cz*sway,height+rise+.029*shake*Math.cos(s.age*37),z-back*cz-sx*sway);
+   const pitch=Math.atan2(rise,back)-Math.atan(.258*Math.tan(fov*Math.PI/360));
+   cam.lookAt(p.x+Math.sin(heading+bias),p.y-Math.tan(pitch),p.z+Math.cos(heading+bias));
+   prev={m,x,z,heading,rise,fov,bias,time:s.time};
+  }else{
+   // Independently usable framing effects for projects without the chase rig.
+   if(!cut&&prev.raw)p.lerp(prev.raw,1-smooth(16));
+   if(!steady&&F[83])fov+=v*3;
+   p.x+=.06*shake*Math.sin(s.age*40);p.y+=.04*shake*Math.cos(s.age*37);
+   if(F[85])p.y=Math.max(p.y,ground(p.x,p.z)+1.35);
+   if(!steady&&F[88])cam.rotateY(-steer*.024);
+   if(F[89])fov-=1.05*pulse;
+   if(!steady&&F[91])p.y+=1.18*(1-clamp(s.time/2.2))**2;
+   prev={m,x,z,heading,rise,fov,bias:0,time:s.time,raw:p.clone()};
   }
+  cam.fov=clamp(fov,38,94);cam.updateProjectionMatrix();cam.updateMatrixWorld()
  }
- if(!steady&&F[88])cam.rotateY(-s.steer*.043);
- prev=raw;
- cam.fov=clamp(fov,38,94);cam.updateProjectionMatrix();cam.updateMatrixWorld()
- }
- return {apply,reset(){prev=null}}
+ return {apply,reset(){prev=trail=null}}
 }

@@ -1,10 +1,10 @@
 // All palettes use sRGB hex. Terrain and roadside instances share the route coordinates.
 const biomeData={
- basalt:[0x442952,0xff9064,0x46324b,0x231c34,0x301e36,0xffc08a,0x352c60,0x7a4247,0x52304a],
+ basalt:[0x442952,0xc87b6b,0x46324b,0x231c34,0x301e36,0xffc08a,0x352c60,0x7a4247,0x52304a],
  dune:[0x197bc3,0xffe2ac,0xecaa61,0xc56b3d,0xba633e,0xffedba,0x86cdff,0xe88042,0x923e3b],
- forest:[0x1e96bc,0xffedac,0xd49253,0x6b993a,0x488039,0xffefbd,0x9bdcfe,0x126452,0x15423d],
- marsh:[0x324777,0xf7ab92,0x8d6270,0x36585c,0x27626e,0xffb67a,0x9bbfff,0x146077,0x253f52],
- shore:[0x037fd3,0xfff5cd,0xf0c77d,0x65b63d,0x1e9ba2,0xfff0be,0x9eeaff,0x008179,0x127584]
+ forest:[0x1e96bc,0x99d5e7,0xd49253,0x6b993a,0x488039,0xffefbd,0x9bdcfe,0x126452,0x15423d],
+ marsh:[0x324777,0xcb9fb2,0x8d6270,0x36585c,0x27626e,0xffb67a,0x9bbfff,0x146077,0x253f52],
+ shore:[0x037fd3,0xa1ddd9,0xf0c77d,0x65b63d,0x1e9ba2,0xfff0be,0x9eeaff,0x008179,0x127584]
 };
 export function palette(kind){
  const [zenith,haze,road,bank,edge,sun,sky,far,stone]=biomeData[kind];
@@ -17,7 +17,7 @@ export function horizon(T,scene,field,sun,F,r){
  const hemi=scene.children.find(o=>o.isHemisphereLight);
  hemi.color.setHex(p.sky);hemi.groundColor.setHex(hot?0xe15630:mist?0x944775:0xcd865c);hemi.intensity=hot?1.78:1.64;
  sun.color.setHex(p.sun);sun.intensity=hot?3.25:3.15;
- scene.fog=new T.Fog(p.haze,12,hot?103:122);
+ scene.fog=new T.Fog(p.haze,hot?31:mist?29:42,hot?133:mist?136:152);
  const direction=new T.Vector3(-.62,hot?.56:.83,.58).normalize();
  scene.add(sun.target);
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
@@ -40,12 +40,12 @@ export function horizon(T,scene,field,sun,F,r){
     vec2 cloud=vec2(x*5.+t*.014,y*14.);float w=fb(cloud);
     c=mix(c,mix(vec3(1.45,1.09,.84),vec3(.35,.13,.22),hot),smoothstep(.52,.72,w)*.66);
     float dst=length(vec2(a-.39,y-.145));
-    c+=vec3(1.,.55,.21)*(.38*exp(-6.*dst)+1.9*(1.-smoothstep(.047,.05,dst)));
+    c+=vec3(1.,.55,.21)*(.21*exp(-8.*dst)+1.9*(1.-smoothstep(.047,.05,dst)));
     if(layers>.5){
      for(int j=0;j<3;j++){
       float i=float(j),b=fb(vec2(x*8.+11.*i,7.+i));
-      float ridge=-.048+(b-.29)*(.59-.09*i);
-      c=mix(c,mix(low,crags,.27+.18*i),1.-smoothstep(ridge,ridge+.003,y));
+      float ridge=-.048+(b-.29)*(.48-.076*i);
+      c=mix(c,mix(low,crags,.39+.22*i),1.-smoothstep(ridge,ridge+.003,y));
      }
      if(hot>.5){
       float dist=abs(u);float smoke=fb(vec2(23.*u-y*3.,y*10.-t*.19));
@@ -93,9 +93,46 @@ function shape(T,type,seed){
    prev=row;
   }
   for(let i=0;i<count;i++)tri(prev[i],prev[(i+1)%count],[.16,1.02,0],1.21);
+ }else if(['fan','flat','fringe','blade','spike','tuft'].includes(type)){
+  // Folded leaves and arching racemes. Each species has its own silhouette.
+  const fan=type==='fan',broad=type==='blade',spike=type==='spike',fringe=type==='fringe',flat=type==='flat';
+  const count=fan?11:broad?7:spike?5:fringe?14:flat?17:8;
+  for(let j=0;j<count;j++){
+   const k=hash(43*j+seed),a=fan?(j/count-.5)*2.85:j*2.4;
+   const c=Math.cos(a),s=Math.sin(a),r=.46+.51*k;
+   function blade(t,d=0,lift=0){
+    const reach=fan?t*Math.sin(a):r*t;
+    const y=fan?t*(.43+.51*c):fringe?.02-.94*t*t:flat?.03+.33*Math.sin(t*2.1)-t*t*.31:
+     spike?t*(.63+.36*k):broad?(1.68-.057*j)*t-.87*r*t*t:t*(.61+.3*k)-.29*t*t;
+    return fan?[reach+c*d,y-s*d+lift,.12*t*t+.18*d]:[c*reach-s*d,y+lift,s*reach+c*d];
+   }
+   const w=fan?.127:spike?.045:flat?.27:broad?.21:fringe?.082:.093;
+   for(let l=0;l<2;l++){
+    const t=l*.5,u=t+.5,b=l===0?.06:1,e=l===0?1:fan?.76:0;
+    for(let side of [-1,1]){
+     const tint=(.49+.23*l+.41*k)*(side>0?1:.76);
+     quad(blade(t,0,.33*w*b),blade(u,0,.33*w*e),blade(u,w*e*side),blade(t,w*b*side),tint);
+    }
+   }
+   if(spike)for(let k=0;k<3;k++){
+    const t=.64+k*.13;
+    tri(blade(t,-.16),blade(t+.19),blade(t,.16),1.22-k*.09);
+   }
+  }
+ }else if(type==='fork'){
+  // A fluted trunk with a spreading bifurcation.
+  for(const side of [-1,0,1]){
+   let prev;
+   for(let j=0;j<=3;j++){
+    const t=j/3,h=side?.39+.53*t:t,center=side*.77*t*t+.08*t,r=side?.125-.08*t:.36/(1+3.6*t);
+    const row=Array.from({length:7},(_,k)=>[center+r*Math.cos(k*tau/7),h-.04,.24*side*t+r*Math.sin(k*tau/7)]);
+    if(prev)for(let k=0;k<7;k++)quad(prev[k],row[k],row[(k+1)%7],prev[(k+1)%7],.58+.34*h+.17*hash(k));
+    prev=row;
+   }
+  }
  }else if(type==='crown'||type==='bloom'){
   // Each twig carries a folded leaf pair and a light-catching bud.
-  const bloom=type==='bloom',N=bloom?7:36;
+  const bloom=type==='bloom',N=bloom?7:21;
   for(let j=0;j<N;j++){
    const a=j*2.39996,r=hash(j+seed*3),c=Math.cos(a),s=Math.sin(a);
    const base=bloom?.67:.04+.68*(j/N),len=bloom?.9:(1.-.53*base)*(.77+.49*r);
@@ -110,7 +147,7 @@ function shape(T,type,seed){
  }else{
   // Curved, split fronds with central ribs. Pair opposite colors for variation at distance.
   const grass=type==='rush',palm=type==='palm',fern=type==='fern';
-  const count=palm?14:grass?17:11,segments=grass?3:7;
+  const count=palm?10:grass?7:8,segments=grass?2:5;
   for(let j=0;j<count;j++){
    const a=j*2.4,s=Math.sin(a),c=Math.cos(a),r=hash(j+seed),reach=.53+.46*r;
    function V(t,d=0,rib=0){
@@ -143,7 +180,7 @@ export function biosphere(T,scene,field,world,F){
  const mtx=new T.Object3D(),rgb=new T.Color(),pools=new Map(),wind={value:0};
  function pool(name){
   if(pools.has(name))return pools.get(name);
-  const type=name.split('_')[0],plant=['palm','fern','rush','crown','bloom'].includes(type);
+  const type=name.split('_')[0],plant=['palm','fern','rush','crown','bloom','spike','tuft','fan','blade','fringe','flat'].includes(type);
   const geom=type==='stone'?new T.DodecahedronGeometry(1,0):type==='bud'?new T.OctahedronGeometry():shape(T,type,name.length);
   const mat=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:!!geom.attributes.color,flatShading:true});
   if(plant||hot)mat.onBeforeCompile=sh=>{
@@ -155,34 +192,53 @@ export function biosphere(T,scene,field,world,F){
     ${hot&&!plant?'outgoingLight+=vec3(.021,.017,.026)+vec3(.69,.057,.009)*exp(-6.*max(.0,baseY))*.75;':''}
     #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey=()=>name;
-  const mesh=new T.InstancedMesh(geom,mat,640);mesh.name=name;mesh.count=0;mesh.frustumCulled=false;mesh.castShadow=!['rush','bud'].includes(type);mesh.receiveShadow=true;group.add(mesh);pools.set(name,mesh);return mesh;
+  mat.customProgramCacheKey=()=>plant?"foliage":hot?"ember":"rock";
+  const mesh=new T.InstancedMesh(geom,mat,640);mesh.name=name;mesh.count=0;mesh.frustumCulled=false;mesh.castShadow=['log','fork','crown','cliff','mesa','flat','palm'].includes(type);mesh.receiveShadow=true;group.add(mesh);pools.set(name,mesh);return mesh;
  }
- let last='',clearance=100;
+ let last='',clearance=100,prior='',rebuilds=0;
+ const cache=new Map(),hue=new T.Color(hot||dry?p.stone:field.trail.leaf);
+ function emit(rows){
+  for(const row of rows){
+   const {mesh,transform,color,margin}=row,index=mesh.count++;
+   if(index>=640)throw Error('Biome capacity '+mesh.name);
+   mesh.setMatrixAt(index,transform);mesh.setColorAt(index,color);
+   clearance=Math.min(clearance,margin);
+  }
+ }
  function update(m,s){
   wind.value=!s.steady&&F[79]?Math.sin(s.time*2):0;
-  const cell=Math.floor(m/12),key=[cell,F[44],F[46],F[49],F[52],F[54],F[55],F[42],F[47],F[116],F[117],F[120],F[121],F[122]].join('/');
-  if(last===key)return;last=key;
+  const cell=Math.floor(m/12),signature=[F[44],F[46],F[49],F[52],F[54],F[55],F[42],F[47],F[116],F[117],F[120],F[121],F[122]].join('/');
+  if(prior!==signature){cache.clear();prior=signature;last=''}
+  if(last===cell)return;last=cell;
+  for(const [key,entry] of cache)if(Math.abs(entry.i-cell)>13)cache.delete(key);
   pools.forEach(o=>o.count=0);clearance=100;
   for(let i=cell-1;i<=cell+11;i++)for(const sign of [-1,1]){
-   const R=n=>hash(i*72+sign*53+n+field.trail.seed);
-   const at=i*12+4+R(3)*4,side=sign*(10.8+R(6)*3);
+   const cacheKey=i+':'+sign+':'+(i-cell<5?0:i-cell<6?1:2);
+   let cached=cache.get(cacheKey);
+   if(cached){emit(cached.rows);continue}
+   const rows=[];cache.set(cacheKey,{i,rows});rebuilds++;
+   const R=n=>hash(i*139.2+sign*53+n+field.trail.seed);
+   const grove=hash(Math.floor(i/3)*31+sign+field.trail.seed);
+   const at=i*12+2+R(3)*8,side=sign*(10.4+R(6)*5.8);
    const put=(name,d,z,w,h,col,y=0,angle=0,depth=w,lean=0)=>{
     const q=field.point(Math.max(0,z),d);
     const bank=Math.max(0,Math.abs(d)-6)*(.16+.11*Math.sin(z*.037+d)+.05*Math.sin(z*.118));
-    const mesh=pool(name),index=mesh.count++;
-    if(index>=640)throw Error('Biome capacity '+name);
+    const mesh=pool(name);
     // Sea stacks share the beach sampler used by the water vertices.
     const anchor=q;
     const surface=water?0:world.sampleElevation(anchor.x,anchor.z)+bank;
     mtx.position.set(q.x,surface+y,q.z);
     mtx.scale.set(w,h,depth);mtx.rotation.set(0,q.yaw+angle,lean,'YXZ');mtx.updateMatrix();
-    mesh.setMatrixAt(index,mtx.matrix);
+
     rgb.setHex(col);
-    if(F[116]&&!water&&name!=='bloom')rgb.lerp(new T.Color(hot||dry?p.stone:field.trail.leaf),.16);
-    if(F[121])rgb.multiplyScalar(.84+.26*Math.min(h/4,1));
-    mesh.setColorAt(index,rgb.multiplyScalar(.81+.32*R(z*.34+side)));
-    clearance=Math.min(clearance,Math.abs(d)-Math.max(w,depth)*1.35);
+    if(F[116]&&!water&&name!=='bloom')rgb.lerp(hue,.125);
+    if(F[121]){
+     // Consistent cool shadows below the canopy and warmer leaf tips.
+     const k=Math.min(1,Math.max(0,(h+y)/6));
+     rgb.r*=.74+.43*k;rgb.g*=.79+.34*k;rgb.b*=1.14-.28*k;
+    }
+    rgb.multiplyScalar(.8+.36*R(z*.34+side));
+    rows.push({mesh,transform:mtx.matrix.clone(),color:rgb.clone(),margin:Math.abs(d)-Math.max(w,depth)*1.35});
    };
    const water=coast&&sign<0;
    if(F[54]&&(!water||R(8)<.28)){
@@ -196,21 +252,38 @@ export function biosphere(T,scene,field,world,F){
      }
     }
     if(!hot&&!dry&&!water){
-     for(let j=0;j<(i-cell<6?3:1);j++){
-      const z=at+j*4,d=j?side+sign*(5+R(j)*6):side,h=4+R(20+j)*6;
-      if(swamp||!coast){
-       if(F[47])for(let k=0;k<5;k++)put('log',d,z,.22,1.56,0x603c28,.79,k*1.257,.27,.8);
-       put('log',d,z,.56,h,0x54352b,-.28,R(j)*4);
-       put('palm',d,z,3.8,2.5,swamp?0x218974:0x63a315,h*.61,R(j)*6);
-       if(j===0)put('fern',d,z,3.4,3.1,swamp?0x258886:0x387e33,-.3,R(j+7));
-       for(let b=0;b<4;b++){
-        const v=h*(.54+.14*b),w=3.9-.43*b;
-        put('crown',d,z,w,2.37,swamp?[0x0c5455,0x13847a,0x60a543,0xa6c339][b]:[0x174431,0x20773d,0x5daa25,0xb4ca39][b],v,1.3*b+R(17),w);
+     const distant=i-cell>=6;
+     const count=distant?1:1+Math.floor(R(82)*3);
+     for(let j=0;j<count;j++){
+      const key=31*j,z=at+R(27+key)*8-4;
+      const d=side+sign*(j?3+6*R(7+key):R(33)*1.25);
+      const family=R(67+key)*.72+.28*grove;
+      const h=4.6+R(20+key)*7.6,w=2.56+R(78+key)*1.64,turn=R(key+40)*tau;
+      const shade=R(key+66),green=swamp?[0x195859,0x087771,0x309280]:[0x11664a,0x30813b,0x749b2a];
+      const leaf=green[Math.floor(shade*3)],light=swamp?0x7db743:0xa5bf38;
+      if(F[47]&&!distant){
+       put('stone',d,z,1.74,.77,0x40362b,-.19,turn,1.38);
+       put('flat',d,z,1.92,1.21,0x438043,.22,turn);
+      }
+      if(family<(coast?.61:.19)){
+       put('log',d,z,.31,h,0x986344,-.18,turn);
+       put(distant?'flat':'palm',d,z,w,2.2,leaf,h-.4,turn);
+       if(!distant)put('blade',d,z,2.2,1.66,light,h-.59,turn+.5);
+      }else if(family<.67){
+       put('fork',d,z,1.86,h,0x704130,-.08,turn);
+       put('flat',d,z,w,3.16,leaf,h*.82,turn,w*.87);
+       put('crown',d,z,w*.83,1.81,light,h*.93,turn+.65);
+       if(!distant){
+        put('fringe',d,z,w*.87,swamp?4.64:1.72,leaf,h*.86,turn);
+        put('flat',d,z,w*.73,1.62,green[0],h*.67,turn+.84);
        }
       }else{
-       put('log',d,z,.33,h,0x8d5737,-.2,R(j));
-       put('crown',d,z,1.5,1.24,0xa1be22,h-.57,R(j)*5);
-       put('palm',d,z,4,2.48,j%2?0x58a51c:0x168547,h-.55,R(j)*4);
+       put('log',d,z,.5,h,0x593725,-.12,turn);
+       const layers=distant?2:3;
+       for(let b=0;b<layers;b++){
+        const r=w*(1-.27*b);
+        put('crown',d,z,r,h*.28,b===layers-1?light:green[b],h*(.47+.21*b),turn+b*1.67,r*.88);
+       }
       }
      }
     }
@@ -221,40 +294,49 @@ export function biosphere(T,scene,field,world,F){
      put('cliff',dist,at,5.8,h,0x405665,-.7,R(16),4.9);
      put('crown',dist,at,3.1,2.24,0x539e50,h-.97,R(4));
     }
-    continue;
+    emit(rows);continue;
    }
-   // Group understory around rooted cycads, leaving openings in the verge.
-   if(F[42]||F[120])for(let j=0;j<3;j++){
-    const d=sign*(7.6+R(21+j)*1.7),z=at-3+R(25+j)*7;
-    if(F[42]&&j===0){
-     const h=dry?1.1:hot?1.3:2.2;
-     put('log',d,z,.37,h,0x584332,-.17);
-     put('palm',d,z,2.18,1.42,hot?0xbb4834:dry?0x678859:0x5aaf3c,h-.35,R(7)*6);
-    }
-    if(F[120]&&i-cell<5)put('fern',d,z,1.83,2.12,hot?0x982726:dry?0x828d45:0x269b64,-.12,R(j+3)*6);
+   // Uneven colonies. Leave stretches of exposed bank near approach signs.
+   const near=i-cell<5;
+   const sparse=F[122]&&field.trail.events.some(e=>Math.abs(e.m-at)<9);
+   const patch=R(94),offset=sign*(7.26+R(24)*1.63);
+   if(near&&F[47]){
+    put('stone',offset,at,1.52,.63,hot?0x481d29:dry?0x99542e:0x394a32,-.23,R(53)*6,1.45);
+    if(!hot)put('flat',offset,at,1.42,.87,dry?0x938441:0x558a27,.23,R(59)*6);
    }
-   if(F[49]&&i%4===0){
-    // A clutch of eggs inside a low stone nest.
-    for(let k=0;k<10;k++)put('stone',sign*(6.8+Math.cos(k*.628)),at+Math.sin(k*.628),.42,.37,0x674a35,.14,k);
-    for(let k=0;k<3;k++)put('stone',sign*(6.8+.46*Math.cos(k*2.1)),at+.46*Math.sin(k*2.1),.37,.62,0xffdf98,.47,k);
-   }
-   for(let j=0;j<(i-cell<5?10:3);j++){
-    if((F[122]&&i-cell>=4&&j%2)||(F[55]&&R(j+3)<.22))continue;
-    const z=at-6+j*1.2+.76*R(53+j),d=sign*(5.36+R(42+j)*1.91);
-    if(hot){
-     const size=.18+.61*R(14+j);put('cliff',d+sign*.85,z,size,size*(1+R(j)),j%3?p.stone:0x922f32,-.17,R(8+j)*6);
+   if(near&&F[42]&&patch>.21&&!sparse){
+    const h=.87+R(55)*1.82;
+    if(patch<.59){
+     put('log',offset,at,.27,h,0x603d2a,-.12);
+     put(hot?'spike':dry?'blade':'palm',offset,at,2.23,1.61,hot?0xc65926:dry?0x79944c:0x3b9736,h-.29,R(44)*tau);
     }else{
-     const plant=swamp?0x18a090:dry?0xd39a40:0x67b521;
-     put(F[117]&&j%3===0?'crown':'rush',d,z,.42+.51*R(j),.35+R(j+12)*(swamp?1.56:.7),j%2?plant:dry?0xa25e22:0x16834b,-.11,R(j)*5);
-     if(F[44]&&j%3===0)put('fern',d+sign*.9,z,1.49,dry?.87:1.7,dry?0x60833f:swamp?0x18b894:0x73bc2e,-.18,R(j)*5);
+     put('fan',offset,at,2.15,h+1,hot?0x93343b:dry?0x7c983a:swamp?0x308477:0x157e40,-.15,R(71)*tau);
+     put('blade',offset,at,1.74,h,hot?0x73252a:dry?0xbca946:0x8fbd31,-.13,R(17)*tau);
     }
-    if(j%3===0&&i-cell<6){
-     const color=hot?0xff5224:dry?0xffcf49:swamp?0xe6a4fc:0xff7334;
-     if(!hot){
-      put('log',d,z,.036,.78,0x609236,-.07);
-      put('bloom',d,z,.38,.49,color,.34,R(j)*5);
-      put('bud',d,z,.115,.15,0xffde59,.73);
-     }
+   }
+   if(near&&F[49]&&R(31)>.69&&!hot){
+    // A clutch of pale eggs in a nest on the bank.
+    const d=sign*5.59;
+    for(let k=0;k<7;k++)put('stone',d+.78*Math.cos(k*.897),at+.73*Math.sin(k*.897),.36,.32,0x785033,.17,k);
+    for(let k=0;k<3;k++)put('stone',d+.38*Math.cos(k*2.1),at+.38*Math.sin(k*2.1),.32,.55,0xffe8bf,.47,k);
+   }
+   const density=sparse?2:!near?2:F[55]?3+Math.floor(6*R(74)):7;
+   for(let j=0;j<density;j++){
+    const t=R(201+j),size=.48+.77*R(75+j),z=at+(t-.5)*(patch>.44?7:11);
+    const d=sign*(5.46+R(42+j)*2.43);
+    if(hot){
+     put('cliff',d+sign*.85,z,size*.62,size*(.54+R(j)),j%3?p.stone:0x922f32,-.26,R(8+j)*6);
+     continue;
+    }
+    const plant=swamp?0x18a090:dry?0xd39a40:0x67b521;
+    const type=F[117]&&patch>.55?'blade':R(33+j)>.45?'rush':'tuft';
+    put(type,d,z,size,size*(swamp?1.41:.84),j%2?plant:dry?0xa25e22:0x1f8446,-.12,R(j)*tau);
+    if(!near||sparse)continue;
+    if(F[120]&&j%3===0)put('blade',d+sign*1.37,z,1.6,2.52*size,dry?0x91a25c:swamp?0x16a99b:0x489d26,-.21,R(j+41)*tau);
+    if(F[44]&&j===1)put('fern',d+sign*.94,z,1.67,dry?.95:2,dry?0x60833f:swamp?0x18b894:0x73bc2e,-.18,R(j)*5);
+    if(grove>.52&&j%2===0){
+     const color=dry?0xffc64d:swamp?0xde72c8:patch>.56?0xff5530:0xffb72c;
+     put('spike',d,z,.58,.88+size*.55,color,-.09,R(j)*6);
     }
    }
    if(F[52]&&(i+sign)%5===0){
@@ -264,8 +346,9 @@ export function biosphere(T,scene,field,world,F){
      put('log',sign*(9.2-(1-Math.cos(a))*1.85*k),at+j*.72,.16,.9*k,0xffda9e,Math.sin(a)*2.3*k-.2,0,.21,sign*a);
     }
    }
+   emit(rows);
   }
-  pools.forEach(o=>{o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true});
+  pools.forEach(o=>{o.visible=o.count>0;o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true});
  }
- return {update,get clearance(){return clearance},group};
+ return {update,get generatedSections(){return rebuilds},get clearance(){return clearance},group};
 }

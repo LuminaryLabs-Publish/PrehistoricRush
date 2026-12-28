@@ -26,6 +26,7 @@ export function clouds(T,scene,F,field,world){
   if(!steady){
    if(F[56])for(let i=0;i<84;i++){
     const u=(rand(i*11)*2-1)*16,f=rand(i*3)*23-4,a=(rand(i+8)+t*.17)%1,r=.058*Math.sin(Math.PI*a);
+    if(F[122]&&Math.abs(u)<3.5)continue;
     put(3,u+.68*Math.sin(i+t*.86),a*7.5,f,r,.09*Math.sin(Math.PI*a),r,trail.kind==='basalt'?0xff9b33:0xfff7a5,t+i);
    }
    if(ground)for(let i=1;i<=20;i++){
@@ -34,8 +35,9 @@ export function clouds(T,scene,F,field,world){
    }
    if(F[61]&&v>.83&&s.pulse>.48)for(let i=0;i<10;i++)for(let side of [-1,1])
     put(2,side*(.68+.12*Math.sin(t*6+i*.32)),.43+s.jumpHeight+.08*Math.cos(i*.5),-1-i*.26,.075*(1-i/11),.055*(1-i/11),.23,0xffdd8f);
-   if(F[64])for(let i=1;i<=112;i++){
+   if(F[64])for(let i=1;i<=(F[122]?42:112);i++){
     const rain=water||trail.kind==='forest';
+    if(F[122]&&Math.abs(rand(i)-.5)<.12)continue;
     put(2,rand(i)*30-15+Math.sin(i+t),((rand(i+10)*16+t*(rain?-9:1.2))%16+16)%16,rand(4*i)*34-7,.027,rain?.19:.064,.03,rain?0xa7d6db:trail.leaf,.19)
    }
    if(water&&F[65]&&ground&&!s.fly){

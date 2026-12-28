@@ -1,5 +1,5 @@
-# Prehistoric Rush | Pass Kit 0.4.0
+# Prehistoric Rush | Sandbox 0.5.0
 
-Launch with python3 play.py, then open the printed URL. The selected effects are in src/passkit/selection.js. The menu and race use 12 new animated GLBs from tools/prehistoric-asset-factory/src/racer-sculpt.mjs. The terrain, procedural plants and camera are shared changes. Disabling the effects with passes=off does not restore the previous models or topography.
+Use python3 play.py and open the printed address. The reference is the published 0.4 game at 8a388d1. This candidate changes procedural scenery, fog, road visibility, the chase camera and render cost. All racer models are preserved. Review src/passkit/selection.js for the enabled features. Disabled effects stay off until the operator requests another trial.
 
-Compare against the 0.3 sandbox game using the separate review archive. Gameplay tuning is solo-only. The character editor, map renderer, multiplayer transport and native WebGPU pipeline have separate coverage. The approved selection includes 113 of the 125 passes. Twelve remain disabled pending explicit retry.
+Tour uses a bounded adaptive resolution and a lower-cost mode for sustained slow frames. The captureInterval option locks Tour sampling for benchmarks. Online rules and the map are unchanged. No GitHub or workflow changes are part of this sandbox operation.

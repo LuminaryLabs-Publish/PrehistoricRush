@@ -8,7 +8,7 @@ import {createRaceFieldView} from "./race-field-view.js";
 
 export function compactSurface(T,host){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,innerWidth/innerHeight,.15,300);
-  const renderer=new T.WebGLRenderer({antialias:false,powerPreference:"low-power",alpha:false});
+  const renderer=new T.WebGLRenderer({antialias:false,powerPreference:"high-performance",alpha:false});
   const ceiling=()=>Math.min(1,devicePixelRatio,Math.sqrt(940000/(innerWidth*innerHeight)));
   renderer.setPixelRatio(ceiling());
   renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;
@@ -65,6 +65,17 @@ export function courseDressing(T,scene,field,world,compact){
       geom.setIndex(ix);
       const patch=new T.Mesh(geom,material);group.add(patch);patch.name="Ground "+b;patches.push(patch);
     }
+  }
+  // Spread the next strip's elevation lookups over normal race frames.
+  // The mesh still swaps atomically and never uses approximate elevations.
+  let warming=-Infinity,warmRow=0;
+  function warmStrip(chunk){
+    if(!compact||g.kind==='shore')return;
+    if(warming!==chunk){warming=chunk;warmRow=0}
+    if(warmRow>12)return;
+    const m=chunk*24+2*warmRow++,q=field.point(Math.max(0,m));
+    const cs=Math.cos(q.yaw),sn=Math.sin(q.yaw);
+    for(const d of stripe)world.sampleElevation(q.x+d*cs,q.z-d*sn);
   }
   function surface(chunk){
     const patch=patches[(chunk%12+12)%12];
@@ -275,7 +286,7 @@ export function courseDressing(T,scene,field,world,compact){
   }
   function update(){
     const metre=field.human.track.metres,cell=Math.floor(metre/24);
-    if(cell===last){signal();return;}
+    if(cell===last){warmStrip(cell+10);signal();return;}
     last=cell;
     for(const mesh of Object.values(batches))mesh.count=0;
     if(compact)for(let i=cell-2;i<cell+10;i++)surface(i);
@@ -353,16 +364,23 @@ export async function createTourView(T,{surface,field,world,assets}){
     return {...s,dt,next,gap,age:t-stamp,pulse:Math.max(0,1-(t-stamp)/.57),landAge:t-landed,steady:steady(),time:t,
      broken:choice?.type==="gate"||choice?.type==="cut",idle:field.countdown>0,event,last:choice?.outcome,staminaFraction:hero.state.stamina01,fly:hero.profile.id==='pteranodon'};
   }
-  let frames=0,lastDraw=0,blockStart=0;
+  let frames=0,lastDraw=0,measured=0,totalTime=0,good=0;
   const fixedSampling=new URLSearchParams(location.search).has("captureInterval");
+  renderer.userData??={};
+  // React to sustained pressure. Ignore loads, focus returns and isolated hitches.
   const tune=now=>{
-    if(fixedSampling||document.hidden||frames%48!==0)return;
-    const interval=(now-blockStart)/48;blockStart=now;
-    if(frames===0)return;
+    const cost=now-lastDraw;
+    if(fixedSampling||document.hidden||frames<4||cost<3||cost>1500)return;
+    totalTime+=Math.min(90,cost);
+    if(++measured<18)return;
+    const ms=totalTime/measured;totalTime=measured=0;
     const max=Math.min(devicePixelRatio,1,Math.sqrt(940000/(innerWidth*innerHeight)));
-    const prior=renderer.getPixelRatio(),desired=interval>39?prior*.85:interval<22?prior*1.075:prior;
-    const ratio=Math.min(max,Math.max(.6,desired));
-    if(Math.abs(ratio-prior)>.02)renderer.setPixelRatio(ratio);
+    const old=renderer.getPixelRatio(),min=max*.69;
+    good=ms<18?good+1:0;
+    if(ms>32)renderer.userData.performanceMode=true;
+    else if(good>=6&&old>=max*.98)renderer.userData.performanceMode=false;
+    const next=Math.max(min,Math.min(max,ms>24?old*.86:good>=4?old*1.06:old));
+    if(Math.abs(next-old)>.018)renderer.setPixelRatio(next);
   };
   function draw(s,f,dt){
     const now=performance.now();tune(now);

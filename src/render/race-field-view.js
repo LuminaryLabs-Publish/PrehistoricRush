@@ -76,7 +76,7 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
       node.castShadow=false;
       for(const material of [node.material].flat()) materials.add(material);
     });
-    return {entry,model,materials};
+    return {entry,model,materials,elapsed:0};
   }));
   playerMesh.userData.racerId=field.human.profile.id;
   playerMesh.userData.control="player";
@@ -114,14 +114,16 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
     marker.visible=hero.finish==null;
     gate.visible=field.goalDistance-hero.track.metres<165;
     rings.count=0;
-    for(const {entry:e,model,materials} of models) {
+    for(const item of models) {
+      const {entry:e,model,materials}=item;
       const r=e.state;
       const forward=(r.x-s.x)*Math.sin(s.yaw)+(r.z-s.z)*Math.cos(s.yaw);
       const side=(r.x-s.x)*Math.cos(s.yaw)-(r.z-s.z)*Math.sin(s.yaw);
       // Fade opponents as they cross the view between the lens and the player.
       const clamp01=n=>Math.min(1,Math.max(0,n));
-      const occlusion=clamp01((-forward-1.6)/2.4)*clamp01((2.65-Math.abs(side))/1.25);
-      const opacity=(1-occlusion)*clamp01((forward+14)/4)*clamp01((155-forward)/20);
+      const size=e.profile.id==='brachiosaurus'||e.profile.id==='pteranodon'?1.25:0;
+      const occlusion=clamp01((-forward+.2)/2.4)*clamp01((2.7+size-Math.abs(side))/1.28);
+      const opacity=(1-occlusion)*clamp01((forward+8.7)/2.9)*clamp01((155-forward)/20);
       const behindCamera=opacity<=0.02;
       const passed=e.finish!=null && field.clock-e.finish>1.3;
       model.object.visible=!passed && !behindCamera && forward<155;
@@ -150,7 +152,10 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
       const glide=e.profile.id==="pteranodon" ? 1.65+0.20*Math.sin(field.clock*3.4) : 0;
       model.object.position.set(r.x,r.y+r.jumpHeight+e.profile.presentation.rootOffsetY+glide,r.z);
       model.object.rotation.y=r.yaw;
-      model.update(field.countdown>0 ? {speed:0} : r,dt);
+      item.elapsed+=dt;
+      if(forward<38||flashing||item.elapsed>=(forward>80?.1:.05)){
+        model.update(field.countdown>0 ? {speed:0} : r,item.elapsed);item.elapsed=0;
+      }
     }
     rings.instanceMatrix.needsUpdate=true;
     if(rings.instanceColor) rings.instanceColor.needsUpdate=true;
