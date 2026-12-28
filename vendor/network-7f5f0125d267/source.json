@@ -1,0 +1,32 @@
+{
+  "repository": "https://github.com/LuminaryLabs-Dev/NexusEngine",
+  "branch": "0.0.8",
+  "commit": "7f5f0125d267c2b42e067b9f914b9d0c8bec60b3",
+  "root": "src/core-domains/network/",
+  "files": {
+    "multiplayer/authority/contracts.js": {
+      "gitBlob": "7da01f7940b7ae5d53e1070c23b144deaab7eb11",
+      "source": "https://github.com/LuminaryLabs-Dev/NexusEngine/blob/7f5f0125d267c2b42e067b9f914b9d0c8bec60b3/src/core-domains/network/multiplayer/authority/contracts.js"
+    },
+    "multiplayer/replication/contracts.js": {
+      "gitBlob": "1b52d51df1205c9599aa79e1dc0233d57917a450",
+      "source": "https://github.com/LuminaryLabs-Dev/NexusEngine/blob/7f5f0125d267c2b42e067b9f914b9d0c8bec60b3/src/core-domains/network/multiplayer/replication/contracts.js"
+    },
+    "multiplayer/tick-sync/contracts.js": {
+      "gitBlob": "769ee2f8b2efd7b4beff48c30b249677ce5076e6",
+      "source": "https://github.com/LuminaryLabs-Dev/NexusEngine/blob/7f5f0125d267c2b42e067b9f914b9d0c8bec60b3/src/core-domains/network/multiplayer/tick-sync/contracts.js"
+    },
+    "multiplayer/contracts.js": {
+      "gitBlob": "194916d6ccea2f0e858d7919488605ad930464f1",
+      "source": "https://github.com/LuminaryLabs-Dev/NexusEngine/blob/7f5f0125d267c2b42e067b9f914b9d0c8bec60b3/src/core-domains/network/multiplayer/contracts.js"
+    },
+    "multiplayer/session/contracts.js": {
+      "gitBlob": "ebee73f9dd57b395211941e5fbd68a76a888f297",
+      "source": "https://github.com/LuminaryLabs-Dev/NexusEngine/blob/7f5f0125d267c2b42e067b9f914b9d0c8bec60b3/src/core-domains/network/multiplayer/session/contracts.js"
+    },
+    "portable.js": {
+      "gitBlob": "67c2d58717f2efe0f039287c76e5e63394929f20",
+      "source": "https://github.com/LuminaryLabs-Dev/NexusEngine/blob/7f5f0125d267c2b42e067b9f914b9d0c8bec60b3/src/core-domains/network/portable.js"
+    }
+  }
+}
