@@ -18,11 +18,18 @@
     "desert-plains": "scenes/worlds/desert-plains.nexus",
     "jurassic-valley": "scenes/worlds/jurassic-valley.nexus",
     "swamp-basin": "scenes/worlds/swamp-basin.nexus",
-    "volcanic-highlands": "scenes/worlds/volcanic-highlands.nexus"
+    "volcanic-highlands": "scenes/worlds/volcanic-highlands.nexus",
+    "flow": "scenes/flow.nexus",
+    "drivers": "scenes/drivers.nexus",
+    "contacts": "scenes/contacts.nexus",
+    "hazards": "scenes/hazards.nexus",
+    "lens": "scenes/lens.nexus",
+    "rewards": "scenes/rewards.nexus",
+    "authority": "scenes/authority.nexus"
   },
   "nexusEngine": {
     "branch": "0.0.8",
-    "commit": "7f5f0125d267c2b42e067b9f914b9d0c8bec60b3",
-    "packageVersion": "0.0.7"
+    "commit": "207eec2916367207deb38b81a57a57004c8d5275",
+    "packageVersion": "0.0.8"
   }
 }

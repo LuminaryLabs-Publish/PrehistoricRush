@@ -157,6 +157,76 @@
       }
     },
     {
+      "id": "flow",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "flow.nexus"
+        }
+      }
+    },
+    {
+      "id": "drivers",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "drivers.nexus"
+        }
+      }
+    },
+    {
+      "id": "contacts",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "contacts.nexus"
+        }
+      }
+    },
+    {
+      "id": "hazards",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "hazards.nexus"
+        }
+      }
+    },
+    {
+      "id": "lens",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "lens.nexus"
+        }
+      }
+    },
+    {
+      "id": "rewards",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "rewards.nexus"
+        }
+      }
+    },
+    {
+      "id": "authority",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "authority.nexus"
+        }
+      }
+    },
+    {
       "id": "link",
       "use": "link",
       "version": "1",
@@ -177,7 +247,14 @@
             "part11.part",
             "part12.part",
             "part13.part",
-            "part14.part"
+            "part14.part",
+            "flow.part",
+            "drivers.part",
+            "contacts.part",
+            "hazards.part",
+            "lens.part",
+            "rewards.part",
+            "authority.part"
           ]
         }
       }

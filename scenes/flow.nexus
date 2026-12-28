@@ -1,0 +1,46 @@
+{
+  "id": "flow",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "policy",
+      "use": "policy",
+      "version": "1",
+      "bind": {
+        "settings": {
+          "value": {
+            "coastThrottle": 0.86
+          }
+        },
+        "rules": {
+          "value": {
+            "phase": {
+              "inputs": ["countdown", "finished", "elapsed"],
+              "rows": [
+                [[["countdown", "gt", 0]], "wait"],
+                [[["finished", "eq", true], ["elapsed", "lt", 1.3]], "coast"],
+                [[["finished", "eq", true]], "stop"]
+              ],
+              "otherwise": "race"
+            },
+            "finish": {
+              "inputs": ["allGates", "remaining", "lateral"],
+              "rows": [
+                [[["remaining", "gt", 0]], false],
+                [[["allGates", "eq", true], ["lateral", "lt", 5.8]], true]
+              ],
+              "otherwise": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "policy.scene"
+  }
+}

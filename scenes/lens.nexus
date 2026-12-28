@@ -1,0 +1,58 @@
+{
+  "id": "lens",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "policy",
+      "use": "policy",
+      "version": "1",
+      "bind": {
+        "settings": {
+          "value": {
+            "baseFov": 53.4,
+            "speedFov": 2.6,
+            "pulseFov": 1.05,
+            "openingHeight": 1.18,
+            "openingSeconds": 2.2,
+            "lean": 0.024,
+            "shakeX": 0.047,
+            "shakeY": 0.029
+          }
+        },
+        "rules": {
+          "value": {
+            "back": {
+              "inputs": ["flying"],
+              "rows": [
+                [[["flying", "eq", true]], 9.4]
+              ],
+              "otherwise": 8.68
+            },
+            "pulse": {
+              "inputs": ["steady", "shake"],
+              "rows": [
+                [[["steady", "eq", true]], false],
+                [[["shake", "eq", false]], false]
+              ],
+              "otherwise": true
+            },
+            "opening": {
+              "inputs": ["steady", "enabled"],
+              "rows": [
+                [[["steady", "eq", false], ["enabled", "eq", true]], true]
+              ],
+              "otherwise": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "policy.scene"
+  }
+}

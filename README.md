@@ -35,9 +35,11 @@ Local mode stays on one machine. The optional `--public-rooms` mode uses public 
 
 ## Editing the game
 
-Open [the project sequence](scenes/project.nexus). Monarch loads the menu, creator, roster, effects, room, race, pause, cup, results and win documents alongside five world recipes. Edit the named inputs in those files. Native sequence operations are registered in `src/shared/project.js`. JavaScript owns rendering, controls, simulation, storage and WebRTC. The browser loads the project over HTTP. Keep `scenes/` next to `vendor/` when packaging.
+Open [the project sequence](scenes/project.nexus). Monarch loads the menu, creator, roster, effects, room, race, pause, cup, results and win documents alongside five world recipes. Edit the named inputs in those files. Native sequence operations are registered in `src/shared/project.js`. Seven shared Monarch sequences define the race rules for all five courses. Edit `flow` for countdown and finish, `drivers` for overtaking and tactics, `contacts` for ability hits and resistance, `hazards` for obstacle windows and pacing, `lens` for the chase camera, `rewards` for cup ranking and unlocks, and `authority` for quorum and checkpoint decisions.
 
-Run `node tools/tour/build.mjs --write` after a world change to regenerate `scenes/stages.nexus` using `tools/tour/series.nexus` and the model checks in `tools/tour/creature.nexus`. Run again without `--write` to verify. The source revision on branch 0.0.8 is `7f5f0125d267c2b42e067b9f914b9d0c8bec60b3`. Its package declares 0.0.7. The browser bundle uses that exact revision, with the two existing adapter implementations linked against its exports. For rebuilding set `MONARCH_DIR` to a clean checkout of the pinned commit.
+Each `policy` step supplies settings and ordered rules. Every condition in a row must match. The first matching row wins, with `otherwise` as the fallback. The loader compiles these tables once. JavaScript handles the fixed simulation tick, movement math, rendering, controls, storage and WebRTC. A room checks the simulation rules before accepting peers. Camera changes do not affect compatibility. The browser loads the project over HTTP. Keep `scenes/` next to `vendor/` when packaging.
+
+Run `node tools/tour/build.mjs --write` after a world change to regenerate `scenes/stages.nexus` using `tools/tour/series.nexus` and the model checks in `tools/tour/creature.nexus`. Run again without `--write` to verify. The source revision on branch 0.0.8 is `207eec2916367207deb38b81a57a57004c8d5275`. Its package declares 0.0.8. The browser bundle uses that exact revision, with the two existing adapter implementations linked against its exports. For rebuilding set `MONARCH_DIR` to a clean checkout of the pinned commit.
 
 ## Development
 

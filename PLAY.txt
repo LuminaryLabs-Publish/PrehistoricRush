@@ -34,6 +34,6 @@ local trial does not establish cross-network operation. No relay is bundled.
 
 Art, racer data and world designs from the Prehistoric Rush project.
 Original canopy loop generated with Sound. Event cues use Web Audio.
-Engine and Three.js notices are under vendor/monarch-7f5f0125d267.
+Engine and Three.js notices are under vendor/monarch-207eec291636.
 PeerJS license is under vendor/peerjs-1.5.5 and server dependency notices
 are in tools/rooms/NOTICES.txt.

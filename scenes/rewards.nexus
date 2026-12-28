@@ -1,0 +1,68 @@
+{
+  "id": "rewards",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "policy",
+      "use": "policy",
+      "version": "1",
+      "bind": {
+        "settings": {
+          "value": {
+            "tiebreaks": [
+              [
+                "points",
+                -1
+              ],
+              [
+                "wins",
+                -1
+              ],
+              [
+                "time",
+                1
+              ],
+              [
+                "id",
+                1
+              ]
+            ],
+            "unlock": "Amber trim unlocked"
+          }
+        },
+        "rules": {
+          "value": {
+            "route": {
+              "inputs": ["roundsLeft"],
+              "rows": [
+                [[["roundsLeft", "eq", 0]], "menu"]
+              ],
+              "otherwise": "race"
+            },
+            "medal": {
+              "inputs": ["place"],
+              "rows": [
+                [[["place", "lt", 4]], 1]
+              ],
+              "otherwise": 0
+            },
+            "unlock": {
+              "inputs": ["cups"],
+              "rows": [
+                [[["cups", "eq", 1]], true]
+              ],
+              "otherwise": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "policy.scene"
+  }
+}

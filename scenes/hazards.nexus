@@ -1,0 +1,53 @@
+{
+  "id": "hazards",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "policy",
+      "use": "policy",
+      "version": "1",
+      "bind": {
+        "settings": {
+          "value": {
+            "stepHeight": 0.22,
+            "turns": [
+              "pass",
+              "rest",
+              "cut"
+            ],
+            "spacing": 93,
+            "finalSpacing": 101,
+            "finalStretch": 218,
+            "warning": 74,
+            "recovery": 14,
+            "windows": {
+              "basalt": {"period": 80, "after": 44},
+              "shore": {"period": 100, "after": 54}
+            }
+          }
+        },
+        "rules": {
+          "value": {
+            "clear": {
+              "inputs": ["jump", "open", "kind", "pace", "ability", "active"],
+              "rows": [
+                [[["jump", "eq", true]], true],
+                [[["kind", "eq", "dune"], ["pace", "eq", "sprint"]], true],
+                [[["kind", "eq", "shore"], ["ability", "eq", "water-rush"], ["active", "eq", true]], true],
+                [[["open", "eq", true]], true]
+              ],
+              "otherwise": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "policy.scene"
+  }
+}

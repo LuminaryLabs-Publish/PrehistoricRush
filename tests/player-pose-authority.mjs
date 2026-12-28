@@ -93,7 +93,7 @@ assert.ok(
 );
 assert.equal(NEXUS_REF, "0.0.8");
 assert.match(runtimeSource, /NEXUS_REF = "0.0.8"/);
-assert.equal(RUNTIME_URLS.nexus, new URL("../vendor/monarch-7f5f0125d267/nexus.js",import.meta.url).href);
+assert.equal(RUNTIME_URLS.nexus, new URL("../vendor/monarch-207eec291636/nexus.js",import.meta.url).href);
 assert.match(runtimeSource, /NEXUS_COMMIT\.slice\(0,12\)/, "runtime paths use the pinned revision");
 
 console.log("player pose authority test ok");

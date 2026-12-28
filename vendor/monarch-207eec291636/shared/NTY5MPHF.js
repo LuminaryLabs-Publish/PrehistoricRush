@@ -1,0 +1,1 @@
+import{applyManifestKitContract}from"./Y4FDSGPV.js";import{defineDomainServiceKit}from"./NWLKAJFP.js";import{__name}from"./BIQBCCCD.js";function defineDomainServiceKit2(config={}){return defineDomainServiceKit(applyManifestKitContract(config))}__name(defineDomainServiceKit2,"defineDomainServiceKit");export{defineDomainServiceKit2 as defineDomainServiceKit};

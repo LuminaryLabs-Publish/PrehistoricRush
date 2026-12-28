@@ -1,9 +1,11 @@
-import {project,pageFor} from './project.js';
+import {project,pageFor,policies} from './project.js';
 
 import {listRacerProfiles} from "../racers/racer-catalog.js";
 
 const ids=listRacerProfiles({playableOnly:true}).map(p=>p.id);
 export const circuit=project.cup.order;
+const rewards=policies.rewards;
+const destination=cup=>rewards.route(circuit.length-cup.events.length);
 const KEY="rush.championship.1";
 export const points=project.cup.points;
 export function standings(events){
@@ -12,14 +14,19 @@ export function standings(events){
     const place=event.results.findIndex(r=>r[0]===entry.id);
     entry.points+=points[place];entry.wins+=Number(place===0);entry.time+=event.results[place][1];
   }
-  return board.sort((a,b)=>b.points-a.points||b.wins-a.wins||a.time-b.time||(a.id<b.id?-1:a.id>b.id?1:0));
+  return board.sort((a,b)=>{
+    for(const [key,direction] of project.rewards.settings.tiebreaks){
+      if(a[key]!==b[key])return a[key]<b[key]?-direction:direction;
+    }
+    return 0;
+  });
 }
 function validResults(list){
   return Array.isArray(list)&&list.length===12&&new Set(list.map(r=>r[0])).size===12&&
     list.every(([id,time],i)=>ids.includes(id)&&Number.isFinite(time)&&time>0&&(!i||time>=list[i-1][1]));
 }
 function valid(c){
-  return !c || (typeof c.id==="string"&&ids.includes(c.racer)&&Array.isArray(c.events)&&c.events.length<=5&&
+  return !c || (typeof c.id==="string"&&ids.includes(c.racer)&&Array.isArray(c.events)&&c.events.length<=circuit.length&&
     c.events.every((e,i)=>e.world===circuit[i]&&validResults(e.results)));
 }
 const fresh=()=>({cup:null,bests:{},cups:0,medals:0,settings:{...project.cup.settings}});
@@ -59,14 +66,14 @@ export function save(progress){
 export function begin(racer){
   const p=load();
   if(!ids.includes(racer))throw Error("Select a racer first.");
-  if(!p.cup||p.cup.events.length===5){
+  if(!p.cup||destination(p.cup)==='menu'){
     p.cup={id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2),racer,events:[]};
     if(!save(p))return null;
   }
   if(unsaved&&!save(p))return null;
   return cupLink(p);
 }
-export const cupLink=p=>p.cup.events.length===5?pageFor("menu")+"?standings=1":pageFor("race")+"?"+new URLSearchParams({
+export const cupLink=p=>destination(p.cup)==='menu'?pageFor("menu")+"?standings=1":pageFor("race")+"?"+new URLSearchParams({
   racer:p.cup.racer,world:circuit[p.cup.events.length],round:p.cup.events.length,cup:p.cup.id,view:p.settings.tour?"tour":"full"
 });
 export function commit({world,racer,results,cup,round}){
@@ -80,10 +87,10 @@ export function commit({world,racer,results,cup,round}){
   if(cup){
     c.events.push({world,results});
     const board=standings(c.events),rank=board.findIndex(e=>e.id===racer);
-    message+="  ·  Cup "+c.events.length+"/5  ·  #"+(rank+1)+" with "+board[rank].points+" pts";
-    if(c.events.length===5){
-      p.cups++;p.medals+=Number(rank<3);
-      if(p.cups===1)message+="  ·  Amber trim unlocked";
+    message+="  ·  Cup "+c.events.length+"/"+circuit.length+"  ·  #"+(rank+1)+" with "+board[rank].points+" pts";
+    if(destination(c)==='menu'){
+      p.cups++;p.medals+=rewards.medal(rank+1);
+      if(rewards.unlock(p.cups))message+="  ·  "+project.rewards.settings.unlock;
     }
   }
   const ok=save(p);

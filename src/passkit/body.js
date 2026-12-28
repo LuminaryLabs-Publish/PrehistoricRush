@@ -1,3 +1,5 @@
+import {project,policies} from '../shared/project.js';
+const lens=project.lens.settings;
 import {clamp} from './feedback.js';
 export function pose(T,object,world,F){
  const bones=[];
@@ -69,7 +71,7 @@ export function cameraRig(T,cam,world,F,field){
   const smooth=(rate)=>cut||!F[82]?1:1-Math.exp(-clamp(dt,.001,.1)*rate);
   const pulse=steady?0:(s.pulse||0),steer=s.steer||0;
   let fov=cam.fov,heading=yaw,rise=4;
-  const shake=F[84]?pulse:0;
+  const shake=policies.lens.pulse(!!steady,!!F[84])?pulse:0;
   if(F[86]){
    // Interpolate an 18 metre route chord to avoid stepping through segment angles.
    const k=Math.floor(m/4)*4;
@@ -83,11 +85,11 @@ export function cameraRig(T,cam,world,F,field){
    const grade=clamp(span('y')/18,-.52,.52);
    const aim=F[88]?yaw+.74*clamp(wrap(route-yaw),-.38,.38):yaw;
    heading=cut?aim:prev.heading+wrap(aim-prev.heading)*smooth(9);
-   const opening=!steady&&F[91]?1.18*(1-clamp(s.time/2.2))**2:0;
+   const opening=policies.lens.opening(!!steady,!!F[91])?lens.openingHeight*(1-clamp(s.time/lens.openingSeconds))**2:0;
    const jump=Math.max(0,s.jumpHeight||0);
    // Cap vertical lag on high launches so the race leader stays on screen.
    const height=y+1.06+(s.fly?1.65:0)+jump-Math.min(.79,jump*.32);
-   const back=(s.fly?9.4:8.68)+opening*.6+clamp(1.16-cam.aspect,0,.65)*2.4;
+   const back=policies.lens.back(!!s.fly)+opening*.6+clamp(1.16-cam.aspect,0,.65)*2.4;
    const sx=Math.sin(heading),cz=Math.cos(heading);
    const desired=4.08-6.6*grade+opening+(s.fly?.15:0);
    rise=clamp(desired,2.55,7.4);
@@ -103,12 +105,12 @@ export function cameraRig(T,cam,world,F,field){
     const eased=prev.rise+(rise-prev.rise)*smooth(rise>prev.rise?9:4.8);
     rise=Math.max(eased,rise-.38);
    }
-   const hFov=53.4+(F[83]&&!steady?2.6*v:0)-(F[89]?1.05*pulse:0);
+   const hFov=lens.baseFov+(F[83]&&!steady?lens.speedFov*v:0)-(F[89]?lens.pulseFov*pulse:0);
    fov=cut?hFov:prev.fov+(hFov-prev.fov)*smooth(5);
-   const lean=!steady&&F[88]?steer*.024:0;
+   const lean=!steady&&F[88]?steer*lens.lean:0;
    const bias=cut?lean:prev.bias+(lean-prev.bias)*smooth(6);
-   const sway=.047*shake*Math.sin(s.age*40);
-   p.set(x-back*sx+cz*sway,height+rise+.029*shake*Math.cos(s.age*37),z-back*cz-sx*sway);
+   const sway=lens.shakeX*shake*Math.sin(s.age*40);
+   p.set(x-back*sx+cz*sway,height+rise+lens.shakeY*shake*Math.cos(s.age*37),z-back*cz-sx*sway);
    const pitch=Math.atan2(rise,back)-Math.atan(.258*Math.tan(fov*Math.PI/360));
    cam.lookAt(p.x+Math.sin(heading+bias),p.y-Math.tan(pitch),p.z+Math.cos(heading+bias));
    prev={m,x,z,heading,rise,fov,bias,time:s.time};
@@ -118,7 +120,7 @@ export function cameraRig(T,cam,world,F,field){
    if(!steady&&F[83])fov+=v*3;
    p.x+=.06*shake*Math.sin(s.age*40);p.y+=.04*shake*Math.cos(s.age*37);
    if(F[85])p.y=Math.max(p.y,ground(p.x,p.z)+1.35);
-   if(!steady&&F[88])cam.rotateY(-steer*.024);
+   if(!steady&&F[88])cam.rotateY(-steer*lens.lean);
    if(F[89])fov-=1.05*pulse;
    if(!steady&&F[91])p.y+=1.18*(1-clamp(s.time/2.2))**2;
    prev={m,x,z,heading,rise,fov,bias:0,time:s.time,raw:p.clone()};

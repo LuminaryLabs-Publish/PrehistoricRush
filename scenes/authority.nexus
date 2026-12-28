@@ -1,0 +1,53 @@
+{
+  "id": "authority",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "policy",
+      "use": "policy",
+      "version": "1",
+      "bind": {
+        "settings": {
+          "value": {
+            "quorum": [
+              1,
+              2,
+              2,
+              3,
+              3,
+              4,
+              4,
+              5,
+              5,
+              6,
+              6,
+              7
+            ],
+            "retryMs": 2000,
+            "maxRetries": 3
+          }
+        },
+        "rules": {
+          "value": {
+            "reconcile": {
+              "inputs": ["majority", "matches", "complete"],
+              "rows": [
+                [[["majority", "eq", true], ["matches", "eq", true]], "commit"],
+                [[["majority", "eq", true]], "request"],
+                [[["complete", "eq", true]], "split"]
+              ],
+              "otherwise": "wait"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "policy.scene"
+  }
+}

@@ -1,8 +1,9 @@
 // Every voter runs the race. No network message may declare another peer's vote.
-export const majority=n=>Math.floor(n/2)+1;
+import {project} from '../shared/project.js';
+export const majority=n=>project.authority.settings.quorum[n-1];
 export function ballot(ids) {
   const voters=new Set(ids), choices=new Map(), groups=new Map();
-  if(!ids.length || ids.length!==voters.size || ids.length>12) throw Error("Invalid voting roster");
+  if(!ids.length || ids.length!==voters.size || ids.length>project.room.capacity) throw Error("Invalid voting roster");
   const threshold=majority(ids.length);
   let result=null;
   return {threshold,get result(){return result;}, get count(){return choices.size;},

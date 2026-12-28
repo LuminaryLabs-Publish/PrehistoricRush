@@ -25,10 +25,14 @@ function link({parts}){
     if(!Object.hasOwn(game,id))throw Error('Missing transition '+id);
   for(const s of [menu,game.creator,game.race,room])
     if(!/^[a-z]+\.html$/.test(s.page))throw Error('Invalid page');
+  const {quorum}=game.authority.settings;
+  if(quorum.length!==room.capacity||Array.from({length:room.capacity},(_,i)=>quorum[i]===Math.floor((i+1)/2)+1).includes(false))
+    throw Error('A fixed strict majority is required');
   return {game};
 }
 const op=(id,inputs,outputs,execute)=>({id,version:'1',pure:id!=='load',inputs,outputs,execute});
 const operations=[
+  op('policy',{settings:'data',rules:'data'},{scene:'data'},({settings,rules})=>({scene:{settings,rules}})),
   op('scene',{config:'data'},{scene:'data'},({config})=>({scene:config})),
   op('world',{recipe:'data',biome:'array'},{scene:'data'},({recipe,biome})=>({scene:{recipe,biome}})),
   op('load',{file:'string'},{part:'data'},async({file})=>{
@@ -45,6 +49,10 @@ function freeze(x){
   return Object.freeze(x);
 }
 export const project=freeze((await sequence.prepare(await read('project.nexus')).run({})).game);
+import {decisions} from './decisions.js';
+export const policies=Object.freeze(Object.fromEntries(
+  Object.entries(project).filter(([,system])=>system.rules).map(([name,system])=>[name,decisions(system)])
+));
 export const pageFor=id=>'./'+project[id].page;
 
 export async function loadStages(){

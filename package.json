@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:competition": "node tests/race-field.mjs && node tests/valley-interactions.mjs && node tests/room-authority.mjs",
+    "test:competition": "node tests/system-policies.mjs && node tests/race-field.mjs && node tests/valley-interactions.mjs && node tests/room-authority.mjs",
     "test:room": "python3 tests/peer-season.py",
     "test:grids": "python3 tests/rotated-grids.py",
     "test:balance": "node tests/balance-season.mjs",

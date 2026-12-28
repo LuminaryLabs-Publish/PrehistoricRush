@@ -1,0 +1,61 @@
+{
+  "id": "contacts",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "policy",
+      "use": "policy",
+      "version": "1",
+      "bind": {
+        "settings": {
+          "value": {
+            "vertical": 1.25,
+            "reach": 4.6,
+            "release": 5.15,
+            "airReach": 3.5,
+            "airWidth": 1.85
+          }
+        },
+        "rules": {
+          "value": {
+            "mass": {
+              "inputs": ["passive", "steer"],
+              "rows": [
+                [[["passive", "eq", "line-holder"], ["steer", "lt", 0.28]], 1.9],
+                [[["passive", "eq", "line-holder"]], 1.15],
+                [[["passive", "eq", "heavy-momentum"]], 1.75],
+                [[["passive", "eq", "wide-stability"]], 1.65],
+                [[["passive", "eq", "armored-recovery"]], 1.55],
+                [[["passive", "eq", "long-stride"]], 1.4]
+              ],
+              "otherwise": 1
+            },
+            "multiplier": {
+              "inputs": ["effect"],
+              "rows": [
+                [[["effect", "eq", "forward-displacement"]], 3]
+              ],
+              "otherwise": 1
+            },
+            "cast": {
+              "inputs": ["ability", "steer", "expired", "spent"],
+              "rows": [
+                [[["expired", "eq", true]], false],
+                [[["spent", "eq", true]], false],
+                [[["ability", "eq", "momentum-run"], ["steer", "gt", 0.38]], false]
+              ],
+              "otherwise": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "policy.scene"
+  }
+}

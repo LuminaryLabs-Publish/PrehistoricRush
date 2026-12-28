@@ -1,4 +1,4 @@
-import {project} from '../../shared/project.js';
+import {project,policies} from '../../shared/project.js';
 import {trailFor,gateClear,windowOpen,stepHeight} from "./trail.js";
 import { valleyPace, resistance, hasAbilityTarget, resetInteractions, resolveInteractions } from "./valley-rules.js";
 import { listRacerProfiles } from "../../racers/racer-catalog.js";
@@ -6,7 +6,9 @@ import { installPrehistoricRushPlayerActor } from "./player-actor-binding.js";
 import { createPrehistoricRushRacerImplementation } from "./racer-implementation.js";
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
-const lanes = [-2.28, 0, 2.28];
+const {flow,drivers}=policies;
+const driving=project.drivers.settings,contact=project.contacts.settings;
+const lanes=driving.lanes;
 const angleDelta = (a, b) => Math.atan2(Math.sin(a-b), Math.cos(a-b));
 
 // Use distance along the seeded polyline. Circling or strafing cannot earn finish credit.
@@ -71,17 +73,17 @@ function planRival(e, entries, line, clock, goal) {
     let best=Infinity,choice=e.lane;
     for(const lane of lanes) {
       if(Math.abs(lane-e.lane)>2.3) continue;
-      let cost=lane===e.lane ? 0 : 1.9;
+      let cost=lane===e.lane ? 0 : driving.changeCost;
       for(const o of entries) {
         if(o===e || o.finish!=null) continue;
         const gap=o.track.metres-track.metres;
         if(gap < -13 || gap>22) continue;
         const closing=s.speed-o.state.speed;
-        const forecast=gap-closing*0.85;
+        const forecast=gap-closing*driving.forecastSeconds;
         const occupied=Math.abs(o.track.side-lane)<1.93;
         const reserved=o.control==="ai" && o.lane===lane;
         if(!occupied && !reserved) continue;
-        if(lane!==e.lane && (Math.abs(gap)<8.1 || Math.abs(forecast)<8.5)) { cost=1000;break; }
+        if(lane!==e.lane && drivers.unsafe(Math.abs(gap),Math.abs(forecast))) { cost=1000;break; }
         if(gap>0) {
           cost+=Math.max(0,15-forecast)*(closing>0.25 ? 1.6 : 0.42);
         }
@@ -103,13 +105,13 @@ function planRival(e, entries, line, clock, goal) {
   }
   const open=front>10.5;
   const phase=Math.sin(clock*(0.41+brain*0.013)+brain*2.35);
-  const window=remaining<85 || phase>0.5;
+  const window=drivers.window(remaining,phase);
   const eligible=!e.returning && clock>=e.nextAbility && s.abilityStatus==="ready" && s.stamina01>0.38;
   const hasTarget=eligible && hasAbilityTarget(e,entries);
-  const ability=eligible && (hasTarget || (window && open && !e.defensive));
-  if(ability) e.nextAbility=clock+9.5+brain%5;
-  const boost=!ability && !e.returning && open && (window || draft) &&
-    s.stamina01>(remaining<95 ? 0.09 : 0.37);
+  const action=drivers.action(eligible,hasTarget,window,open,!!e.defensive,!!e.returning,draft,
+    s.stamina01>drivers.reserve(remaining));
+  const ability=action==='ability',boost=action==='boost';
+  if(ability) e.nextAbility=clock+driving.cooldown+brain%5;
   let throttle=clamp(0.974+phase*0.038,0.92,1);
   if(remaining<100 || e.returning) throttle=1;
   if(front<12.4 && s.jumpHeight<1.25 && (!e.casting || s.abilityId!=="charge-ram")) {
@@ -194,9 +196,9 @@ export function createRaceField({engine,course,world,player,goalDistance,rotatio
     const now=new Set();
     for(let i=0;i<entries.length;i++) for(let j=i+1;j<entries.length;j++) {
       const a=entries[i], b=entries[j];
-      if (a.finish!=null || b.finish!=null || Math.abs(a.state.jumpHeight-b.state.jumpHeight)>1.25) continue;
+      if (a.finish!=null || b.finish!=null || Math.abs(a.state.jumpHeight-b.state.jumpHeight)>contact.vertical) continue;
       const along=a.track.metres-b.track.metres;
-      if(Math.abs(along)>4.6) {if(Math.abs(along)<5.15&&activeContacts.has(i*12+j))now.add(i*12+j);continue;}
+      if(Math.abs(along)>contact.reach) {if(Math.abs(along)<contact.release&&activeContacts.has(i*12+j))now.add(i*12+j);continue;}
       const side=a.track.side-b.track.side;
       const radius=1.72*Math.sqrt(1-(along/4.6)**2);
       const overlap=radius-Math.abs(side);
@@ -301,7 +303,7 @@ export function createRaceField({engine,course,world,player,goalDistance,rotatio
   function tick(dt,input,wallDt=dt,drivers=null) {
     if(countdown>0) {
       countdown=Math.max(0,countdown-wallDt);
-      if(countdown>0) return;
+      if(flow.phase(countdown,false,0)==='wait') return;
     }
     const previous=entries.map(e=>e.track.metres);
     // The same ordered simulation runs from every seat, including the coordinator.
@@ -313,7 +315,7 @@ export function createRaceField({engine,course,world,player,goalDistance,rotatio
     for(const e of order) if(!e.intent && e.finish==null) e.decision=planRival(e,entries,line,clock,goalDistance);
     for(const e of entries) {
       if(e.finish!=null) {
-        if(clock-e.finish<1.3) e.controller.tick(dt,{steer:aim(e,line,e.lane)},0.86,e.pace);
+        if(flow.phase(0,true,clock-e.finish)==='coast') e.controller.tick(dt,{steer:aim(e,line,e.lane)},project.flow.settings.coastThrottle,e.pace);
         continue;
       }
       trackDecision(e);
@@ -333,7 +335,7 @@ export function createRaceField({engine,course,world,player,goalDistance,rotatio
       if (e.offCourse && Math.abs(e.track.side)<2.7) { recoveries++; e.offCourse=false; if(e===human) notify("Back on track","recovery",2); }
       const m=e.track.metres;
       cross(e);
-      if(e.gate===trail.gates.length && m>=goalDistance && Math.abs(e.track.side)<5.8) {
+      if(flow.finish(e.gate===trail.gates.length,goalDistance-m,Math.abs(e.track.side))) {
         e.finish=clock+dt*clamp((goalDistance-previous[i])/Math.max(0.00001,m-previous[i]),0,1);
       }
     }

@@ -1,7 +1,7 @@
 {
   "id": "prehistoric-rush-kit-composition",
   "version": "0.1.0",
-  "engineCdn": "./vendor/monarch-7f5f0125d267/nexus.js",
+  "engineCdn": "./vendor/monarch-207eec291636/nexus.js",
   "protoKitsCdn": "https://cdn.jsdelivr.net/gh/LuminaryLabs-Agents/NexusRealtime-ProtoKits@main/protokits/",
   "coreKits": [
     "createCoreSkyboxKit",

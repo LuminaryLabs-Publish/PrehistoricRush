@@ -18,7 +18,7 @@ const valid=rows=>Array.isArray(rows)&&rows.length>0&&rows.length<=project.room.
 const rulesRevision=project.room.rulesRevision;
 // A peer must run the same authored rules, even when its course seed matches.
 const simulation=checksum([project.room.tickRate,project.room.checkpointTicks,project.race.countdown,
-  project.race.effects,project.roster.profiles]);
+  project.race.effects,project.roster.profiles,project.flow,project.drivers,project.contacts,project.hazards,project.authority]);
 export function roomContract(recipe,trail=trailFor(recipe.seed,recipe.runtime.goalDistance)){
   if(trail.world!==recipe.id||trail.seed!==recipe.seed||trail.goal!==recipe.runtime.goalDistance||
     !Array.isArray(trail.events)||!trail.events.length)throw Error("Invalid event schedule");

@@ -1,0 +1,1 @@
+import{createAssetRegistryKit,createAssetResidency}from"./shared/52OZUVNW.js";import"./shared/NTY5MPHF.js";import{assetDomainManifest}from"./shared/Y4FDSGPV.js";import"./shared/NWLKAJFP.js";import"./shared/66NGE5RO.js";import"./shared/A27H4IC6.js";import"./shared/BIQBCCCD.js";export{assetDomainManifest,createAssetRegistryKit,createAssetResidency};

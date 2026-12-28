@@ -1,4 +1,4 @@
-import {project} from '../shared/project.js';
+import {project,policies} from '../shared/project.js';
 import * as M from "./monarch.js";
 import {ballot,checksum,majority} from "./consensus.js";
 
@@ -76,10 +76,10 @@ export function createReplica({members,id,match,rotation,game,engine,send,broadc
   function settle() {
     if(!pending)return;
     const {t,digest}=pending,b=book(t,attempt);
-    if(b.result) {
-      if(b.result.value===digest)commit(t,digest,snap.get(t).state,false);
-      else ask(t,b.result);
-    } else if(b.count===ids.length && !splitAt) {
+    const action=policies.authority.reconcile(!!b.result,b.result?.value===digest,b.count===ids.length);
+    if(action==='commit'&&b.result?.value===digest)commit(t,digest,snap.get(t).state,false);
+    else if(action==='request'&&b.result)ask(t,b.result);
+    else if(action==='split'&&!splitAt){
       splitAt=now();stats.split++;
     }
   }
@@ -213,7 +213,7 @@ export function createReplica({members,id,match,rotation,game,engine,send,broadc
     if(joining&&now()-readyAt>700){readyAt=now();broadcast({type:"catchup"});}
     if(pending) {
       settle();
-      if(pending&&splitAt&&id===leader&&now()-splitAt>2000&&attempt<3){
+      if(pending&&splitAt&&id===leader&&now()-splitAt>project.authority.settings.retryMs&&attempt<project.authority.settings.maxRetries){
         broadcast({type:"retry",t:pending.t,attempt:attempt+1});replay(attempt+1);
       }
     }
