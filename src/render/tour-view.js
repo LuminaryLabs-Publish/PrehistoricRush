@@ -1,3 +1,4 @@
+import {uploadInstances} from '../passkit/biomes.js';
 import {install} from '../passkit/rush.js';
 import {flags as F} from '../passkit/settings.js';
 import {soundscape} from '../passkit/feedback.js';
@@ -256,7 +257,7 @@ export function courseDressing(T,scene,field,world,compact){
         transform.updateMatrix();pulses.setMatrixAt(pulses.count++,transform.matrix);
       }
     }
-    pulses.instanceMatrix.needsUpdate=true;
+    uploadInstances(pulses);
   }
   function landmark(mark){
     // Distinct silhouettes at the side of each gate, outside the playable lane.
@@ -310,7 +311,7 @@ export function courseDressing(T,scene,field,world,compact){
     }
     signal();
     for(const mesh of Object.values(batches)){
-      mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+      uploadInstances(mesh);
     }
   }
   update();
@@ -391,7 +392,13 @@ export async function createTourView(T,{surface,field,world,assets}){
     camera.position.fromArray(f.position);camera.lookAt(...f.target);
     if(f.fov&&f.fov!==camera.fov){camera.fov=f.fov;camera.updateProjectionMatrix();}
     land.update();pack.draw(seconds);effects(s);
+    // Three resets on each render by default, masking the world behind the final quad.
+    const autoReset=renderer.info.autoReset;
+    renderer.info.autoReset=false;
+    renderer.info.reset();
+    try {
     if(kit){const enriched=enrich(s,dt);speaker(enriched);kit.frame(enriched,dt)}else renderer.render(scene,camera);frames++;
+    }finally{renderer.info.autoReset=autoReset;}
   }
   return {scene,camera,renderer,draw,qualityProfile:surface.qualityProfile,
     snapshot(){return {playerPresentation:'tour-glb-'+hero.profile.id,frames,world:field.trail.world,
@@ -400,6 +407,6 @@ export async function createTourView(T,{surface,field,world,assets}){
       activeForestPatches:land.patches.length,activeForestPatchIds:land.patches.map(m=>m.userData.chunk),
       forestTargetPatchCount:land.patches.length,treeCount:land.group.children.filter(o=>o.isInstancedMesh).reduce((n,o)=>n+o.count,0),
       grassCount:0,vegetationEnabled:true,triangles:renderer.info.render.triangles,draws:renderer.info.render.calls};},
-    dispose(){dust.material.dispose();dust.geometry.dispose();dust.dispose();land.dispose();pack.dispose();player.dispose();renderer.dispose()}
+    dispose(){kit?.dispose();dust.material.dispose();dust.geometry.dispose();dust.dispose();land.dispose();pack.dispose();player.dispose();renderer.dispose()}
   };
 }

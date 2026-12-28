@@ -56,7 +56,10 @@ export async function joinValley(preference,status,recipe){
   const online=p=>p===id||linked(p)&&now()-(live.get(p)??0)<8500;
   const active=p=>online(p)&&!absent.has(p);
   const send=(who,msg)=>bus.send(who,{...msg,term,match});
-  function broadcast(msg){for(const m of others())send(m.id,msg);}
+  function broadcast(msg){
+    const packet={...msg,term,match};
+    for(const m of roster)if(m.id!==id)bus.send(m.id,packet);
+  }
   function transition(phase,patch){session=M.transitionSession(session,phase,patch);}
   function setAuthority(){
     authority=M.createAuthorityRecord();
@@ -70,7 +73,7 @@ export async function joinValley(preference,status,recipe){
     const at=roster.findIndex(m=>m.id===id);
     roster.forEach((m,i)=>{if(i<at&&!linked(m.id))bus.connect(m.id);});
   }
-  function mesh(){return others().filter(m=>linked(m.id)).length;}
+  function mesh(){let count=0;for(const m of roster)if(m.id!==id&&linked(m.id))count++;return count;}
   function offer(who){return member(who)||phase==="lobby"&&roster.length<12;}
   function lobby(){
     if(id!==leader)return;

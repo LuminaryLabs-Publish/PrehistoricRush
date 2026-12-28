@@ -1,4 +1,16 @@
 // All palettes use sRGB hex. Terrain and roadside instances share the route coordinates.
+// Cull empty pools and upload just the live prefix, including after a hidden frame.
+export function uploadInstances(mesh){
+ mesh.visible=mesh.count>0;
+ if(!mesh.visible)return;
+ const dirty=attribute=>{
+  attribute.clearUpdateRanges();
+  attribute.addUpdateRange(0,mesh.count*attribute.itemSize);
+  attribute.needsUpdate=true;
+ };
+ dirty(mesh.instanceMatrix);
+ if(mesh.instanceColor)dirty(mesh.instanceColor);
+}
 const biomeData={
  basalt:[0x442952,0xc87b6b,0x46324b,0x231c34,0x301e36,0xffc08a,0x352c60,0x7a4247,0x52304a],
  dune:[0x197bc3,0xffe2ac,0xecaa61,0xc56b3d,0xba633e,0xffedba,0x86cdff,0xe88042,0x923e3b],
@@ -207,7 +219,10 @@ export function biosphere(T,scene,field,world,F){
  }
  function update(m,s){
   wind.value=!s.steady&&F[79]?Math.sin(s.time*2):0;
-  const cell=Math.floor(m/12),signature=[F[44],F[46],F[49],F[52],F[54],F[55],F[42],F[47],F[116],F[117],F[120],F[121],F[122]].join('/');
+  const cell=Math.floor(m/12);
+  let signature=0;
+  for(let i=41;i<=55;i++)signature=signature*2+F[i];
+  for(let i=116;i<=122;i++)signature=signature*2+F[i];
   if(prior!==signature){cache.clear();prior=signature;last=''}
   if(last===cell)return;last=cell;
   for(const [key,entry] of cache)if(Math.abs(entry.i-cell)>13)cache.delete(key);
@@ -348,7 +363,7 @@ export function biosphere(T,scene,field,world,F){
    }
    emit(rows);
   }
-  pools.forEach(o=>{o.visible=o.count>0;o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true});
+  pools.forEach(uploadInstances);
  }
  return {update,get generatedSections(){return rebuilds},get clearance(){return clearance},group};
 }

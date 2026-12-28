@@ -1,5 +1,5 @@
 // The terrain retains the original grade, footprint, biome and lane vertex colors.
-import {palette} from './biomes.js';
+import {palette,uploadInstances} from './biomes.js';
 export function terrain(T,land,F,kind){
  const p=palette(kind),flow={value:0};
  const lateral=[-95,-35,-12,-5.6,-3.72,-3.42,-2.9,-1.1,1.1,2.9,3.42,3.72,5.6,12,35,95];
@@ -138,7 +138,7 @@ export function dressing(T,scene,field,world,land,F){
    if(F[122]&&i>cell+4)continue;
    if(!F[122]||i<=cell+1)prop(4,m+1,sign*5.2,.27,.22,.38,.22,3);
   }
-  batches.forEach(o=>{o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true;o.material.roughness=F[121]?.96:.74});
+  batches.forEach(o=>{uploadInstances(o);o.material.roughness=F[121]?.96:.74});
  }
  return {update,get clearance(){return clearance},group:g};
 }

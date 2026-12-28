@@ -114,11 +114,12 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
     marker.visible=hero.finish==null;
     gate.visible=field.goalDistance-hero.track.metres<165;
     rings.count=0;
+    const sin=Math.sin(s.yaw),cos=Math.cos(s.yaw);
     for(const item of models) {
       const {entry:e,model,materials}=item;
       const r=e.state;
-      const forward=(r.x-s.x)*Math.sin(s.yaw)+(r.z-s.z)*Math.cos(s.yaw);
-      const side=(r.x-s.x)*Math.cos(s.yaw)-(r.z-s.z)*Math.sin(s.yaw);
+      const forward=(r.x-s.x)*sin+(r.z-s.z)*cos;
+      const side=(r.x-s.x)*cos-(r.z-s.z)*sin;
       // Fade opponents as they cross the view between the lens and the player.
       const clamp01=n=>Math.min(1,Math.max(0,n));
       const size=e.profile.id==='brachiosaurus'||e.profile.id==='pteranodon'?1.25:0;
@@ -140,7 +141,9 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
         rings.setColorAt(rings.count,flashing?hit:active);
         rings.setMatrixAt(rings.count++,stamp.matrix);
       }
-      for(const material of materials) {
+      if(item.opacity!==opacity){
+       item.opacity=opacity;
+       for(const material of materials) {
         const faded=opacity<0.999;
         if(material.transparent!==faded) {
           material.transparent=faded;
@@ -148,6 +151,7 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
           material.needsUpdate=true;
         }
         material.opacity=opacity;
+       }
       }
       const glide=e.profile.id==="pteranodon" ? 1.65+0.20*Math.sin(field.clock*3.4) : 0;
       model.object.position.set(r.x,r.y+r.jumpHeight+e.profile.presentation.rootOffsetY+glide,r.z);
@@ -157,7 +161,7 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
         model.update(field.countdown>0 ? {speed:0} : r,item.elapsed);item.elapsed=0;
       }
     }
-    rings.instanceMatrix.needsUpdate=true;
+    if(rings.count)rings.instanceMatrix.needsUpdate=true;
     if(rings.instanceColor) rings.instanceColor.needsUpdate=true;
     marker.material.color.set(hero.flashUntil>field.clock?0xff7242:s.abilityStatus==="active"?0xfff4a3:0xffcc30);
     shades.count=0;

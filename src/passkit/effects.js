@@ -1,3 +1,4 @@
+import {uploadInstances} from './biomes.js';
 import {clamp} from './feedback.js';
 export function clouds(T,scene,F,field,world){
  const root=new T.Group();scene.add(root);root.name='Race signals';
@@ -82,7 +83,7 @@ export function clouds(T,scene,F,field,world){
   if(F[90]&&s.staminaFraction<.98)for(let i=0;i<Math.ceil(s.staminaFraction*8);i++)put(2,(i-3.5)*.19,.26,-1.88,.14,.06,.21,0x7cebaa);
   if(F[99]&&!hit&&age<.8)for(let i=-2;i<=2;i++)put(3,i*.44,2.3+(steady?0:age*1.72)-Math.abs(i)*.16,0,.14,.26,.14,tone);
   if(F[123]&&s.steady&&mark&&s.gap<56){const left=mark.side;for(let i=0;i<3;i++)put(4,left*(1.25+i*.3),2.8,1,.19,.36,.19,0xfff8dc,-left*Math.PI/2)}
-  for(const m of pools){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+  pools.forEach(uploadInstances);
  }
  return {draw,pools}
 }

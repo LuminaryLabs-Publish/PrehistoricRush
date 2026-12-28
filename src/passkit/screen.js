@@ -4,9 +4,15 @@ export function makeScreen(T,r){
  let a=target(),b=target(),first=true,last=new T.Matrix4(),phase=0;
  const plane=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
  depthTest:false,depthWrite:false,uniforms:{},
- vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+ // Exposure samples are identical across the screen. Evaluate on the four quad vertices.
+ vertexShader:`varying vec2 v;varying float exposure;uniform sampler2D img;
+ void main(){
+ float l=0.;
+ for(int i=1;i<6;i++)l+=dot(texture2D(img,vec2(float(i)/6.,.53)).rgb,vec3(.2126,.7152,.0722));
+ exposure=clamp(.42/(.08+.2*l),.88,1.18);
+ v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:`
- varying vec2 v; uniform sampler2D img,dep,history,prior;uniform vec2 px,lightPos;
+ varying vec2 v; varying float exposure; uniform sampler2D img,dep,history,prior;uniform vec2 px,lightPos;
  uniform mat4 inv,old,proj;uniform vec3 eye,hero;uniform float zNear,zFar,F[126],time,speed,pulse,valid,lean;
  float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
  float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
@@ -17,7 +23,7 @@ export function makeScreen(T,r){
  vec2 u=v,rad=v-.5;float radius=length(rad);
  if(F[62]>.5)u+=normalize(rad+1e-6)*.012*pulse*sin(53.*radius-10.*time)*exp(-18.*abs(radius-.19));
  float d=texture2D(dep,u).r,z=lin(d);
- vec3 p=world(u,d),c=col(u);
+ vec3 p=world(u,d),source=col(u),c=source;
  vec3 n=normalize(cross(dFdx(p),dFdy(p))+1e-9);
  vec3 x=col(u+vec2(px.x,0)),y=col(u-vec2(px.x,0)),j=col(u+vec2(0,px.y)),k=col(u-vec2(0,px.y)),avg=(x+y+j+k)*.25;
  vec4 previous=old*vec4(p,1.);vec2 huv=.5+.5*previous.xy/max(.001,previous.w);
@@ -67,12 +73,12 @@ export function makeScreen(T,r){
  if(F[19]>.5&&lean<.5&&valid>.5&&all(lessThan(abs(huv-.5),vec2(.5)))&&abs(lin(texture2D(prior,huv).r)-previous.w)<.6){
  vec3 low=min(min(x,y),min(j,k)),high=max(max(x,y),max(j,k));
  c=mix(c,clamp(texture2D(history,huv).rgb,min(c,low),max(c,high)),.32);}
- if(F[21]>.5)c+=clamp((col(u)-avg)*.34,vec3(-.04),vec3(.04))/(1.+6.*length(x-y));
+ if(F[21]>.5)c+=clamp((source-avg)*.34,vec3(-.04),vec3(.04))/(1.+6.*length(x-y));
  if(F[22]>.5&&all(lessThan(abs(lightPos-.5),vec2(.5)))&&texture2D(dep,lightPos).r>.991){
  float glow=exp(-14.*length(u-lightPos));float ghost=1.-smoothstep(.025,.069,length(u-(.5+.54*(.5-lightPos))));
  c+=vec3(1.,.62,.31)*(.18*glow+.024*ghost);}
- if(F[24]>.5){vec2 split=rad*radius*radius*.002;c.r+=col(u+split).r-col(u).r;c.b+=col(u-split).b-col(u).b;}
- if(F[16]>.5){float l=0.;for(int i=1;i<6;i++)l+=lum(col(vec2(float(i)/6.,.53)));c*=clamp(.42/(.08+.2*l),.88,1.18);}
+ if(F[24]>.5){vec2 split=rad*radius*radius*.002;c.r+=col(u+split).r-source.r;c.b+=col(u-split).b-source.b;}
+ if(F[16]>.5)c*=exposure;
  if(F[14]>.5)c=1.09*c/(1.+.36*max(c,vec3(0.)));
  if(F[15]>.5)c=c*vec3(1.048,1.018,.967)+vec3(-.006,.003,.017)*(1.-clamp(lum(c),.0,1.));
  if(F[20]>.5)c+=.085*(c-.23)*(1.-smoothstep(.35,1.,c));
@@ -85,7 +91,8 @@ export function makeScreen(T,r){
  #include <colorspace_fragment>
  }`}));
  const ortho=new T.OrthographicCamera(-1,1,1,-1,0,2);
- const size=new T.Vector2();
+ const size=new T.Vector2(),px=new T.Vector2(),sun=new T.Vector3(),hero=new T.Vector3();
+ const proj=new T.Matrix4(),inv=new T.Matrix4();
  function paint(scene,cam,s,F,reset=false){
  r.getDrawingBufferSize(size);
  if(a.width!==size.x||a.height!==size.y){
@@ -98,11 +105,11 @@ export function makeScreen(T,r){
  const jitter=F[19]&&!lean?(phase++%2?1:-1)*.38:0;
  cam.projectionMatrix.elements[8]+=jitter/size.x;
  cam.updateMatrixWorld();
- const proj=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
- const sun=new T.Vector3(28,56,-23).normalize().multiplyScalar(128).add(cam.position).project(cam);
+ proj.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+ sun.set(28,56,-23).normalize().multiplyScalar(128).add(cam.position).project(cam);
  sun.x=sun.x*.5+.5;sun.y=sun.y*.5+.5;
  r.setRenderTarget(a);r.render(scene,cam);r.setRenderTarget(null);
- const data={lean:+lean,img:a.texture,dep:a.depthTexture,history:b.texture,prior:b.depthTexture,inv:proj.clone().invert(),old:last,proj,eye:cam.position,hero:new T.Vector3(s.x,s.y,s.z),px:new T.Vector2(1/size.x,1/size.y),lightPos:sun,zNear:cam.near,zFar:cam.far,F,time:s.time,speed:s.speed01,pulse:s.pulse,valid:+(!first&&!reset)};
+ const data={lean:+lean,img:a.texture,dep:a.depthTexture,history:b.texture,prior:b.depthTexture,inv:inv.copy(proj).invert(),old:last,proj,eye:cam.position,hero:hero.set(s.x,s.y,s.z),px:px.set(1/size.x,1/size.y),lightPos:sun,zNear:cam.near,zFar:cam.far,F,time:s.time,speed:s.speed01,pulse:s.pulse,valid:+(!first&&!reset)};
  for(const [k,value] of Object.entries(data)){(plane.material.uniforms[k]??={}).value=value}
  r.render(plane,ortho);cam.projectionMatrix.elements[8]-=jitter/size.x;
  last.copy(proj);first=false;[a,b]=[b,a];

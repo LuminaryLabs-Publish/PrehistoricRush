@@ -48,8 +48,10 @@ export function install(T,{scene,camera,renderer:r,field,world,land,player,sun})
    #include <opaque_fragment>`)
   }
  }
+ const base=new T.Vector3(),q=new T.Quaternion(),warm=new T.Color(0xffbf85),dusk=new T.Color(0xffdcac);
+ const motion=[18,19,22,24,25,62],store=new Float32Array(motion.length);
  function frame(s,dt){
-  const currentFov=camera.fov,base=camera.position.clone(),q=camera.quaternion.clone();
+  const currentFov=camera.fov;base.copy(camera.position);q.copy(camera.quaternion);
   const m=field.human.track.metres;
   ground.userData.flow.value=s.steady?0:s.time;
   rig.apply(s,dt);landscape.update(m,s);skyline(s,camera);decor.update(m);effects.draw(s);body.apply(s);
@@ -61,7 +63,7 @@ export function install(T,{scene,camera,renderer:r,field,world,land,player,sun})
   shade.material.opacity=F[4]?.42:.23;
   dot.position.set(s.x,s.y+1.94,s.z);dot.intensity=F[9]?1.35:0;
   sun.intensity=light;scene.background?.copy?.(sky);sun.color.copy(sun0);
-  if(F[10]){const noon=.5+.5*Math.sin(s.time*.045);sun.color.lerp(new T.Color(0xffbf85),noon*.83);scene.background?.lerp?.(new T.Color(0xffdcac),.23*noon);sun.intensity*=.69+.36*noon}
+  if(F[10]){const noon=.5+.5*Math.sin(s.time*.045);sun.color.lerp(warm,noon*.83);scene.background?.lerp?.(dusk,.23*noon);sun.intensity*=.69+.36*noon}
   if(F[11]&&!baked){
    const visible=player.object.visible;player.object.visible=false;
    cube.position.set(s.x,s.y+4,s.z);cube.update(r,scene);baked=true;player.object.visible=visible;
@@ -73,11 +75,11 @@ export function install(T,{scene,camera,renderer:r,field,world,land,player,sun})
     if(block!==Math.floor(m/24))mesh.computeBoundingSphere();mesh.frustumCulled=true
   }
   block=Math.floor(m/24);
-  const motion=[18,19,22,24,25,62],store=motion.map(k=>F[k]);
-  if(s.steady)motion.forEach(k=>F[k]=0);
+  
+  if(s.steady)motion.forEach((k,i)=>{store[i]=F[k];F[k]=0});
   try{screen.paint(scene,camera,s,F)}finally{
-   motion.forEach((k,i)=>F[k]=store[i]);body.restore();camera.position.copy(base);camera.quaternion.copy(q);camera.fov=currentFov;camera.updateProjectionMatrix()
+   if(s.steady)motion.forEach((k,i)=>F[k]=store[i]);body.restore();camera.position.copy(base);camera.quaternion.copy(q);camera.fov=currentFov;camera.updateProjectionMatrix()
   }
  }
- return {frame,landscape,screen,ground,decor,effects,rig,body}
+ return {dispose(){screen.dispose();probe.dispose()},frame,landscape,screen,ground,decor,effects,rig,body}
 }

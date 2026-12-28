@@ -6,9 +6,14 @@ export function pose(T,object,world,F){
  const neck=find('-neck'),tail=find('-tail'),head=find('-head');
  const legs=['left','right','front-left','front-right'].map(side=>[find(side+'-leg'),find(side+'-foot')]).filter(a=>a.every(Boolean));
  const saved=[];
- const remember=o=>{if(o)saved.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()])};
+ let used=0;
+ const remember=o=>{
+  if(!o)return;
+  const slot=saved[used++]??= [null,new T.Vector3(),new T.Quaternion(),new T.Vector3()];
+  slot[0]=o;slot[1].copy(o.position);slot[2].copy(o.quaternion);slot[3].copy(o.scale);
+ };
  const pos=new T.Vector3(),footP=new T.Vector3();
- function restore(){for(const [o,p,q,s] of saved){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(s)}saved.length=0}
+ function restore(){for(let i=0;i<used;i++){const [o,p,q,s]=saved[i];o.position.copy(p);o.quaternion.copy(q);o.scale.copy(s)}used=0}
  function apply(s){
   const {time:t,age,steer,grounded,steady}=s;
   if(steady)return;
@@ -17,7 +22,7 @@ export function pose(T,object,world,F){
   if(F[71]&&tail)tail.rotation.y+=wave*.24-steer*.16;
   if(F[72]&&neck&&s.gap<14)neck.rotation.x-=.24*clamp(1-s.gap/14);
   if(F[73]&&tail)tail.rotation.x+=Math.sin(age*18)*Math.exp(-age*4)*.42;
-  if(F[74])object.scale.multiply(new T.Vector3(1+.07*land,1-.13*land,1+.07*land));
+  if(F[74])object.scale.multiply(pos.set(1+.07*land,1-.13*land,1+.07*land));
   if(F[76])object.rotation.z-=steer*.155;
   if(F[78]&&head&&s.idle){head.rotation.y+=Math.sin(t*1.9)*.3;neck&&(neck.rotation.x+=wave*.09)}
   if(F[80])object.rotation.x+=s.pulse*(s.last==='miss'?-.17:.085);
