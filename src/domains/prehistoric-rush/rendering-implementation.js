@@ -1,3 +1,6 @@
+import {install as installPasses} from '../../passkit/rush.js';
+import {flags as passes} from '../../passkit/settings.js';
+import {soundscape} from '../../passkit/feedback.js';
 import {courseDressing} from "../../render/tour-view.js";
 import { createRaceFieldView } from "../../render/race-field-view.js";
 import { applyCreaturePoseDamped, createCreatureMesh } from "../../render/three-procedural-creature.js";
@@ -483,7 +486,24 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
   let cinematicGround = null;
   let playerMesh = null;
   let prebuiltRacer = null;
-  let fieldView = null, landmarks=null;
+  let fieldView = null, landmarks=null, passKit=null, cue=null;
+  let priorChoice=-1, priorTime=-1, lastEvent=-4, lastLand=-4, grounded=true;
+  const steadyView=()=>document.documentElement.dataset.prehistoricReducedMotion==='true';
+  function renderRace(state,dt){
+    const field=gameplay.field,hero=field.human,t=field.clock,choice=hero.lastChoice;
+    if(t<priorTime){priorChoice=-1;lastEvent=lastLand=-4;grounded=true;passKit.screen.reset();passKit.rig.reset()}
+    priorTime=t;
+    const event=choice&&choice.i!==priorChoice&&choice.outcome!=='safe'?choice.outcome:null;
+    if(choice)priorChoice=choice.i;
+    if(event)lastEvent=t;
+    if(!grounded&&state.grounded)lastLand=t;
+    grounded=state.grounded;
+    const next=field.trail.events[hero.eventIndex];
+    const pose={...state,dt,next,gap:next?next.m-hero.track.metres:999,age:t-lastEvent,pulse:Math.max(0,1-(t-lastEvent)/.57),
+      landAge:t-lastLand,steady:steadyView(),time:t,broken:choice?.type==='gate'||choice?.type==='cut',idle:field.countdown>0,
+      event,last:choice?.outcome,staminaFraction:hero.state.stamina01,fly:hero.profile.id==='pteranodon'};
+    cue(pose);passKit.frame(pose,dt);
+  }
   let playerModelStatus = diagnosticFoundationOnly ? "disabled" : "procedural-fallback";
   let abilityPulse = null;
   let speedWake = null;
@@ -504,7 +524,7 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
   function applyDenseWorldVisibility() {
     for (const mesh of terrainPatches.values()) mesh.visible = !denseWorldGPUActive;
     cinematicGround?.setVisible(!denseWorldGPUActive);
-    cinematicFidelity?.setVisible(!denseWorldGPUActive);
+    cinematicFidelity?.setVisible(!denseWorldGPUActive&&!passKit);
     scene.traverse((object) => {
       if (String(object?.name ?? "").startsWith("prehistoric-tree-fidelity-")) object.visible = !denseWorldGPUActive;
     });
@@ -548,8 +568,15 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
       scene.add(playerMesh);
       if (gameplay.field) {
         onProgress(0.18, "Gathering the 12 racers");
-        landmarks=courseDressing(THREE,scene,gameplay.field,world,false);
+        landmarks=courseDressing(THREE,scene,gameplay.field,world,passes.some(Boolean));
+        // Lay the continuous biome surface above the original cinematic foundation.
+        for (const strip of landmarks.patches) strip.position.y=.076;
         fieldView = await createRaceFieldView(THREE, scene, gameplay.field, world, playerMesh);
+        if(passes.some(Boolean)){
+          cinematicFidelity?.setVisible(false);
+          passKit=installPasses(THREE,{scene,camera,renderer,field:gameplay.field,world,land:landmarks,player:{object:playerMesh},sun});
+          cue=soundscape(passes,gameplay.field,()=>document.getElementById('music')?.getAttribute('aria-pressed')==='true',steadyView);
+        }
       }
       abilityPulse = new THREE.Mesh(
         new THREE.RingGeometry(0.7, 0.82, 48),
@@ -869,7 +896,7 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
       ensureCourseRibbon(state);
       workerStreaming?.update(state);
       if (playerMesh) {
-        playerMesh.position.set(state.x, state.y + state.jumpHeight + resolvedRacerPresentation.rootOffsetY, state.z);
+        playerMesh.position.set(state.x, state.y + state.jumpHeight + resolvedRacerPresentation.rootOffsetY + (passKit&&gameplay.field.human.profile.id==="pteranodon"?1.65:0), state.z);
         playerMesh.rotation.y = state.yaw;
         if (prebuiltRacer) prebuiltRacer.update(state.status === "grid" || state.status === "finished" ? {speed:0} : state, dt);
         else if (creatureApi?.createPose) {
@@ -905,7 +932,13 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
     sun.target.position.set(state.x, state.y, state.z);
     adaptivePixelRatio.update(dt);
     cinematicFidelity?.update(state, dt);
-    renderer.render(scene, camera);
+    // Do not draw the solid foundation through the lower water sheet.
+    if(passKit&&['shore','marsh'].includes(gameplay.field.trail.kind)){
+      for(const tile of terrainPatches.values())tile.visible=false;
+    }
+    if(passKit&&courseRibbon)courseRibbon.visible=denseWorldGPUActive;
+    if(passKit&&!denseWorldGPUActive)renderRace(state,dt);
+    else renderer.render(scene, camera);
   }
 
   function getDenseWorldPresentation() {
@@ -935,7 +968,7 @@ export async function createPrehistoricRushRenderingImplementation(THREE, {
   const playableRendererMs = performance.now() - renderStartedAt;
   globalThis.addEventListener?.("pagehide", () => {
     workerStreaming?.dispose();
-    landmarks?.dispose();fieldView?.dispose();
+    passKit?.screen.dispose();landmarks?.dispose();fieldView?.dispose();
     for (const [id,mesh] of startingTerrain) if (!terrainPatches.has(id)) mesh.geometry.dispose();
     startingTerrain.clear();
     prebuiltRacer?.dispose();

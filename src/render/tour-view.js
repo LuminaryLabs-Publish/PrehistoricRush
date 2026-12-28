@@ -79,7 +79,8 @@ export function courseDressing(T,scene,field,world,compact){
         const D=Math.abs(d),s=world.sampleElevation(x,z);
         const bank=Math.max(0,D-6)*(.16+.11*Math.sin(m*.037+d)+.05*Math.sin(m*.118));
         const coast=(g.kind==="shore"&&d< -5.5)||(g.kind==="marsh"&&D>10);
-        const y=coast?s-.55:s+bank;
+        // Local sea plane compensates the strip's -45 mm anti-flicker offset.
+        const y=g.kind==='shore'&&coast?.045:coast?s-.55:s+bank;
         const path=D<3.5,idx=i*stripe.length+j;
         position.setXYZ(idx,x,y-.045,z);
         c.setHex(coast?0x42adad:path?g.sand:D<4?0xffdc8e:palette[Number(d>0)]);
@@ -286,7 +287,7 @@ export function courseDressing(T,scene,field,world,compact){
     }
     for(const item of dressing){
       if(item.m<cell*24-22||item.m>cell*24+181)continue;
-      if(compact||item.m%18===0||g.kind==="basalt"||g.kind==="dune")plant(item);
+      if(!F.some(Boolean)&&(compact||item.m%18===0||g.kind==="basalt"||g.kind==="dune"))plant(item);
       if(item.m>=0)for(const s of [-1,1])prop('box',at(item.m,s*3.53),.085,.13,.1,1.58,0xffe5a8);
     }
     active.length=0;

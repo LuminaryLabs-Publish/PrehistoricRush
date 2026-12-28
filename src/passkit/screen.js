@@ -22,6 +22,26 @@ export function makeScreen(T,r){
  vec3 x=col(u+vec2(px.x,0)),y=col(u-vec2(px.x,0)),j=col(u+vec2(0,px.y)),k=col(u-vec2(0,px.y)),avg=(x+y+j+k)*.25;
  vec4 previous=old*vec4(p,1.);vec2 huv=.5+.5*previous.xy/max(.001,previous.w);
  vec2 vel=clamp(u-huv,vec2(-.032),vec2(.032));
+ if(F[1]>.5){
+  vec3 ray=normalize(p-eye);float haze=0.;
+  for(int i=0;i<9;i++){
+   float t=(float(i)+.5)/9.;
+   vec2 tap=mix(u,vec2(.74,1.12),t*.66);
+   float trans=smoothstep(11.,48.,lin(texture2D(dep,tap).r));
+   float density=1.-smoothstep(1.,20.,ray.y*t*min(72.,z));
+   haze+=trans*density*(1.-t);
+  }
+  c+=vec3(1.,.69,.34)*.025*haze*smoothstep(1.,22.,z);
+ }
+ if(F[13]>.5){
+  vec3 glow=vec3(0.);
+  for(int i=0;i<12;i++){float a=float(i)*2.4;
+   vec3 sampleC=col(u+px*vec2(cos(a),sin(a))*(2.+float(i)*1.16));
+   glow+=max(sampleC-.85,vec3(0.));
+  }
+  c+=.029*glow;
+ }
+ if(F[23]>.5)c*=1.-.39*smoothstep(.32,.73,radius);
  if(F[2]>.5&&d<1.){ // single diffuse bounce, gathered from nearby surfaces
  vec3 bounce=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*2.4;vec2 q=u+vec2(cos(a),sin(a))*.044;
  vec3 delta=world(q,texture2D(dep,q).r)-p; bounce+=col(q)*max(0.,dot(n,normalize(delta)))/(1.+dot(delta,delta));}
@@ -29,18 +49,18 @@ export function makeScreen(T,r){
  if(F[3]>.5&&d<1.){float occ=0.;for(int i=0;i<10;i++){float a=float(i)*2.4;vec2 q=u+vec2(cos(a),sin(a))*px*(3.+float(i));
  vec3 delta=world(q,texture2D(dep,q).r)-p;occ+=max(0.,dot(normalize(delta+.00001),n)-.12)*(1.-smoothstep(.1,2.6,length(delta)));}
  c*=1.-min(.44,occ*.108);}
- if(F[6]>.5)c=mix(c,vec3(.42,.65,.69),.42*smoothstep(14.,94.,z));
- if(F[7]>.5)c=mix(c,vec3(.68,.77,.65),.25*(1.-smoothstep(-1.,6.,p.y-hero.y))*smoothstep(9.,60.,z));
+ if(F[6]>.5&&z<190.)c=mix(c,vec3(.54,.64,.81),.14*smoothstep(14.,94.,z));
+ if(F[7]>.5)c=mix(c,vec3(.68,.77,.65),.08*(1.-smoothstep(-1.,6.,p.y-hero.y))*smoothstep(9.,60.,z));
  if(F[8]>.5){vec3 ray=normalize(p-eye);vec3 mid=hero+normalize(vec3(hero.x-eye.x,0.,hero.z-eye.z))*28.;float t=clamp(dot(mid-eye,ray),0.,z);
- c=mix(c,vec3(.77,.84,.71),.25*exp(-.022*dot(eye+ray*t-mid,eye+ray*t-mid)));}
- if(F[12]>.5&&n.y>.6&&z<60.){vec3 ray=reflect(normalize(p-eye),n);
+ c=mix(c,vec3(.77,.84,.71),.12*exp(-.022*dot(eye+ray*t-mid,eye+ray*t-mid)));}
+ if(F[12]>.5&&c.b>c.r*1.4&&n.y>.6&&z<50.&&abs(u.x-.5)>.19){vec3 ray=reflect(normalize(p-eye),n);
  for(int i=1;i<=22;i++){vec4 q=proj*vec4(p+ray*float(i)*.48,1.);
  vec2 uv=.5+.5*q.xy/q.w;if(q.w<.1||any(greaterThan(abs(uv-.5),vec2(.495))))break;
  float gap=q.w-lin(texture2D(dep,uv).r);
- if(gap>0.&&gap<1.7){c=mix(c,col(uv),.17*smoothstep(.0,.10,min(uv.x,1.-uv.x)));break;}}}
- if(F[17]>.5){float blur=smoothstep(15.,58.,abs(z-length(hero-eye)));vec3 near=vec3(0.);
+ if(gap>0.&&gap<1.7){c=mix(c,col(uv),.27*smoothstep(.0,.10,min(uv.x,1.-uv.x)));break;}}}
+ if(F[17]>.5&&z<180.){float blur=smoothstep(15.,58.,abs(z-length(hero-eye)));vec3 near=vec3(0.);
  for(int i=0;i<8;i++){float a=float(i)*.7854;near+=col(u+vec2(cos(a),sin(a))*px*2.2);}c=mix(c,near*.125,blur*.64);}
- if(F[18]>.5&&valid>.5){vec2 streak=vel+rad*speed*.021;c=mix(c,(col(u-streak*.3)+col(u-streak*.7)+col(u-streak))*.333,.38);}
+ if(F[18]>.5&&valid>.5){vec2 streak=vel+rad*speed*.021;c=mix(c,(col(u-streak*.3)+col(u-streak*.7)+col(u-streak))*.333,.48*smoothstep(.16,.44,length(rad)));}
  if(F[19]>.5&&valid>.5&&all(lessThan(abs(huv-.5),vec2(.5)))&&abs(lin(texture2D(prior,huv).r)-previous.w)<.6){
  vec3 low=min(min(x,y),min(j,k)),high=max(max(x,y),max(j,k));
  c=mix(c,clamp(texture2D(history,huv).rgb,min(c,low),max(c,high)),.32);}
@@ -48,15 +68,15 @@ export function makeScreen(T,r){
  if(F[22]>.5&&all(lessThan(abs(lightPos-.5),vec2(.5)))&&texture2D(dep,lightPos).r>.991){
  float glow=exp(-14.*length(u-lightPos));float ghost=1.-smoothstep(.025,.069,length(u-(.5+.54*(.5-lightPos))));
  c+=vec3(1.,.62,.31)*(.37*glow+.048*ghost);}
- if(F[24]>.5){vec2 split=rad*radius*radius*.013;c.r+=col(u+split).r-col(u).r;c.b+=col(u-split).b-col(u).b;}
+ if(F[24]>.5){vec2 split=rad*radius*radius*.002;c.r+=col(u+split).r-col(u).r;c.b+=col(u-split).b-col(u).b;}
  if(F[16]>.5){float l=0.;for(int i=1;i<6;i++)l+=lum(col(vec2(float(i)/6.,.53)));c*=clamp(.42/(.08+.2*l),.88,1.18);}
- if(F[14]>.5)c=1.19*c/(1.+.34*max(c,vec3(0.)));
+ if(F[14]>.5)c=1.09*c/(1.+.36*max(c,vec3(0.)));
  if(F[15]>.5)c=c*vec3(1.048,1.018,.967)+vec3(-.006,.003,.017)*(1.-clamp(lum(c),.0,1.));
  if(F[20]>.5)c+=.085*(c-.23)*(1.-smoothstep(.35,1.,c));
- if(F[25]>.5)c+=(rand(gl_FragCoord.xy+floor(time*24.))-.5)*.021*smoothstep(.01,.27,lum(c));
+ if(F[25]>.5)c+=(rand(gl_FragCoord.xy+floor(time*24.))-.5)*.009*smoothstep(.01,.27,lum(c));
  if(F[26]>.5)c+=(rand(gl_FragCoord.xy)-.5)*.006;
  if(F[87]>.5)c*=1.-.18*smoothstep(.20,.6,length((u-vec2(.5,.40))*vec2(1.,.64)));
- if(F[119]>.5)c=mix(c,vec3(lum(c)),.28*smoothstep(18.,63.,z));
+ if(F[119]>.5)c=mix(c,vec3(lum(c)),.29*smoothstep(12.,47.,z));
  if(F[124]>.5)c=mix(c,avg,.32*smoothstep(.08,.48,length(j-k)+length(x-y))*smoothstep(12.,55.,z));
  gl_FragColor=vec4(max(c,vec3(0)),1.);
  #include <colorspace_fragment>
