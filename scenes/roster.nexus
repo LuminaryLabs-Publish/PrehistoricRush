@@ -1,0 +1,1356 @@
+{
+  "id": "roster",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "assemble",
+      "use": "scene",
+      "version": "1",
+      "bind": {
+        "config": {
+          "value": {
+            "profiles": [
+              {
+                "schemaVersion": "prehistoric-rush.racer.v1",
+                "id": "tyrannosaurus-rex",
+                "displayName": "Tyrannosaurus rex",
+                "racingIdentity": "A heavyweight pace-setter that uses momentum and a roar shockwave to reshape nearby racing lines.",
+                "availability": "playable",
+                "ratings": {
+                  "speed": "normal",
+                  "handling": "low",
+                  "weight": "high",
+                  "stamina": "high",
+                  "skill": "normal"
+                },
+                "movement": {
+                  "baseSpeed": 14,
+                  "maximumSpeed": 22.5,
+                  "boostSpeed": 27,
+                  "accelerationResponse": 1.7,
+                  "turnRate": 1.2,
+                  "gravity": 39,
+                  "jumpImpulse": 8.2
+                },
+                "surfaces": {
+                  "path": 1,
+                  "edge": 0.95,
+                  "verge": 0.8,
+                  "forest": 0.58,
+                  "response": 3.3
+                },
+                "stamina": {
+                  "capacity": 130,
+                  "recoveryRate": 13,
+                  "behavior": "Large reserve rewards long, committed straights."
+                },
+                "pace": {
+                  "curve": [
+                    0.3,
+                    0.48,
+                    0.68,
+                    0.86,
+                    1
+                  ],
+                  "sprintDrainRate": 24,
+                  "sprintMinimumToStart": 0.18,
+                  "sprintMinimumToMaintain": 0.08
+                },
+                "abilities": {
+                  "active": "roar-shockwave",
+                  "passive": "heavy-momentum"
+                },
+                "actor": {
+                  "archetype": "tyrannosaur",
+                  "creatureId": "prehistoric-rush-tyrannosaurus-rex",
+                  "characterId": "tyrannosaurus-rex-character",
+                  "playerId": "tyrannosaurus-rex-player",
+                  "motionActorId": "tyrannosaurus-rex-character",
+                  "motionIntentPrefix": "tyrannosaurus-rex-motion",
+                  "bodyProvider": "prehistoric-rush",
+                  "bodyDescriptorId": "tyrannosaurus-rex-body",
+                  "rigProvider": "prehistoric-rush",
+                  "rigDescriptorId": "tyrannosaurus-rex-rig",
+                  "supportKind": "feet",
+                  "capabilities": [
+                    "locomotion",
+                    "jump",
+                    "roar-shockwave",
+                    "heavy-momentum"
+                  ]
+                },
+                "presentation": {
+                  "creatureRecipeId": "prehistoric-rush-tyrannosaurus-rex",
+                  "meshName": "prehistoric-rush-procedural-tyrannosaurus-rex",
+                  "snapshotName": "procedural-tyrannosaurus-rex",
+                  "rootOffsetY": 0.05,
+                  "poseSharpness": 13,
+                  "turnScale": 0.18,
+                  "jumpNormalization": 2,
+                  "framingPadding": 1.7,
+                  "fovRange": [
+                    36,
+                    56
+                  ]
+                },
+                "camera": {
+                  "halfWidth": 2.4,
+                  "height": 3.3,
+                  "halfDepth": 3,
+                  "padding": 6,
+                  "minimumDistance": 13,
+                  "maximumDistance": 23,
+                  "closeDistance": 10.66,
+                  "smoothTime": 0.17,
+                  "verticalFov": 63,
+                  "fovExpansion": 8,
+                  "sprintFovBonus": 1.5,
+                  "preferredDirection": [
+                    0,
+                    0.48,
+                    -1
+                  ],
+                  "lookAheadSeconds": 0.08,
+                  "speedLookAheadSeconds": 0.16,
+                  "targetLift": 0.28,
+                  "speedTargetLift": 0.22,
+                  "jumpTargetLift": 0.36,
+                  "turnLead": 0.42,
+                  "closePaddingScale": 0.7,
+                  "speedPaddingScale": 0.04,
+                  "fovSmoothing": 7
+                }
+              },
+              {
+                "schemaVersion": "prehistoric-rush.racer.v1",
+                "id": "velociraptor",
+                "displayName": "Velociraptor",
+                "racingIdentity": "Fast traversal racer with agile landings and high steering control.",
+                "availability": "playable",
+                "ratings": {
+                  "speed": "high",
+                  "handling": "high",
+                  "weight": "low",
+                  "stamina": "normal",
+                  "skill": "normal"
+                },
+                "movement": {
+                  "baseSpeed": 16,
+                  "maximumSpeed": 26,
+                  "boostSpeed": 31,
+                  "accelerationResponse": 2.6,
+                  "turnRate": 2.25,
+                  "gravity": 34,
+                  "jumpImpulse": 13.5
+                },
+                "surfaces": {
+                  "path": 1,
+                  "edge": 0.88,
+                  "verge": 0.68,
+                  "forest": 0.42,
+                  "response": 4.8
+                },
+                "stamina": {
+                  "capacity": 100,
+                  "recoveryRate": 18,
+                  "behavior": "Quick recovery after short traversal bursts."
+                },
+                "pace": {
+                  "curve": [
+                    0.38,
+                    0.62,
+                    0.82,
+                    0.94,
+                    1
+                  ],
+                  "sprintDrainRate": 27,
+                  "sprintMinimumToStart": 0.18,
+                  "sprintMinimumToMaintain": 0.08
+                },
+                "abilities": {
+                  "active": "vine-swing",
+                  "passive": "agile-landing"
+                },
+                "actor": {
+                  "archetype": "raptor",
+                  "creatureId": "prehistoric-rush-raptor",
+                  "characterId": "player-character",
+                  "playerId": "player-1",
+                  "motionActorId": "player-character",
+                  "motionIntentPrefix": "player-motion",
+                  "bodyProvider": "prehistoric-rush",
+                  "bodyDescriptorId": "raptor-body",
+                  "rigProvider": "prehistoric-rush",
+                  "rigDescriptorId": "raptor-rig",
+                  "supportKind": "feet",
+                  "capabilities": [
+                    "locomotion",
+                    "jump",
+                    "vine-swing"
+                  ]
+                },
+                "presentation": {
+                  "creatureRecipeId": "prehistoric-rush-raptor",
+                  "meshName": "prehistoric-rush-procedural-raptor",
+                  "snapshotName": "procedural-skinned-raptor",
+                  "rootOffsetY": 0.05,
+                  "poseSharpness": 18,
+                  "turnScale": 0.32,
+                  "jumpNormalization": 2,
+                  "framingPadding": 1.3,
+                  "fovRange": [
+                    36,
+                    52
+                  ]
+                },
+                "camera": {
+                  "halfWidth": 1.6,
+                  "height": 2.4,
+                  "halfDepth": 1.6,
+                  "padding": 4.8,
+                  "minimumDistance": 10,
+                  "maximumDistance": 18,
+                  "closeDistance": 8.2,
+                  "smoothTime": 0.12,
+                  "verticalFov": 62,
+                  "fovExpansion": 8,
+                  "sprintFovBonus": 1.5,
+                  "preferredDirection": [
+                    0,
+                    0.5,
+                    -1
+                  ],
+                  "lookAheadSeconds": 0,
+                  "speedLookAheadSeconds": 0.16,
+                  "targetLift": 0.28,
+                  "speedTargetLift": 0.22,
+                  "jumpTargetLift": 0.36,
+                  "turnLead": 0.42,
+                  "closePaddingScale": 0.7,
+                  "speedPaddingScale": 0.04,
+                  "fovSmoothing": 7
+                }
+              },
+              {
+                "schemaVersion": "prehistoric-rush.racer.v1",
+                "id": "triceratops",
+                "displayName": "Triceratops",
+                "racingIdentity": "Heavy line-holder that preserves pace through rough ground and commits to a charge.",
+                "availability": "playable",
+                "ratings": {
+                  "speed": "normal",
+                  "handling": "low",
+                  "weight": "high",
+                  "stamina": "high",
+                  "skill": "normal"
+                },
+                "movement": {
+                  "baseSpeed": 13.5,
+                  "maximumSpeed": 21,
+                  "boostSpeed": 25,
+                  "accelerationResponse": 1.85,
+                  "turnRate": 1.35,
+                  "gravity": 38,
+                  "jumpImpulse": 8.5
+                },
+                "surfaces": {
+                  "path": 1,
+                  "edge": 0.94,
+                  "verge": 0.82,
+                  "forest": 0.62,
+                  "response": 3.6
+                },
+                "stamina": {
+                  "capacity": 125,
+                  "recoveryRate": 14,
+                  "behavior": "Large reserve with slower recovery after committed charges."
+                },
+                "pace": {
+                  "curve": [
+                    0.32,
+                    0.5,
+                    0.7,
+                    0.88,
+                    1
+                  ],
+                  "sprintDrainRate": 22,
+                  "sprintMinimumToStart": 0.18,
+                  "sprintMinimumToMaintain": 0.08
+                },
+                "abilities": {
+                  "active": "charge-ram",
+                  "passive": "line-holder"
+                },
+                "actor": {
+                  "archetype": "ceratopsian",
+                  "creatureId": "prehistoric-rush-triceratops",
+                  "characterId": "triceratops-character",
+                  "playerId": "triceratops-proof-player",
+                  "motionActorId": "triceratops-character",
+                  "motionIntentPrefix": "triceratops-motion",
+                  "bodyProvider": "prehistoric-rush",
+                  "bodyDescriptorId": "triceratops-body",
+                  "rigProvider": "prehistoric-rush",
+                  "rigDescriptorId": "triceratops-rig",
+                  "supportKind": "feet",
+                  "capabilities": [
+                    "locomotion",
+                    "charge-ram",
+                    "line-holder"
+                  ]
+                },
+                "presentation": {
+                  "creatureRecipeId": "prehistoric-rush-triceratops",
+                  "meshName": "prehistoric-rush-procedural-triceratops",
+                  "snapshotName": "controller-proof-triceratops",
+                  "rootOffsetY": 0.04,
+                  "poseSharpness": 14,
+                  "turnScale": 0.2,
+                  "jumpNormalization": 1.2,
+                  "framingPadding": 1.55,
+                  "fovRange": [
+                    38,
+                    56
+                  ]
+                },
+                "camera": {
+                  "halfWidth": 2.25,
+                  "height": 2.8,
+                  "halfDepth": 2.7,
+                  "padding": 5.6,
+                  "minimumDistance": 12,
+                  "maximumDistance": 22,
+                  "closeDistance": 9.84,
+                  "smoothTime": 0.16,
+                  "verticalFov": 64,
+                  "fovExpansion": 8,
+                  "sprintFovBonus": 1.5,
+                  "preferredDirection": [
+                    0,
+                    0.46,
+                    -1
+                  ],
+                  "lookAheadSeconds": 0.12,
+                  "speedLookAheadSeconds": 0.16,
+                  "targetLift": 0.28,
+                  "speedTargetLift": 0.22,
+                  "jumpTargetLift": 0.36,
+                  "turnLead": 0.42,
+                  "closePaddingScale": 0.7,
+                  "speedPaddingScale": 0.04,
+                  "fovSmoothing": 7
+                }
+              },
+              {
+                "schemaVersion": "prehistoric-rush.racer.v1",
+                "id": "stegosaurus",
+                "displayName": "Stegosaurus",
+                "racingIdentity": "A broad, stable racer that protects its immediate space with a sweeping tail.",
+                "availability": "playable",
+                "ratings": {
+                  "speed": "low",
+                  "handling": "normal",
+                  "weight": "high",
+                  "stamina": "high",
+                  "skill": "low"
+                },
+                "movement": {
+                  "baseSpeed": 12.8,
+                  "maximumSpeed": 20,
+                  "boostSpeed": 24,
+                  "accelerationResponse": 1.7,
+                  "turnRate": 1.55,
+                  "gravity": 38,
+                  "jumpImpulse": 8
+                },
+                "surfaces": {
+                  "path": 1,
+                  "edge": 0.96,
+                  "verge": 0.84,
+                  "forest": 0.65,
+                  "response": 3.4
+                },
+                "stamina": {
+                  "capacity": 132,
+                  "recoveryRate": 13.5,
+                  "behavior": "Steady stamina supports deliberate defensive pacing."
+                },
+                "pace": {
+                  "curve": [
+                    0.4,
+                    0.58,
+                    0.74,
+                    0.89,
+                    1
+                  ],
+                  "sprintDrainRate": 22,
+                  "sprintMinimumToStart": 0.18,
+                  "sprintMinimumToMaintain": 0.08
+                },
+                "abilities": {
+                  "active": "tail-sweep",
+                  "passive": "wide-stability"
+                },
+                "actor": {
+                  "archetype": "stegosaur",
+                  "creatureId": "prehistoric-rush-stegosaurus",
+                  "characterId": "stegosaurus-character",
+                  "playerId": "stegosaurus-player",
+                  "motionActorId": "stegosaurus-character",
+                  "motionIntentPrefix": "stegosaurus-motion",
+                  "bodyProvider": "prehistoric-rush",
+                  "bodyDescriptorId": "stegosaurus-body",
+                  "rigProvider": "prehistoric-rush",
+                  "rigDescriptorId": "stegosaurus-rig",
+                  "supportKind": "feet",
+                  "capabilities": [
+                    "locomotion",
+                    "jump",
+                    "tail-sweep",
+                    "wide-stability"
+                  ]
+                },
+                "presentation": {
+                  "creatureRecipeId": "prehistoric-rush-stegosaurus",
+                  "meshName": "prehistoric-rush-procedural-stegosaurus",
+                  "snapshotName": "procedural-stegosaurus",
+                  "rootOffsetY": 0.05,
+                  "poseSharpness": 13,
+                  "turnScale": 0.2,
+                  "jumpNormalization": 2,
+                  "framingPadding": 1.7,
+                  "fovRange": [
+                    36,
+                    56
+                  ]
+                },
+                "camera": {
+                  "halfWidth": 2.55,
+                  "height": 2.8,
+                  "halfDepth": 3.15,
+                  "padding": 6,
+                  "minimumDistance": 13,
+                  "maximumDistance": 24,
+                  "closeDistance": 10.66,
+                  "smoothTime": 0.14,
+                  "verticalFov": 63,
+                  "fovExpansion": 8,
+                  "sprintFovBonus": 1.5,
+                  "preferredDirection": [
+                    0,
+                    0.48,
+                    -1
+                  ],
+                  "lookAheadSeconds": 0.08,
+                  "speedLookAheadSeconds": 0.16,
+                  "targetLift": 0.28,
+                  "speedTargetLift": 0.22,
+                  "jumpTargetLift": 0.36,
+                  "turnLead": 0.42,
+                  "closePaddingScale": 0.7,
+                  "speedPaddingScale": 0.04,
+                  "fovSmoothing": 7
+                }
+              },
+              {
+                "schemaVersion": "prehistoric-rush.racer.v1",
+                "id": "spinosaurus",
+                "displayName": "Spinosaurus",
+                "racingIdentity": "An amphibious route specialist that turns wet terrain into a high-speed racing line.",
+                "availability": "playable",
+                "ratings": {
+                  "speed": "high",
+                  "handling": "normal",
+                  "weight": "high",
+                  "stamina": "normal",
+                  "skill": "high"
+                },
+                "movement": {
+                  "baseSpeed": 14.4,
+                  "maximumSpeed": 24,
+                  "boostSpeed": 29,
+                  "accelerationResponse": 2.05,
+                  "turnRate": 1.55,
+                  "gravity": 37,
+                  "jumpImpulse": 9.5
+                },
+                "surfaces": {
+                  "path": 1,
+                  "edge": 1.02,
+                  "verge": 0.94,
+                  "forest": 0.58,
+                  "response": 4.1
+                },
+                "stamina": {
+                  "capacity": 108,
+                  "recoveryRate": 16,
+                  "behavior": "Efficient on wet or soft edges; average reserve elsewhere."
+                },
+                "pace": {
+                  "curve": [
+                    0.44,
+                    0.65,
+                    0.82,
+                    0.94,
+                    1
+                  ],
+                  "sprintDrainRate": 28,
+                  "sprintMinimumToStart": 0.18,
+                  "sprintMinimumToMaintain": 0.08
+                },
+                "abilities": {
+                  "active": "water-rush",
+                  "passive": "amphibious"
+                },
+                "actor": {
+                  "archetype": "spinosaur",
+                  "creatureId": "prehistoric-rush-spinosaurus",
+                  "characterId": "spinosaurus-character",
+                  "playerId": "spinosaurus-player",
+                  "motionActorId": "spinosaurus-character",
+                  "motionIntentPrefix": "spinosaurus-motion",
+                  "bodyProvider": "prehistoric-rush",
+                  "bodyDescriptorId": "spinosaurus-body",
+                  "rigProvider": "prehistoric-rush",
+                  "rigDescriptorId": "spinosaurus-rig",
+                  "supportKind": "feet",
+                  "capabilities": [
+                    "locomotion",
+                    "jump",
+                    "water-rush",
+                    "amphibious"
+                  ]
+                },
+                "presentation": {
+                  "creatureRecipeId": "prehistoric-rush-spinosaurus",
+                  "meshName": "prehistoric-rush-procedural-spinosaurus",
+                  "snapshotName": "procedural-spinosaurus",
+                  "rootOffsetY": 0.05,
+                  "poseSharpness": 15,
+                  "turnScale": 0.24,
+                  "jumpNormalization": 2,
+                  "framingPadding": 1.65,
+                  "fovRange": [
+                    36,
+                    56
+                  ]
+                },
+                "camera": {
+                  "halfWidth": 2.3,
+                  "height": 3.4,
+                  "halfDepth": 3,
+                  "padding": 5.9,
+                  "minimumDistance": 13,
+                  "maximumDistance": 23,
+                  "closeDistance": 10.66,
+                  "smoothTime": 0.14,
+                  "verticalFov": 63,
+                  "fovExpansion": 8,
+                  "sprintFovBonus": 1.5,
+                  "preferredDirection": [
+                    0,
+                    0.48,
+                    -1
+                  ],
+                  "lookAheadSeconds": 0.08,
+                  "speedLookAheadSeconds": 0.16,
+                  "targetLift": 0.28,
+                  "speedTargetLift": 0.22,
+                  "jumpTargetLift": 0.36,
+                  "turnLead": 0.42,
+                  "closePaddingScale": 0.7,
+                  "speedPaddingScale": 0.04,
+                  "fovSmoothing": 7
+                }
+              },
+              {
+                "schemaVersion": "prehistoric-rush.racer.v1",
+                "id": "ankylosaurus",
+                "displayName": "Ankylosaurus",
+                "racingIdentity": "An armored recovery racer that absorbs disruption and answers with a heavy tail slam.",
+                "availability": "playable",
+                "ratings": {
+                  "speed": "low",
+                  "handling": "low",
+                  "weight": "high",
+                  "stamina": "high",
+                  "skill": "low"
+                },
+                "movement": {
+                  "baseSpeed": 12.5,
+                  "maximumSpeed": 19.5,
+                  "boostSpeed": 23,
+                  "accelerationResponse": 1.6,
+                  "turnRate": 1.25,
+                  "gravity": 40,
+                  "jumpImpulse": 7.2
+                },
+                "surfaces": {
+                  "path": 1,
+                  "edge": 0.98,
+                  "verge": 0.88,
+                  "forest": 0.72,
+                  "response": 3.1
+                },
+                "stamina": {
+                  "capacity": 140,
+                  "recoveryRate": 12.5,
+                  "behavior": "The deepest reserve, tuned for resilient recovery."
+                },
+                "pace": {
+                  "curve": [
+                    0.28,
+                    0.46,
+                    0.66,
+                    0.84,
+                    1
+                  ],
+                  "sprintDrainRate": 20,
+                  "sprintMinimumToStart": 0.18,
+                  "sprintMinimumToMaintain": 0.08
+                },
+                "abilities": {
+                  "active": "tail-slam",
+                  "passive": "armored-recovery"
+                },
+                "actor": {
+                  "archetype": "ankylosaur",
+                  "creatureId": "prehistoric-rush-ankylosaurus",
+                  "characterId": "ankylosaurus-character",
+                  "playerId": "ankylosaurus-player",
+                  "motionActorId": "ankylosaurus-character",
+                  "motionIntentPrefix": "ankylosaurus-motion",
+                  "bodyProvider": "prehistoric-rush",
+                  "bodyDescriptorId": "ankylosaurus-body",
+                  "rigProvider": "prehistoric-rush",
+                  "rigDescriptorId": "ankylosaurus-rig",
+                  "supportKind": "feet",
+                  "capabilities": [
+                    "locomotion",
+                    "jump",
+                    "tail-slam",
+                    "armored-recovery"
+                  ]
+                },
+                "presentation": {
+                  "creatureRecipeId": "prehistoric-rush-ankylosaurus",
+                  "meshName": "prehistoric-rush-procedural-ankylosaurus",
+                  "snapshotName": "procedural-ankylosaurus",
+                  "rootOffsetY": 0.05,
+                  "poseSharpness": 12,
+                  "turnScale": 0.16,
+                  "jumpNormalization": 2,
+                  "framingPadding": 1.75,
+                  "fovRange": [
+                    36,
+                    56
+                  ]
+                },
+                "camera": {
+                  "halfWidth": 2.5,
+                  "height": 2.35,
+                  "halfDepth": 3.1,
+                  "padding": 6.1,
+                  "minimumDistance": 13,
+                  "maximumDistance": 24,
+                  "closeDistance": 10.66,
+                  "smoothTime": 0.14,
+                  "verticalFov": 63,
+                  "fovExpansion": 8,
+                  "sprintFovBonus": 1.5,
+                  "preferredDirection": [
+                    0,
+                    0.48,
+                    -1
+                  ],
+                  "lookAheadSeconds": 0.08,
+                  "speedLookAheadSeconds": 0.16,
+                  "targetLift": 0.28,
+                  "speedTargetLift": 0.22,
+                  "jumpTargetLift": 0.36,
+                  "turnLead": 0.42,
+                  "closePaddingScale": 0.7,
+                  "speedPaddingScale": 0.04,
+                  "fovSmoothing": 7
+                }
+              },
+              {
+                "schemaVersion": "prehistoric-rush.racer.v1",
+                "id": "pachycephalosaurus",
+                "displayName": "Pachycephalosaurus",
+                "racingIdentity": "An impact-routing specialist that converts contact into a sharp redirect and speed gain.",
+                "availability": "playable",
+                "ratings": {
+                  "speed": "normal",
+                  "handling": "high",
+                  "weight": "normal",
+                  "stamina": "normal",
+                  "skill": "high"
+                },
+                "movement": {
+                  "baseSpeed": 14.5,
+                  "maximumSpeed": 23.5,
+                  "boostSpeed": 28,
+                  "accelerationResponse": 2.25,
+                  "turnRate": 2.05,
+                  "gravity": 35,
+                  "jumpImpulse": 10.5
+                },
+                "surfaces": {
+                  "path": 1,
+                  "edge": 0.9,
+                  "verge": 0.72,
+                  "forest": 0.48,
+                  "response": 4.4
+                },
+                "stamina": {
+                  "capacity": 102,
+                  "recoveryRate": 17,
+                  "behavior": "Balanced reserve rewards well-timed redirects."
+                },
+                "pace": {
+                  "curve": [
+                    0.5,
+                    0.68,
+                    0.84,
+                    0.95,
+                    1
+                  ],
+                  "sprintDrainRate": 29,
+                  "sprintMinimumToStart": 0.18,
+                  "sprintMinimumToMaintain": 0.08
+                },
+                "abilities": {
+                  "active": "headbutt-redirect",
+                  "passive": "impact-boost"
+                },
+                "actor": {
+                  "archetype": "pachycephalosaur",
+                  "creatureId": "prehistoric-rush-pachycephalosaurus",
+                  "characterId": "pachycephalosaurus-character",
+                  "playerId": "pachycephalosaurus-player",
+                  "motionActorId": "pachycephalosaurus-character",
+                  "motionIntentPrefix": "pachycephalosaurus-motion",
+                  "bodyProvider": "prehistoric-rush",
+                  "bodyDescriptorId": "pachycephalosaurus-body",
+                  "rigProvider": "prehistoric-rush",
+                  "rigDescriptorId": "pachycephalosaurus-rig",
+                  "supportKind": "feet",
+                  "capabilities": [
+                    "locomotion",
+                    "jump",
+                    "headbutt-redirect",
+                    "impact-boost"
+                  ]
+                },
+                "presentation": {
+                  "creatureRecipeId": "prehistoric-rush-pachycephalosaurus",
+                  "meshName": "prehistoric-rush-procedural-pachycephalosaurus",
+                  "snapshotName": "procedural-pachycephalosaurus",
+                  "rootOffsetY": 0.05,
+                  "poseSharpness": 18,
+                  "turnScale": 0.34,
+                  "jumpNormalization": 2,
+                  "framingPadding": 1.4,
+                  "fovRange": [
+                    36,
+                    56
+                  ]
+                },
+                "camera": {
+                  "halfWidth": 1.75,
+                  "height": 2.6,
+                  "halfDepth": 1.9,
+                  "padding": 5,
+                  "minimumDistance": 10.5,
+                  "maximumDistance": 19,
+                  "closeDistance": 8.61,
+                  "smoothTime": 0.14,
+                  "verticalFov": 63,
+                  "fovExpansion": 8,
+                  "sprintFovBonus": 1.5,
+                  "preferredDirection": [
+                    0,
+                    0.48,
+                    -1
+                  ],
+                  "lookAheadSeconds": 0.08,
+                  "speedLookAheadSeconds": 0.16,
+                  "targetLift": 0.28,
+                  "speedTargetLift": 0.22,
+                  "jumpTargetLift": 0.36,
+                  "turnLead": 0.42,
+                  "closePaddingScale": 0.7,
+                  "speedPaddingScale": 0.04,
+                  "fovSmoothing": 7
+                }
+              },
+              {
+                "schemaVersion": "prehistoric-rush.racer.v1",
+                "id": "carnotaurus",
+                "displayName": "Carnotaurus",
+                "racingIdentity": "An acceleration predator built around explosive sprint windows and decisive exits.",
+                "availability": "playable",
+                "ratings": {
+                  "speed": "high",
+                  "handling": "normal",
+                  "weight": "normal",
+                  "stamina": "low",
+                  "skill": "normal"
+                },
+                "movement": {
+                  "baseSpeed": 15,
+                  "maximumSpeed": 25,
+                  "boostSpeed": 31.5,
+                  "accelerationResponse": 3.1,
+                  "turnRate": 1.7,
+                  "gravity": 36,
+                  "jumpImpulse": 10.2
+                },
+                "surfaces": {
+                  "path": 1,
+                  "edge": 0.88,
+                  "verge": 0.66,
+                  "forest": 0.4,
+                  "response": 4.7
+                },
+                "stamina": {
+                  "capacity": 82,
+                  "recoveryRate": 20,
+                  "behavior": "Small reserve refills quickly between sprint bursts."
+                },
+                "pace": {
+                  "curve": [
+                    0.18,
+                    0.42,
+                    0.72,
+                    0.93,
+                    1
+                  ],
+                  "sprintDrainRate": 34,
+                  "sprintMinimumToStart": 0.18,
+                  "sprintMinimumToMaintain": 0.08
+                },
+                "abilities": {
+                  "active": "sprint-burst",
+                  "passive": "fast-acceleration"
+                },
+                "actor": {
+                  "archetype": "abelisaur",
+                  "creatureId": "prehistoric-rush-carnotaurus",
+                  "characterId": "carnotaurus-character",
+                  "playerId": "carnotaurus-player",
+                  "motionActorId": "carnotaurus-character",
+                  "motionIntentPrefix": "carnotaurus-motion",
+                  "bodyProvider": "prehistoric-rush",
+                  "bodyDescriptorId": "carnotaurus-body",
+                  "rigProvider": "prehistoric-rush",
+                  "rigDescriptorId": "carnotaurus-rig",
+                  "supportKind": "feet",
+                  "capabilities": [
+                    "locomotion",
+                    "jump",
+                    "sprint-burst",
+                    "fast-acceleration"
+                  ]
+                },
+                "presentation": {
+                  "creatureRecipeId": "prehistoric-rush-carnotaurus",
+                  "meshName": "prehistoric-rush-procedural-carnotaurus",
+                  "snapshotName": "procedural-carnotaurus",
+                  "rootOffsetY": 0.05,
+                  "poseSharpness": 19,
+                  "turnScale": 0.28,
+                  "jumpNormalization": 2,
+                  "framingPadding": 1.4,
+                  "fovRange": [
+                    36,
+                    56
+                  ]
+                },
+                "camera": {
+                  "halfWidth": 1.95,
+                  "height": 2.8,
+                  "halfDepth": 2.25,
+                  "padding": 5.2,
+                  "minimumDistance": 11,
+                  "maximumDistance": 20,
+                  "closeDistance": 9.02,
+                  "smoothTime": 0.14,
+                  "verticalFov": 63,
+                  "fovExpansion": 8,
+                  "sprintFovBonus": 1.5,
+                  "preferredDirection": [
+                    0,
+                    0.48,
+                    -1
+                  ],
+                  "lookAheadSeconds": 0.08,
+                  "speedLookAheadSeconds": 0.16,
+                  "targetLift": 0.28,
+                  "speedTargetLift": 0.22,
+                  "jumpTargetLift": 0.36,
+                  "turnLead": 0.42,
+                  "closePaddingScale": 0.7,
+                  "speedPaddingScale": 0.04,
+                  "fovSmoothing": 7
+                }
+              },
+              {
+                "schemaVersion": "prehistoric-rush.racer.v1",
+                "id": "gallimimus",
+                "displayName": "Gallimimus",
+                "racingIdentity": "A clean-line speed racer that conserves momentum when steering inputs stay smooth.",
+                "availability": "playable",
+                "ratings": {
+                  "speed": "high",
+                  "handling": "high",
+                  "weight": "low",
+                  "stamina": "high",
+                  "skill": "high"
+                },
+                "movement": {
+                  "baseSpeed": 16.5,
+                  "maximumSpeed": 27,
+                  "boostSpeed": 32,
+                  "accelerationResponse": 2.7,
+                  "turnRate": 2.15,
+                  "gravity": 33,
+                  "jumpImpulse": 12.5
+                },
+                "surfaces": {
+                  "path": 1,
+                  "edge": 0.86,
+                  "verge": 0.63,
+                  "forest": 0.38,
+                  "response": 5
+                },
+                "stamina": {
+                  "capacity": 118,
+                  "recoveryRate": 18,
+                  "behavior": "Efficient sustained running collapses under messy route changes."
+                },
+                "pace": {
+                  "curve": [
+                    0.45,
+                    0.66,
+                    0.84,
+                    0.95,
+                    1
+                  ],
+                  "sprintDrainRate": 30,
+                  "sprintMinimumToStart": 0.18,
+                  "sprintMinimumToMaintain": 0.08
+                },
+                "abilities": {
+                  "active": "momentum-run",
+                  "passive": "momentum-conservation"
+                },
+                "actor": {
+                  "archetype": "ornithomimid",
+                  "creatureId": "prehistoric-rush-gallimimus",
+                  "characterId": "gallimimus-character",
+                  "playerId": "gallimimus-player",
+                  "motionActorId": "gallimimus-character",
+                  "motionIntentPrefix": "gallimimus-motion",
+                  "bodyProvider": "prehistoric-rush",
+                  "bodyDescriptorId": "gallimimus-body",
+                  "rigProvider": "prehistoric-rush",
+                  "rigDescriptorId": "gallimimus-rig",
+                  "supportKind": "feet",
+                  "capabilities": [
+                    "locomotion",
+                    "jump",
+                    "momentum-run",
+                    "momentum-conservation"
+                  ]
+                },
+                "presentation": {
+                  "creatureRecipeId": "prehistoric-rush-gallimimus",
+                  "meshName": "prehistoric-rush-procedural-gallimimus",
+                  "snapshotName": "procedural-gallimimus",
+                  "rootOffsetY": 0.05,
+                  "poseSharpness": 20,
+                  "turnScale": 0.34,
+                  "jumpNormalization": 2,
+                  "framingPadding": 1.25,
+                  "fovRange": [
+                    36,
+                    56
+                  ]
+                },
+                "camera": {
+                  "halfWidth": 1.55,
+                  "height": 2.7,
+                  "halfDepth": 1.65,
+                  "padding": 4.7,
+                  "minimumDistance": 10,
+                  "maximumDistance": 18,
+                  "closeDistance": 8.2,
+                  "smoothTime": 0.14,
+                  "verticalFov": 63,
+                  "fovExpansion": 8,
+                  "sprintFovBonus": 1.5,
+                  "preferredDirection": [
+                    0,
+                    0.48,
+                    -1
+                  ],
+                  "lookAheadSeconds": 0.14,
+                  "speedLookAheadSeconds": 0.16,
+                  "targetLift": 0.28,
+                  "speedTargetLift": 0.22,
+                  "jumpTargetLift": 0.36,
+                  "turnLead": 0.42,
+                  "closePaddingScale": 0.7,
+                  "speedPaddingScale": 0.04,
+                  "fovSmoothing": 7
+                }
+              },
+              {
+                "schemaVersion": "prehistoric-rush.racer.v1",
+                "id": "therizinosaurus",
+                "displayName": "Therizinosaurus",
+                "racingIdentity": "A reach-based traversal racer that uses long claws to vault over compromised lines.",
+                "availability": "playable",
+                "ratings": {
+                  "speed": "normal",
+                  "handling": "normal",
+                  "weight": "normal",
+                  "stamina": "normal",
+                  "skill": "high"
+                },
+                "movement": {
+                  "baseSpeed": 14,
+                  "maximumSpeed": 22.5,
+                  "boostSpeed": 27,
+                  "accelerationResponse": 2,
+                  "turnRate": 1.75,
+                  "gravity": 34,
+                  "jumpImpulse": 12.8
+                },
+                "surfaces": {
+                  "path": 1,
+                  "edge": 0.9,
+                  "verge": 0.7,
+                  "forest": 0.5,
+                  "response": 4.2
+                },
+                "stamina": {
+                  "capacity": 105,
+                  "recoveryRate": 16,
+                  "behavior": "Balanced reserve supports deliberate vault routes."
+                },
+                "pace": {
+                  "curve": [
+                    0.36,
+                    0.56,
+                    0.75,
+                    0.9,
+                    1
+                  ],
+                  "sprintDrainRate": 24,
+                  "sprintMinimumToStart": 0.18,
+                  "sprintMinimumToMaintain": 0.08
+                },
+                "abilities": {
+                  "active": "claw-vault",
+                  "passive": "long-reach"
+                },
+                "actor": {
+                  "archetype": "therizinosaur",
+                  "creatureId": "prehistoric-rush-therizinosaurus",
+                  "characterId": "therizinosaurus-character",
+                  "playerId": "therizinosaurus-player",
+                  "motionActorId": "therizinosaurus-character",
+                  "motionIntentPrefix": "therizinosaurus-motion",
+                  "bodyProvider": "prehistoric-rush",
+                  "bodyDescriptorId": "therizinosaurus-body",
+                  "rigProvider": "prehistoric-rush",
+                  "rigDescriptorId": "therizinosaurus-rig",
+                  "supportKind": "feet",
+                  "capabilities": [
+                    "locomotion",
+                    "jump",
+                    "claw-vault",
+                    "long-reach"
+                  ]
+                },
+                "presentation": {
+                  "creatureRecipeId": "prehistoric-rush-therizinosaurus",
+                  "meshName": "prehistoric-rush-procedural-therizinosaurus",
+                  "snapshotName": "procedural-therizinosaurus",
+                  "rootOffsetY": 0.05,
+                  "poseSharpness": 16,
+                  "turnScale": 0.29,
+                  "jumpNormalization": 2,
+                  "framingPadding": 1.5,
+                  "fovRange": [
+                    36,
+                    56
+                  ]
+                },
+                "camera": {
+                  "halfWidth": 2,
+                  "height": 3.3,
+                  "halfDepth": 2.1,
+                  "padding": 5.5,
+                  "minimumDistance": 12,
+                  "maximumDistance": 21,
+                  "closeDistance": 9.84,
+                  "smoothTime": 0.14,
+                  "verticalFov": 63,
+                  "fovExpansion": 8,
+                  "sprintFovBonus": 1.5,
+                  "preferredDirection": [
+                    0,
+                    0.48,
+                    -1
+                  ],
+                  "lookAheadSeconds": 0.08,
+                  "speedLookAheadSeconds": 0.16,
+                  "targetLift": 0.28,
+                  "speedTargetLift": 0.22,
+                  "jumpTargetLift": 0.36,
+                  "turnLead": 0.42,
+                  "closePaddingScale": 0.7,
+                  "speedPaddingScale": 0.04,
+                  "fovSmoothing": 7
+                }
+              },
+              {
+                "schemaVersion": "prehistoric-rush.racer.v1",
+                "id": "brachiosaurus",
+                "displayName": "Brachiosaurus",
+                "racingIdentity": "A towering terrain controller whose long stride and ground stomp change the route around it.",
+                "availability": "playable",
+                "ratings": {
+                  "speed": "low",
+                  "handling": "low",
+                  "weight": "high",
+                  "stamina": "high",
+                  "skill": "normal"
+                },
+                "movement": {
+                  "baseSpeed": 11.5,
+                  "maximumSpeed": 18.5,
+                  "boostSpeed": 22,
+                  "accelerationResponse": 1.35,
+                  "turnRate": 1.05,
+                  "gravity": 42,
+                  "jumpImpulse": 6
+                },
+                "surfaces": {
+                  "path": 1,
+                  "edge": 0.98,
+                  "verge": 0.9,
+                  "forest": 0.74,
+                  "response": 2.8
+                },
+                "stamina": {
+                  "capacity": 150,
+                  "recoveryRate": 11.5,
+                  "behavior": "Massive reserve supports slow, unstoppable pacing."
+                },
+                "pace": {
+                  "curve": [
+                    0.24,
+                    0.42,
+                    0.63,
+                    0.82,
+                    1
+                  ],
+                  "sprintDrainRate": 18,
+                  "sprintMinimumToStart": 0.18,
+                  "sprintMinimumToMaintain": 0.08
+                },
+                "abilities": {
+                  "active": "ground-stomp",
+                  "passive": "long-stride"
+                },
+                "actor": {
+                  "archetype": "sauropod",
+                  "creatureId": "prehistoric-rush-brachiosaurus",
+                  "characterId": "brachiosaurus-character",
+                  "playerId": "brachiosaurus-player",
+                  "motionActorId": "brachiosaurus-character",
+                  "motionIntentPrefix": "brachiosaurus-motion",
+                  "bodyProvider": "prehistoric-rush",
+                  "bodyDescriptorId": "brachiosaurus-body",
+                  "rigProvider": "prehistoric-rush",
+                  "rigDescriptorId": "brachiosaurus-rig",
+                  "supportKind": "feet",
+                  "capabilities": [
+                    "locomotion",
+                    "jump",
+                    "ground-stomp",
+                    "long-stride"
+                  ]
+                },
+                "presentation": {
+                  "creatureRecipeId": "prehistoric-rush-brachiosaurus",
+                  "meshName": "prehistoric-rush-procedural-brachiosaurus",
+                  "snapshotName": "procedural-brachiosaurus",
+                  "rootOffsetY": 0.05,
+                  "poseSharpness": 10,
+                  "turnScale": 0.12,
+                  "jumpNormalization": 2,
+                  "framingPadding": 2,
+                  "fovRange": [
+                    36,
+                    56
+                  ]
+                },
+                "camera": {
+                  "halfWidth": 3,
+                  "height": 5.2,
+                  "halfDepth": 3.5,
+                  "padding": 7.4,
+                  "minimumDistance": 16,
+                  "maximumDistance": 29,
+                  "closeDistance": 13.12,
+                  "smoothTime": 0.2,
+                  "verticalFov": 63,
+                  "fovExpansion": 8,
+                  "sprintFovBonus": 1.5,
+                  "preferredDirection": [
+                    0,
+                    0.48,
+                    -1
+                  ],
+                  "lookAheadSeconds": 0.08,
+                  "speedLookAheadSeconds": 0.16,
+                  "targetLift": 0.28,
+                  "speedTargetLift": 0.22,
+                  "jumpTargetLift": 0.36,
+                  "turnLead": 0.42,
+                  "closePaddingScale": 0.7,
+                  "speedPaddingScale": 0.04,
+                  "fovSmoothing": 7
+                }
+              },
+              {
+                "schemaVersion": "prehistoric-rush.racer.v1",
+                "id": "pteranodon",
+                "displayName": "Pteranodon",
+                "racingIdentity": "A vertical-line specialist that trades grounded traction for controlled glide and dive routes.",
+                "availability": "playable",
+                "ratings": {
+                  "speed": "high",
+                  "handling": "high",
+                  "weight": "low",
+                  "stamina": "low",
+                  "skill": "high"
+                },
+                "movement": {
+                  "baseSpeed": 15,
+                  "maximumSpeed": 24.5,
+                  "boostSpeed": 30,
+                  "accelerationResponse": 2.5,
+                  "turnRate": 2.35,
+                  "gravity": 27,
+                  "jumpImpulse": 14
+                },
+                "surfaces": {
+                  "path": 1,
+                  "edge": 0.84,
+                  "verge": 0.64,
+                  "forest": 0.36,
+                  "response": 4.8
+                },
+                "stamina": {
+                  "capacity": 88,
+                  "recoveryRate": 19,
+                  "behavior": "Short aerial windows demand active stamina management."
+                },
+                "pace": {
+                  "curve": [
+                    0.2,
+                    0.43,
+                    0.74,
+                    0.94,
+                    1
+                  ],
+                  "sprintDrainRate": 30,
+                  "sprintMinimumToStart": 0.18,
+                  "sprintMinimumToMaintain": 0.08
+                },
+                "abilities": {
+                  "active": "glide-dive",
+                  "passive": "air-control"
+                },
+                "actor": {
+                  "archetype": "pterosaur",
+                  "creatureId": "prehistoric-rush-pteranodon",
+                  "characterId": "pteranodon-character",
+                  "playerId": "pteranodon-player",
+                  "motionActorId": "pteranodon-character",
+                  "motionIntentPrefix": "pteranodon-motion",
+                  "bodyProvider": "prehistoric-rush",
+                  "bodyDescriptorId": "pteranodon-body",
+                  "rigProvider": "prehistoric-rush",
+                  "rigDescriptorId": "pteranodon-rig",
+                  "supportKind": "feet",
+                  "capabilities": [
+                    "locomotion",
+                    "jump",
+                    "glide-dive",
+                    "air-control"
+                  ]
+                },
+                "presentation": {
+                  "creatureRecipeId": "prehistoric-rush-pteranodon",
+                  "meshName": "prehistoric-rush-procedural-pteranodon",
+                  "snapshotName": "procedural-pteranodon",
+                  "rootOffsetY": 0.05,
+                  "poseSharpness": 21,
+                  "turnScale": 0.4,
+                  "jumpNormalization": 3,
+                  "framingPadding": 1.45,
+                  "fovRange": [
+                    36,
+                    56
+                  ]
+                },
+                "camera": {
+                  "halfWidth": 2.3,
+                  "height": 3.1,
+                  "halfDepth": 2.2,
+                  "padding": 5.8,
+                  "minimumDistance": 12,
+                  "maximumDistance": 22,
+                  "closeDistance": 9.84,
+                  "smoothTime": 0.14,
+                  "verticalFov": 66,
+                  "fovExpansion": 8,
+                  "sprintFovBonus": 1.5,
+                  "preferredDirection": [
+                    0,
+                    0.48,
+                    -1
+                  ],
+                  "lookAheadSeconds": 0.16,
+                  "speedLookAheadSeconds": 0.16,
+                  "targetLift": 0.28,
+                  "speedTargetLift": 0.22,
+                  "jumpTargetLift": 0.36,
+                  "turnLead": 0.42,
+                  "closePaddingScale": 0.7,
+                  "speedPaddingScale": 0.04,
+                  "fovSmoothing": 7
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "assemble.scene"
+  }
+}

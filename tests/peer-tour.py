@@ -435,7 +435,7 @@ async def main():
             report.update(browser=browser.version,compactHeap=compact_heap,extraDrawDelayMs=drawDelay,sampleEveryTicks=drawStep,requestedRaceScale=scale,package=hashlib.sha256((ROOT/"src/game-runtime-semantic-v2.js").read_bytes()).hexdigest(),captureIntervalMs=int(os.getenv('CAPTURE_MS','465')))
             report['files']={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in [
                 'src/network/valley-room.js','src/network/race-replica.js','src/domains/prehistoric-rush/trail.js',
-                'src/domains/prehistoric-rush/race-field.js','src/render/tour-view.js','src/render/stages.generated.js']}
+                'src/domains/prehistoric-rush/race-field.js','src/render/tour-view.js','src/render/stages.generated.js', 'scenes/project.nexus', 'scenes/stages.nexus', 'scenes/race.nexus', 'scenes/room.nexus', 'scenes/roster.nexus']}
             try:await run(server,browser)
             except BaseException as e:
                 report.update(status='failed',failure=repr(e));raise

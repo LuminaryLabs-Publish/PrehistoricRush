@@ -1,3 +1,4 @@
+import {project,pageFor} from '../shared/project.js';
 import {fetchRacerModelAsset} from '../services/racer-model-service.js';
 import {createThreePrebuiltRacerModel} from '../render/three-prebuilt-racer-model.js';
 import {makeScreen} from '../passkit/screen.js';
@@ -58,10 +59,10 @@ root.innerHTML = `
   <p class="hint">Select any live racer. Arrow keys cycle the roster. Enter starts. In-race: A/D steer, W boosts, Space jumps, E activates the signature move.</p>
   <section class="panel roster-panel" aria-label="Select racer"><div class="roster-heading"><span>Live roster</span><span>12 racers</span></div><div id="racer-selector" class="roster-grid"></div></section>
   <footer class="controls">
-    <section id="character-panel" class="panel character-panel" aria-label="Selected racer"><div id="racer-mark" class="racer-mark">V</div><div class="character-copy"><strong id="racer-name">Velociraptor</strong><span id="racer-class">Speed / Traversal</span><small id="racer-mechanics">E: Vine Swing · Passive: Agile Landing</small></div><a id="customize" class="customize" href="./charactercreator.html">Customize<br>Raptor</a></section>
+    <section id="character-panel" class="panel character-panel" aria-label="Selected racer"><div id="racer-mark" class="racer-mark">V</div><div class="character-copy"><strong id="racer-name">Velociraptor</strong><span id="racer-class">Speed / Traversal</span><small id="racer-mechanics">E: Vine Swing · Passive: Agile Landing</small></div><a id="customize" class="customize" href="${pageFor(project.menu.customize)}">Customize<br>Raptor</a></section>
     <section class="panel world-panel" aria-label="Select race world"><p id="world-name" class="world-name">Jurassic Circuit</p><div id="world-selector" class="world-buttons"></div></section>
-    <div class="race-choices"><a id="start-run" class="start-race" href="./game.html">Race as Velociraptor</a>
-      <a id="race-online" href="./game.html?online=1">Join multiplayer</a></div>
+    <div class="race-choices"><a id="start-run" class="start-race" href="${pageFor(project.menu.start)}">Race as Velociraptor</a>
+      <a id="race-online" href="${pageFor(project.menu.start)}?online=1">Join multiplayer</a></div>
   </footer><div id="menu-error" class="error" role="status"></div>
 </main>`;
 
@@ -87,7 +88,7 @@ function applyRecipePresentation(THREE, scene, renderer, recipe) { const atmosph
    scene.background.setHex(tint);scene.fog=new THREE.Fog(tint,60,159);
  }else scene.fog = new THREE.FogExp2(atmosphere.fogColor, Math.max(0.006, atmosphere.fogDensity * 1.7)); renderer.toneMappingExposure = clamp(atmosphere.exposure, 0.98, 1.22); }
 function selectedProfile() { return RACERS.find((profile) => profile.id === selectedRacerId) ?? RACERS[0]; }
-function updateStartLink() { const recipe = getPrehistoricRushWorldRecipe(selectedWorldId); const profile = selectedProfile(); startRun.href = `./game.html?world=${encodeURIComponent(recipe.id)}&racer=${encodeURIComponent(profile.id)}&view=${progress().settings.tour?"tour":"full"}`; startRun.textContent = `Race as ${profile.displayName}`; const online=document.querySelector("#race-online");online.hidden=false;online.href=startRun.href+"&online=1"; }
+function updateStartLink() { const recipe = getPrehistoricRushWorldRecipe(selectedWorldId); const profile = selectedProfile(); startRun.href = `${pageFor(project.menu.start)}?world=${encodeURIComponent(recipe.id)}&racer=${encodeURIComponent(profile.id)}&view=${progress().settings.tour?"tour":"full"}`; startRun.textContent = `Race as ${profile.displayName}`; const online=document.querySelector("#race-online");online.hidden=false;online.href=pageFor(project.menu.online)+startRun.search+"&"+project.room.mode+"=1"; }
 
 function renderWorldSelection() {
   worldSelector.replaceChildren();

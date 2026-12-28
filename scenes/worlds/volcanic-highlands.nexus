@@ -1,0 +1,84 @@
+{
+  "id": "volcanic-highlands",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "assemble",
+      "use": "world",
+      "version": "1",
+      "bind": {
+        "recipe": {
+          "value": {
+            "id": "volcanic-highlands",
+            "name": "Volcanic Highlands",
+            "description": "Rough highland terrain, thin vegetation, narrow routes, and ash-heavy light.",
+            "revision": 1,
+            "seed": 940117,
+            "terrain": {
+              "profile": "volcanic-highlands",
+              "relief": 0.86,
+              "roughness": 0.82,
+              "ridges": 0.64
+            },
+            "hydrology": {
+              "moisture": 0.24,
+              "drainage": 0.84,
+              "permanentWater": 0.06
+            },
+            "ecology": {
+              "profile": "highland-scrub",
+              "canopy": 0.26,
+              "groundCover": 0.22
+            },
+            "route": {
+              "segmentLength": 15,
+              "sampleSpacing": 2.3,
+              "pathHalfWidth": 2.6,
+              "vergeWidth": 2.8
+            },
+            "runtime": {
+              "trees": 4,
+              "grass": 50,
+              "groundCover": 14,
+              "goalDistance": 3800
+            },
+            "presentation": {
+              "terrainColor": [
+                0.25,
+                0.24,
+                0.22
+              ],
+              "terrainColorMix": 0.62,
+              "atmosphere": {
+                "background": 7434089,
+                "fogColor": 6710367,
+                "fogDensity": 0.0078,
+                "exposure": 0.94,
+                "skyLight": 13091252,
+                "groundLight": 3420204,
+                "sunColor": 16757867
+              }
+            }
+          }
+        },
+        "biome": {
+          "value": [
+            "Ember pass",
+            "Clear the steam vent",
+            "basalt",
+            5521491,
+            13461832,
+            9532537
+          ]
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "assemble.scene"
+  }
+}

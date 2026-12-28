@@ -1,0 +1,27 @@
+{
+  "id": "pause",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "assemble",
+      "use": "scene",
+      "version": "1",
+      "bind": {
+        "config": {
+          "value": {
+            "resume": "race",
+            "back": "menu",
+            "title": "Race paused"
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "assemble.scene"
+  }
+}

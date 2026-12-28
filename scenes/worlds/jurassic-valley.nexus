@@ -1,0 +1,84 @@
+{
+  "id": "jurassic-valley",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "assemble",
+      "use": "world",
+      "version": "1",
+      "bind": {
+        "recipe": {
+          "value": {
+            "id": "jurassic-valley",
+            "name": "Jurassic Valley",
+            "description": "Dense valley forest, broad running corridors, and the current Prehistoric Rush balance.",
+            "revision": 1,
+            "seed": 238991,
+            "terrain": {
+              "profile": "valley-forest",
+              "relief": 0.56,
+              "roughness": 0.46,
+              "plains": 0.28
+            },
+            "hydrology": {
+              "moisture": 0.68,
+              "drainage": 0.54,
+              "permanentWater": 0.18
+            },
+            "ecology": {
+              "profile": "lush-valley",
+              "canopy": 0.76,
+              "groundCover": 0.72
+            },
+            "route": {
+              "segmentLength": 18,
+              "sampleSpacing": 2.5,
+              "pathHalfWidth": 3.1,
+              "vergeWidth": 3.2
+            },
+            "runtime": {
+              "trees": 7,
+              "grass": 96,
+              "groundCover": 36,
+              "goalDistance": 3600
+            },
+            "presentation": {
+              "terrainColor": [
+                0.18,
+                0.39,
+                0.18
+              ],
+              "terrainColorMix": 0,
+              "atmosphere": {
+                "background": 9353376,
+                "fogColor": 8826264,
+                "fogDensity": 0.0062,
+                "exposure": 1.08,
+                "skyLight": 14807759,
+                "groundLight": 2899237,
+                "sunColor": 16768416
+              }
+            }
+          }
+        },
+        "biome": {
+          "value": [
+            "Root run",
+            "Leap the fallen log",
+            "forest",
+            2846534,
+            9027407,
+            15121524
+          ]
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "assemble.scene"
+  }
+}

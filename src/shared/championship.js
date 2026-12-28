@@ -1,10 +1,11 @@
-import {PREHISTORIC_WORLD_RECIPES as worlds} from "../domains/prehistoric-rush/world-recipes.js";
+import {project,pageFor} from './project.js';
+
 import {listRacerProfiles} from "../racers/racer-catalog.js";
 
 const ids=listRacerProfiles({playableOnly:true}).map(p=>p.id);
-export const circuit=worlds.map(w=>w.id);
+export const circuit=project.cup.order;
 const KEY="rush.championship.1";
-export const points=[25,20,16,13,11,9,7,5,4,3,2,1];
+export const points=project.cup.points;
 export function standings(events){
   const board=ids.map(id=>({id,points:0,wins:0,time:0}));
   for(const event of events)for(const entry of board){
@@ -21,7 +22,7 @@ function valid(c){
   return !c || (typeof c.id==="string"&&ids.includes(c.racer)&&Array.isArray(c.events)&&c.events.length<=5&&
     c.events.every((e,i)=>e.world===circuit[i]&&validResults(e.results)));
 }
-const fresh=()=>({cup:null,bests:{},cups:0,medals:0,settings:{tour:true,sound:true,steady:false,gold:true}});
+const fresh=()=>({cup:null,bests:{},cups:0,medals:0,settings:{...project.cup.settings}});
 const safety=KEY+".previous";
 let memory,unsaved=false;
 const validProgress=obj=>obj&&valid(obj.cup)&&obj.bests&&typeof obj.bests==="object"&&obj.settings&&
@@ -65,7 +66,7 @@ export function begin(racer){
   if(unsaved&&!save(p))return null;
   return cupLink(p);
 }
-export const cupLink=p=>p.cup.events.length===5?"./menu.html?standings=1":"./game.html?"+new URLSearchParams({
+export const cupLink=p=>p.cup.events.length===5?pageFor("menu")+"?standings=1":pageFor("race")+"?"+new URLSearchParams({
   racer:p.cup.racer,world:circuit[p.cup.events.length],round:p.cup.events.length,cup:p.cup.id,view:p.settings.tour?"tour":"full"
 });
 export function commit({world,racer,results,cup,round}){
@@ -73,7 +74,7 @@ export function commit({world,racer,results,cup,round}){
   const p=load(), c=p.cup, key=world+"/"+racer;
   const time=results.find(r=>r[0]===racer)[1],record=!(p.bests[key]<=time);
   if(cup && (!c||c.id!==cup||c.racer!==racer||c.events.length!==round||circuit[round]!==world))
-    return {message:"Already scored or replaced · Check cup standings",next:"./menu.html?standings=1"};
+    return {message:"Already scored or replaced · Check cup standings",next:pageFor("menu")+"?standings=1"};
   if(record)p.bests[key]=time;
   let message=record?"Personal best":"Best "+formatTime(p.bests[key]);
   if(cup){
@@ -86,7 +87,7 @@ export function commit({world,racer,results,cup,round}){
     }
   }
   const ok=save(p);
-  return {message:ok?message:"Storage unavailable · Progress unsaved",next:cup?(ok?cupLink(p):"./menu.html"):null};
+  return {message:ok?message:"Storage unavailable · Progress unsaved",next:cup?(ok?cupLink(p):pageFor("menu")):null};
 }
 export function formatTime(seconds){
   const t=Math.round(seconds*100);

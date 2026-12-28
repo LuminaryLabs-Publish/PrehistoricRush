@@ -1,3 +1,4 @@
+import {project} from '../shared/project.js';
 import {valleyPace} from "../domains/prehistoric-rush/valley-rules.js";
 import {trailFor} from "../domains/prehistoric-rush/trail.js";
 import * as M from "./monarch.js";
@@ -8,19 +9,22 @@ import {listRacerProfiles} from "../racers/racer-catalog.js";
 
 const species=listRacerProfiles({playableOnly:true}).map(p=>p.id);
 const now=()=>performance.now();
-const valid=rows=>Array.isArray(rows)&&rows.length>0&&rows.length<=12&&
+const valid=rows=>Array.isArray(rows)&&rows.length>0&&rows.length<=project.room.capacity&&
   rows.every(m=>/^pr4-[a-f0-9]{24}$/.test(m?.id)&&species.includes(m.racer))&&
   new Set(rows.map(m=>m.id)).size===rows.length&&new Set(rows.map(m=>m.racer)).size===rows.length;
 
 // Discovery, binding and results use the same rules. Two clients on the
 // same road with different warning times must never share a race.
-const rulesRevision=9;
+const rulesRevision=project.room.rulesRevision;
+// A peer must run the same authored rules, even when its course seed matches.
+const simulation=checksum([project.room.tickRate,project.room.checkpointTicks,project.race.countdown,
+  project.race.effects,project.roster.profiles]);
 export function roomContract(recipe,trail=trailFor(recipe.seed,recipe.runtime.goalDistance)){
   if(trail.world!==recipe.id||trail.seed!==recipe.seed||trail.goal!==recipe.runtime.goalDistance||
     !Array.isArray(trail.events)||!trail.events.length)throw Error("Invalid event schedule");
   const schedule=checksum([trail.gates,trail.events]);
   const fingerprint=checksum([rulesRevision,"stride-2",recipe.id,recipe.seed,recipe.revision,trail.goal,
-    recipe.route,trail.kind,schedule,valleyPace,species]);
+    recipe.route,trail.kind,schedule,valleyPace,species,simulation]);
   return Object.freeze({rulesRevision,schedule,fingerprint});
 }
 
@@ -74,7 +78,7 @@ export async function joinValley(preference,status,recipe){
     roster.forEach((m,i)=>{if(i<at&&!linked(m.id))bus.connect(m.id);});
   }
   function mesh(){let count=0;for(const m of roster)if(m.id!==id&&linked(m.id))count++;return count;}
-  function offer(who){return member(who)||phase==="lobby"&&roster.length<12;}
+  function offer(who){return member(who)||phase==="lobby"&&roster.length<project.room.capacity;}
   function lobby(){
     if(id!==leader)return;
     setAuthority();wire();
@@ -98,7 +102,7 @@ export async function joinValley(preference,status,recipe){
     try {
       leader=await bus.find(index,offer);
       if(leader===id){
-        term=1;round=1;phase="lobby";rotation=Math.floor(Math.random()*12);
+        term=1;round=1;phase="lobby";rotation=Math.floor(Math.random()*project.room.capacity);
         match=id+"-"+Date.now().toString(36)+"-"+fingerprint;
         roster=[{id,racer:bus.saved?.racer||preference}];
         if(!species.includes(roster[0].racer))roster[0].racer=preference;

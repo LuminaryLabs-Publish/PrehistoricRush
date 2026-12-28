@@ -15,7 +15,7 @@ const pilot=process.argv.includes('--pilot');
 const archive=pilot&&existsSync(join(root,'pilot/stages.generated.js'));
 const stages=archive?JSON.parse(readFileSync(join(root,'pilot/stages.generated.js'),'utf8').trim().slice('export const stages='.length,-1)):currentStages;
 const check=read(join(root,archive?'pilot/sequence.json':'sequence.json'));
-assert.equal(check.stageDigest,sha(archive?join(root,'pilot/stages.generated.js'):'src/render/stages.generated.js'));
+assert.equal(check.stageDigest,sha(archive?join(root,'pilot/stages.generated.js'):'scenes/stages.nexus'));
 assert.equal(check.reviews.length,10);
 const baseline=read(join(old,'races.json'));
 const run=pilot||process.argv.includes('--views-only')?null:read(join(root,'races.json'));

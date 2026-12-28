@@ -1,36 +1,5 @@
-// Tour race trim in metres per second, before passive modifiers. The same
-// rates apply to both drivers. The same trim applies in all five worlds.
-export const valleyPace = Object.freeze({
-  "tyrannosaurus-rex": [21.34,25.67],
-  velociraptor: [22.57,27.17],
-  triceratops: [22.115,26.615],
-  stegosaurus: [22.675,27.425],
-  spinosaurus: [22.24,26.27],
-  ankylosaurus: [22.71,27.71],
-  pachycephalosaurus: [22.535,27.285],
-  carnotaurus: [22.23,28.48],
-  gallimimus: [20.505,24.255],
-  therizinosaurus: [22.625,26.995],
-  brachiosaurus: [21.445,26.075],
-  pteranodon: [22.2,27.07]
-});
-
-// Positive longitudinal range faces forward. Traversal moves clear the pack
-// in the air. A sprint opens a narrow passing lane only alongside a rival.
-const effects = {
-  "roar-shockwave":    {kind:"Roar",    rear:6, front:6, width:6, push:2.35, radius:6.5, duration:0.24},
-  "charge-ram":        {kind:"Ram",     rear:0, front:6.8, width:2.45, push:2.85},
-  "tail-sweep":        {kind:"Sweep",   rear:6, front:0.7, width:4.7, push:2.55, radius:6.4},
-  "tail-slam":         {kind:"Slam",    rear:7, front:-0.1, width:3.1, push:3.15,single:true},
-  "headbutt-redirect": {kind:"Redirect",rear:0, front:6.2, width:2.8, push:2.7,single:true},
-  "ground-stomp":      {kind:"Stomp",   rear:7, front:7, width:7, push:2.3,radius:7.4,duration:0.32},
-  "sprint-burst":      {kind:"Burst",   rear:2.7, front:1.5, width:2.15, push:0.92},
-  "water-rush":        {kind:"Wake",    rear:4, front:1.5, width:2.5, push:1.2},
-  "momentum-run":      {kind:"Slip",    rear:2, front:1.5, width:2.1, push:0.82},
-  "vine-swing":        {kind:"Swing",air:true},
-  "claw-vault":        {kind:"Vault",air:true},
-  "glide-dive":        {kind:"Glide",air:true}
-};
+import {project} from '../../shared/project.js';
+export const {valleyPace,effects}=project.race;
 export function resistance(e) {
   const passive=e.state.passiveId;
   const mass=passive==="line-holder" ? (Math.abs(e.state.steer)<0.28 ? 1.9 : 1.15) :

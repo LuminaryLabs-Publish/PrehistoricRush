@@ -1,0 +1,84 @@
+{
+  "id": "coastal-jungle",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "assemble",
+      "use": "world",
+      "version": "1",
+      "bind": {
+        "recipe": {
+          "value": {
+            "id": "coastal-jungle",
+            "name": "Coastal Jungle",
+            "description": "Bright humid jungle with heavy vegetation and longer flowing coastal routes.",
+            "revision": 1,
+            "seed": 326118,
+            "terrain": {
+              "profile": "coastal-jungle",
+              "relief": 0.42,
+              "roughness": 0.38,
+              "coastalShelf": 0.58
+            },
+            "hydrology": {
+              "moisture": 0.84,
+              "drainage": 0.48,
+              "permanentWater": 0.36
+            },
+            "ecology": {
+              "profile": "coastal-canopy",
+              "canopy": 0.84,
+              "groundCover": 0.86
+            },
+            "route": {
+              "segmentLength": 21,
+              "sampleSpacing": 2.7,
+              "pathHalfWidth": 3.4,
+              "vergeWidth": 4
+            },
+            "runtime": {
+              "trees": 8,
+              "grass": 110,
+              "groundCover": 48,
+              "goalDistance": 3900
+            },
+            "presentation": {
+              "terrainColor": [
+                0.24,
+                0.46,
+                0.31
+              ],
+              "terrainColorMix": 0.24,
+              "atmosphere": {
+                "background": 8566957,
+                "fogColor": 7973277,
+                "fogDensity": 0.0055,
+                "exposure": 1.11,
+                "skyLight": 14348767,
+                "groundLight": 2704698,
+                "sunColor": 16768924
+              }
+            }
+          }
+        },
+        "biome": {
+          "value": [
+            "Tideway",
+            "Leap the breaking wave",
+            "shore",
+            1343097,
+            7390586,
+            15717266
+          ]
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "assemble.scene"
+  }
+}

@@ -1,12 +1,7 @@
+import {project} from '../../shared/project.js';
 // One ordered list of physical gates for race rules, AI, presentation and verification.
 import {PREHISTORIC_WORLD_RECIPES as worlds} from "./world-recipes.js";
-export const biomes=[
-  ["Root run","Leap the fallen log","forest",0x2b6f46,0x89bf4f,0xe6bc74],
-  ["Dune crest","Boost through loose sand","dune",0xb05e32,0xf6bc64,0xfada91],
-  ["Reed bridge","Jump the mud pool","marsh",0x285e58,0x80aa55,0xc29c68],
-  ["Ember pass","Clear the steam vent","basalt",0x544053,0xcd6948,0x917479],
-  ["Tideway","Leap the breaking wave","shore",0x147e79,0x70c57a,0xefd392]
-];
+export const biomes=worlds.map(w=>project[w.id].biome);
 export function trailFor(seed,goal,offset=0){
   const index=Math.max(0,worlds.findIndex(w=>w.seed===seed));
   const [name,hint,kind,dark,leaf,sand]=biomes[index];

@@ -1,0 +1,30 @@
+{
+  "id": "menu",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "assemble",
+      "use": "scene",
+      "version": "1",
+      "bind": {
+        "config": {
+          "value": {
+            "page": "menu.html",
+            "start": "race",
+            "online": "room",
+            "customize": "creator",
+            "defaultWorld": "jurassic-valley",
+            "defaultRacer": "velociraptor"
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "assemble.scene"
+  }
+}

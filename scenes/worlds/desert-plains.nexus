@@ -1,0 +1,85 @@
+{
+  "id": "desert-plains",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "assemble",
+      "use": "world",
+      "version": "1",
+      "bind": {
+        "recipe": {
+          "value": {
+            "id": "desert-plains",
+            "name": "Desert Plains",
+            "description": "Open arid running country with sparse vegetation, wide routes, and long sight lines.",
+            "revision": 1,
+            "seed": 881204,
+            "terrain": {
+              "profile": "desert-plains",
+              "relief": 0.24,
+              "roughness": 0.2,
+              "plains": 0.78,
+              "mesas": 0.16
+            },
+            "hydrology": {
+              "moisture": 0.12,
+              "drainage": 0.72,
+              "permanentWater": 0.03
+            },
+            "ecology": {
+              "profile": "arid-scrub",
+              "canopy": 0.18,
+              "groundCover": 0.28
+            },
+            "route": {
+              "segmentLength": 24,
+              "sampleSpacing": 3.1,
+              "pathHalfWidth": 3.8,
+              "vergeWidth": 4.4
+            },
+            "runtime": {
+              "trees": 3,
+              "grass": 42,
+              "groundCover": 18,
+              "goalDistance": 4200
+            },
+            "presentation": {
+              "terrainColor": [
+                0.58,
+                0.43,
+                0.24
+              ],
+              "terrainColorMix": 0.52,
+              "atmosphere": {
+                "background": 13808774,
+                "fogColor": 13019517,
+                "fogDensity": 0.0032,
+                "exposure": 1.16,
+                "skyLight": 16770492,
+                "groundLight": 6967602,
+                "sunColor": 16763247
+              }
+            }
+          }
+        },
+        "biome": {
+          "value": [
+            "Dune crest",
+            "Boost through loose sand",
+            "dune",
+            11558450,
+            16170084,
+            16439953
+          ]
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "assemble.scene"
+  }
+}

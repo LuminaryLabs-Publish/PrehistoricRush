@@ -7,7 +7,8 @@ const round=x=>Math.round(x*1e4)/1e4;
 
 // Conservative horizontal envelope of the palms, crowns and rock clusters in tour-view.
 // Test the widest visible static silhouette on the outside lane plus merge clearance.
-export const clearEdge=4.9;
+// The production Pteranodon extends 2.853 m either side of the 2.18 m outer line.
+export const clearEdge=5.1;
 function footprint(stage,prop){
   if(stage.kind==='basalt'||stage.kind==='dune')return 4.4;
   if(stage.kind==='shore'&&prop.side<0)return prop.shape===1?2.4:0;

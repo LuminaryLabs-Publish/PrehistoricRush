@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {createSequence} from '../sequence-ca2a2584b3d1/src/core-domains/runtime/sequence/composition.js';
+import {createSequence} from '../sequence-7f5f0125d267/src/core-domains/runtime/sequence/composition.js';
 import {PREHISTORIC_WORLD_RECIPES as worlds} from '../../src/domains/prehistoric-rush/world-recipes.js';
 import {createDrunkRouteGenerator} from '../../src/domains/prehistoric-rush/kits/drunk-route-generator.js';
 import {correctScene,inspect,clearEdge} from './review.mjs';
@@ -12,7 +12,7 @@ import {ASSET_IDS,describe,generate,validate,exportAsset} from '../prehistoric-a
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const leaf=(id,inputs,outputs,execute)=>({id,version:"2",pure:true,inputs,outputs,execute});
 const cache=new Map();
-const dir=process.env.RUSH_EVIDENCE||'.agent/evidence/release/9';
+const dir=process.env.RUSH_EVIDENCE||'.agent/evidence/monarch-008';
 mkdirSync(dir,{recursive:true});
 const reviews=[],models=[];
 const surfaces={
@@ -122,10 +122,12 @@ for(const id of ASSET_IDS){
 const tree=ASSET_IDS.find(i=>i.startsWith('tree:'));
 const alt=await verify(shape,{id:tree,seed:'trail-31'});
 assert.ok(!manifest.assets.some(a=>a.sha256===alt.model.digest));
-const module="export const stages="+JSON.stringify(stages,(key,v)=>['turn','height'].includes(key)?Math.round(v*1e4)/1e4:v)+";\n";
-const dst='src/render/stages.generated.js';
+const module=JSON.stringify({id:'stages',version:'1',inputs:{},outputs:{scene:'data'},
+ steps:[{id:'assemble',use:'scene',version:'1',bind:{config:{value:stages}}}],publish:{scene:'assemble.scene'}},
+ (key,v)=>['turn','height'].includes(key)?Math.round(v*1e4)/1e4:v)+"\n";
+const dst='scenes/stages.nexus';
 if(process.argv.includes('--write'))write(dst,module);
 else if(!process.argv.includes('--check-recipes'))assert.equal(hash(read(dst)),hash(module));
 
-write(dir+'/sequence.json',JSON.stringify({runtime:'ca2a2584b3d1',stageDigest:hash(module),reviews,models,receipts},null,2));
+write(dir+'/sequence.json',JSON.stringify({runtime:'7f5f0125d267',stageDigest:hash(module),reviews,models,receipts},null,2));
 console.log(receipts.length,'verified Monarch replays, five world recipes, 24 production assets and variant');

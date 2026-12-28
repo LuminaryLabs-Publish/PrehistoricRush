@@ -1,3 +1,4 @@
+import {project,pageFor} from '../shared/project.js';
 import {
   loadPlayerCharacterProfile,
   patchPlayerCharacterProfile,
@@ -7,10 +8,10 @@ import {
 import { RUNTIME_URLS } from "../shared/runtime-versions.js";
 import { createCharacterPreviewTransition } from "../character-creator/character-preview-transition.js";
 
-const PLATFORM_CENTER_Y = -0.25;
-const PLATFORM_HEIGHT = 0.22;
+const PLATFORM_CENTER_Y = project.creator.platformCenter;
+const PLATFORM_HEIGHT = project.creator.platformHeight;
 const PLATFORM_TOP_Y = PLATFORM_CENTER_Y + PLATFORM_HEIGHT * 0.5;
-const REFERENCE_CHARACTER_HEIGHT = 1.4;
+const REFERENCE_CHARACTER_HEIGHT = project.creator.referenceHeight;
 const root = document.querySelector("#app") ?? document.body;
 let draft = loadPlayerCharacterProfile();
 let saveTimer = 0;
@@ -72,8 +73,8 @@ root.innerHTML = `
         <p class="tagline">Shape. Color. Play.</p>
       </div>
       <nav class="nav" aria-label="Creator navigation">
-        <a class="button" href="./menu.html">Menu</a>
-        <a class="button primary" href="./game.html">Play</a>
+        <a class="button" href="${pageFor(project.creator.back)}">Menu</a>
+        <a class="button primary" href="${pageFor(project.creator.play)}">Play</a>
       </nav>
     </header>
     <section class="creator-card">

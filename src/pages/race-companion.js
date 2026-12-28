@@ -1,3 +1,4 @@
+import {project,pageFor} from '../shared/project.js';
 import {windowOpen,stepHeight} from "../domains/prehistoric-rush/trail.js";
 import {load,save,commit} from "../shared/championship.js";
 
@@ -5,7 +6,7 @@ import {flags as passFlags} from '../passkit/settings.js';
 export function raceCompanion(field,room,query,details){
   const progress=load(),prefs=progress.settings,hero=field.human,cup=!room&&query.get("cup");
   const root=document.querySelector("#valley-race"),$=sel=>root.querySelector(sel);
-  const audio=new Audio("./assets/sound/canopy.mp3");audio.preload="none";audio.loop=true;audio.volume=.25;
+  const audio=new Audio("./"+project.race.music);audio.preload="none";audio.loop=true;audio.volume=project.race.volume;
   let sound,unlocked=false,paused=false;
   audio.setAttribute("data-tour-sound","");audio.hidden=true;root.append(audio);
   function unlock(){
@@ -98,7 +99,7 @@ export function raceCompanion(field,room,query,details){
   }
   if(!room){
     const panel=document.createElement("dialog");
-    panel.className="tour-stop";panel.innerHTML='<h2>Race paused</h2><p>Your cup saves after every event.</p><button>Resume</button><a href="./menu.html">Exit to menu</a>';
+    panel.className="tour-stop";panel.innerHTML=`<h2></h2><p>Your cup saves after every event.</p><button>Resume</button><a href="${pageFor(project[project.race.pause].back)}">Exit to menu</a>`;panel.querySelector("h2").textContent=project[project.race.pause].title;
     root.append(panel);
     function pause(){
       if(paused||hero.finish!=null)return;

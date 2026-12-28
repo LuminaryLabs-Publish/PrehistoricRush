@@ -11,9 +11,9 @@ import {
   evaluatePlayableStartup
 } from "../src/shared/prehistoric-compute-streaming.js";
 
-assert.equal(NEXUS_REF, "0.0.7", "PrehistoricRush uses Monarch 0.0.7");
+assert.equal(NEXUS_REF, "0.0.8", "PrehistoricRush uses Monarch 0.0.8");
 assert.equal(RUNTIME_URLS.nexus, new URL("../vendor/monarch-"+NEXUS_COMMIT.slice(0,12)+"/nexus.js",import.meta.url).href);
-assert.equal(NEXUS_COMMIT, "ca2a2584b3d173b245a11101ecf7abd0c8fd968b", "validation records exact pinned engine revision");
+assert.equal(NEXUS_COMMIT, "7f5f0125d267c2b42e067b9f914b9d0c8bec60b3", "validation records exact pinned engine revision");
 assert.ok(RUNTIME_URLS.nexusCompute.endsWith("/src/shared/nexus-compute-bootstrap.js"), "semantic bootstrap must not acquire a second WebGPU device");
 for (const [name, url] of Object.entries(RUNTIME_URLS)) {
   if (!String(url).includes("NexusEngine@")) continue;

@@ -1,7 +1,8 @@
+import {project} from '../shared/project.js';
 import * as M from "./monarch.js";
 import {ballot,checksum,majority} from "./consensus.js";
 
-const STRIDE=20,DT=0.05;
+const STRIDE=project.room.checkpointTicks,DT=1/project.room.tickRate;
 const clean=i=>({steer:Math.sign(Number(i?.steer)||0),boost:!!i?.boost,jump:!!i?.jump,ability:!!i?.ability});
 const compact=i=>(i.steer+1)|(i.boost?4:0)|(i.jump?8:0)|(i.ability?16:0);
 const unpack=n=>({steer:(n&3)-1,boost:!!(n&4),jump:!!(n&8),ability:!!(n&16)});
@@ -15,7 +16,7 @@ export function createReplica({members,id,match,rotation,game,engine,send,broadc
   // recovery. Never accept a snapshot whose events belong to another course.
   const schedule=checksum([field.trail.gates,field.trail.events]);
   const roster=checksum({match,rotation,members,schedule}), required=majority(ids.length);
-  let sync=M.createTickSyncRecord({tickRate:20});
+  let sync=M.createTickSyncRecord({tickRate:project.room.tickRate});
   let inputs=M.createReplicationRecord(),frames=M.createReplicationRecord(),snapshots=M.createReplicationRecord();
   const farVotes=new Map();
   const controls=new Map(),incoming=new Map(),voting=new Map(),snap=new Map(),history=new Map();

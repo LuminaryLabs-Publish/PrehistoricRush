@@ -4,7 +4,7 @@ root=Path(__file__).resolve().parents[1]
 n=sys.argv[1]
 out=root/'.agent/evidence/release'/n
 out.mkdir(exist_ok=True,parents=True)
-name='PrehistoricRush-Monarch-0.0.7-Pass'+n
+name='PrehistoricRush-Monarch-0.0.8-Pass'+n
 target=Path(os.environ.get('DIST',root.parent/'tour-builds'))
 target.mkdir(exist_ok=True,parents=True)
 z=target/(name+'.zip')

@@ -1,0 +1,32 @@
+{
+  "id": "room",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "assemble",
+      "use": "scene",
+      "version": "1",
+      "bind": {
+        "config": {
+          "value": {
+            "page": "game.html",
+            "rulesRevision": 9,
+            "capacity": 12,
+            "mode": "online",
+            "leave": "menu",
+            "ready": "race",
+            "tickRate": 20,
+            "checkpointTicks": 20
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "assemble.scene"
+  }
+}

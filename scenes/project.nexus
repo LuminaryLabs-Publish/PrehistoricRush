@@ -1,0 +1,189 @@
+{
+  "id": "prehistoricRush",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "game": "data"
+  },
+  "steps": [
+    {
+      "id": "part0",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "menu.nexus"
+        }
+      }
+    },
+    {
+      "id": "part1",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "creator.nexus"
+        }
+      }
+    },
+    {
+      "id": "part2",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "race.nexus"
+        }
+      }
+    },
+    {
+      "id": "part3",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "room.nexus"
+        }
+      }
+    },
+    {
+      "id": "part4",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "pause.nexus"
+        }
+      }
+    },
+    {
+      "id": "part5",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "results.nexus"
+        }
+      }
+    },
+    {
+      "id": "part6",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "win.nexus"
+        }
+      }
+    },
+    {
+      "id": "part7",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "cup.nexus"
+        }
+      }
+    },
+    {
+      "id": "part8",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "roster.nexus"
+        }
+      }
+    },
+    {
+      "id": "part9",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "effects.nexus"
+        }
+      }
+    },
+    {
+      "id": "part10",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "worlds/jurassic-valley.nexus"
+        }
+      }
+    },
+    {
+      "id": "part11",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "worlds/desert-plains.nexus"
+        }
+      }
+    },
+    {
+      "id": "part12",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "worlds/swamp-basin.nexus"
+        }
+      }
+    },
+    {
+      "id": "part13",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "worlds/volcanic-highlands.nexus"
+        }
+      }
+    },
+    {
+      "id": "part14",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "worlds/coastal-jungle.nexus"
+        }
+      }
+    },
+    {
+      "id": "link",
+      "use": "link",
+      "version": "1",
+      "bind": {
+        "parts": {
+          "items": [
+            "part0.part",
+            "part1.part",
+            "part2.part",
+            "part3.part",
+            "part4.part",
+            "part5.part",
+            "part6.part",
+            "part7.part",
+            "part8.part",
+            "part9.part",
+            "part10.part",
+            "part11.part",
+            "part12.part",
+            "part13.part",
+            "part14.part"
+          ]
+        }
+      }
+    }
+  ],
+  "publish": {
+    "game": "link.game"
+  }
+}

@@ -1,34 +1,7 @@
-import { TRICERATOPS_RACER_PROFILE } from "./profiles/triceratops.js";
-import { VELOCIRAPTOR_RACER_PROFILE } from "./profiles/velociraptor.js";
-import {
-  ANKYLOSAURUS_RACER_PROFILE,
-  BRACHIOSAURUS_RACER_PROFILE,
-  CARNOTAURUS_RACER_PROFILE,
-  GALLIMIMUS_RACER_PROFILE,
-  PACHYCEPHALOSAURUS_RACER_PROFILE,
-  PTERANODON_RACER_PROFILE,
-  SPINOSAURUS_RACER_PROFILE,
-  STEGOSAURUS_RACER_PROFILE,
-  THERIZINOSAURUS_RACER_PROFILE,
-  TYRANNOSAURUS_REX_RACER_PROFILE
-} from "./profiles/roster-profiles.js";
-
-export const DEFAULT_RACER_ID = VELOCIRAPTOR_RACER_PROFILE.id;
-
-const profiles = Object.freeze([
-  TYRANNOSAURUS_REX_RACER_PROFILE,
-  VELOCIRAPTOR_RACER_PROFILE,
-  TRICERATOPS_RACER_PROFILE,
-  STEGOSAURUS_RACER_PROFILE,
-  SPINOSAURUS_RACER_PROFILE,
-  ANKYLOSAURUS_RACER_PROFILE,
-  PACHYCEPHALOSAURUS_RACER_PROFILE,
-  CARNOTAURUS_RACER_PROFILE,
-  GALLIMIMUS_RACER_PROFILE,
-  THERIZINOSAURUS_RACER_PROFILE,
-  BRACHIOSAURUS_RACER_PROFILE,
-  PTERANODON_RACER_PROFILE
-]);
+import {project} from '../shared/project.js';
+import {defineRacerProfile} from './racer-profile.js';
+export const DEFAULT_RACER_ID=project.menu.defaultRacer;
+const profiles=Object.freeze(project.roster.profiles.map(p=>defineRacerProfile(p)));
 const byId = new Map(profiles.map((profile) => [profile.id, profile]));
 
 export function listRacerProfiles({ playableOnly = false } = {}) {

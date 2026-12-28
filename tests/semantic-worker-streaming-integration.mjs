@@ -11,7 +11,9 @@ const patchWorker = await readFile(new URL("../src/workers/prehistoric-patch-wor
 const runtimeVersions = await readFile(new URL("../src/shared/runtime-versions.js", import.meta.url), "utf8");
 const vegetationDomain = await readFile(new URL("../src/shared/prehistoric-vegetation-domain.js", import.meta.url), "utf8");
 
-assert.match(gamePage, /src="\.\/src\/pages\/game\.js/, "game.html uses the canonical page loader");
+const boot = await readFile(new URL("../src/pages/boot.js",import.meta.url),"utf8");
+assert.ok(gamePage.includes('src="./src/pages/boot.js" data-scene="race"'));
+assert.ok(boot.includes("import('../shared/project.js')") && boot.includes("race:()=>import('./game.js')"));
 assert.match(pageLoader, /game-runtime-shared-gpu-v3\.js/, "the page loader enters the shared-GPU semantic runtime");
 assert.match(sharedGpuRuntime, /game-runtime-semantic-v2\.js/, "the shared-GPU layer composes the semantic runtime");
 assert.match(sharedGpuRuntime, /const engine = globalThis\.PrehistoricRushEngine/, "the optional GPU layer resolves the actual Nexus Engine");

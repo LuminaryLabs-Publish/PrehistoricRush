@@ -1,0 +1,84 @@
+{
+  "id": "swamp-basin",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "assemble",
+      "use": "world",
+      "version": "1",
+      "bind": {
+        "recipe": {
+          "value": {
+            "id": "swamp-basin",
+            "name": "Swamp Basin",
+            "description": "Low wet basin with dense cover, tighter routes, and heavy atmospheric depth.",
+            "revision": 1,
+            "seed": 517733,
+            "terrain": {
+              "profile": "swamp-basin",
+              "relief": 0.18,
+              "roughness": 0.3,
+              "basin": 0.72
+            },
+            "hydrology": {
+              "moisture": 0.92,
+              "drainage": 0.22,
+              "permanentWater": 0.54
+            },
+            "ecology": {
+              "profile": "wetland-forest",
+              "canopy": 0.88,
+              "groundCover": 0.94
+            },
+            "route": {
+              "segmentLength": 14,
+              "sampleSpacing": 2,
+              "pathHalfWidth": 2.9,
+              "vergeWidth": 4.2
+            },
+            "runtime": {
+              "trees": 9,
+              "grass": 120,
+              "groundCover": 60,
+              "goalDistance": 3300
+            },
+            "presentation": {
+              "terrainColor": [
+                0.16,
+                0.28,
+                0.18
+              ],
+              "terrainColorMix": 0.34,
+              "atmosphere": {
+                "background": 7310712,
+                "fogColor": 6585708,
+                "fogDensity": 0.0105,
+                "exposure": 0.98,
+                "skyLight": 12178100,
+                "groundLight": 2504235,
+                "sunColor": 15062942
+              }
+            }
+          }
+        },
+        "biome": {
+          "value": [
+            "Reed bridge",
+            "Jump the mud pool",
+            "marsh",
+            2645592,
+            8432213,
+            12754024
+          ]
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "assemble.scene"
+  }
+}

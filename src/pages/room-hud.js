@@ -1,3 +1,4 @@
+import {project,pageFor} from '../shared/project.js';
 export function createRoomHud(room,field,recipe){
   const host=document.createElement("div");
   host.className="valley-online";
@@ -24,14 +25,14 @@ export function createRoomHud(room,field,recipe){
       body[data-room="lobby"] .vr-go{visibility:hidden}
       @media(max-width:690px){.net-chip{top:auto;bottom:58px;white-space:nowrap}.net-lobby{padding:15px}.net-list div{font-size:10px}}
     </style>
-    <div class="net-chip"><span></span><a href="./menu.html">Leave</a></div>
+    <div class="net-chip"><span></span><a href="${pageFor(project.room.leave)}">Leave</a></div>
     <section class="net-lobby" aria-label="Multiplayer room">
       <header></header><h2>${recipe.name}</h2><div class="net-list"></div><p></p>
-      <button class="net-ready">Ready</button><a class="net-leave" href="./menu.html">Leave room</a>
+      <button class="net-ready">Ready</button><a class="net-leave" href="${pageFor(project.room.leave)}">Leave room</a>
     </section><div class="net-state" role="status" hidden></div>`;
   document.body.appendChild(host);
   const $=s=>host.querySelector(s),lobby=$(".net-lobby"),pill=$(".net-chip span"),state=$(".net-state");
-  const rows=Array.from({length:12},()=>$(".net-list").appendChild(document.createElement("div")));
+  const rows=Array.from({length:project.room.capacity},()=>$(".net-list").appendChild(document.createElement("div")));
   $(".net-ready").onclick=()=>room.ready();
   for(const a of document.querySelectorAll(".valley-online a,.vr-card a"))a.onclick=e=>{e.preventDefault();room.leave();};
   const names=new Map(field.order.map(e=>[e.profile.id,e.profile.displayName]));

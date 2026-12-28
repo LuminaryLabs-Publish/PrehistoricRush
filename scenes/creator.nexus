@@ -1,0 +1,30 @@
+{
+  "id": "creator",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "assemble",
+      "use": "scene",
+      "version": "1",
+      "bind": {
+        "config": {
+          "value": {
+            "page": "charactercreator.html",
+            "back": "menu",
+            "play": "race",
+            "platformCenter": -0.25,
+            "platformHeight": 0.22,
+            "referenceHeight": 1.4
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "assemble.scene"
+  }
+}

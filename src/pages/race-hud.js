@@ -1,3 +1,4 @@
+import {project,pageFor} from '../shared/project.js';
 function raceTime(seconds) {
   const ticks = Math.round(seconds*100);
   const digits = n => String(n).padStart(2,"0");
@@ -69,7 +70,7 @@ export function createRaceHud(field, details, restart,recipe) {
     <div class="vr-hint">↑ Boost &nbsp; Space Jump</div>
     <div class="vr-skill"><b>E</b><span></span><i></i></div>
     <section class="vr-results" hidden><div class="vr-card"><header>${recipe.name.toUpperCase()} &nbsp; / &nbsp; ${recipe.runtime.goalDistance.toLocaleString("en-US")} M</header><h2></h2>
-      <div class="vr-order"></div><button type="button">Race again · Enter</button><a href="./menu.html">Change racer</a>
+      <div class="vr-order"></div><button type="button">Race again · Enter</button><a href="${pageFor(project.results.back)}">Change racer</a>
     </div></section>`;
   hud.appendChild(root);
   const $=q=>root.querySelector(q);
@@ -121,7 +122,7 @@ export function createRaceHud(field, details, restart,recipe) {
     reload.style.transform="scaleX("+(cooling ? 1-s.abilityCooldown/maxCooldown : mode==="low" ? s.stamina/s.abilityCost : 1)+")";
     results.hidden=human.finish==null;
     if(results.hidden) return;
-    $(".vr-card h2").textContent=(human.place===1?"Victory!":"Place "+human.place+" / 12")+"  ·  "+raceTime(human.finish);
+    $(".vr-card h2").textContent=(human.place===1?project[project.race.first].title:project[project.race.finish].title+" "+human.place+" / "+project.room.capacity)+"  ·  "+raceTime(human.finish);
     field.order.forEach((e,i)=>{
       const row=rows[i];
       row.toggleAttribute("data-you",e===human);

@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parents[1]
 ev=root/'.agent/evidence'
 d=ev/'release/9'
 roster=json.loads((root/'tests/fixtures/roster.json').read_text())['roster']
-stages=json.loads((root/'src/render/stages.generated.js').read_text().split('=',1)[1].strip().rstrip(';'))
+stages=json.loads((root/'scenes/stages.nexus').read_text())['steps'][0]['bind']['config']['value']
 output={'method':'Use the observed outcomes at each crossing. Front = slots 9 to 11. Each row averages over its own racers. Potential surge seconds sum rule durations before overlap, expiry and contacts. These descriptive comparisons do not establish cause or player skill.','byWorld':{}}
 aggregate=c.defaultdict(c.Counter)
 def summarize(s):

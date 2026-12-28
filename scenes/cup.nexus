@@ -1,0 +1,51 @@
+{
+  "id": "cup",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "assemble",
+      "use": "scene",
+      "version": "1",
+      "bind": {
+        "config": {
+          "value": {
+            "points": [
+              25,
+              20,
+              16,
+              13,
+              11,
+              9,
+              7,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "order": [
+              "jurassic-valley",
+              "desert-plains",
+              "swamp-basin",
+              "volcanic-highlands",
+              "coastal-jungle"
+            ],
+            "settings": {
+              "tour": true,
+              "sound": true,
+              "steady": false,
+              "gold": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "assemble.scene"
+  }
+}

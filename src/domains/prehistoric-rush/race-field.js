@@ -1,3 +1,4 @@
+import {project} from '../../shared/project.js';
 import {trailFor,gateClear,windowOpen,stepHeight} from "./trail.js";
 import { valleyPace, resistance, hasAbilityTarget, resetInteractions, resolveInteractions } from "./valley-rules.js";
 import { listRacerProfiles } from "../../racers/racer-catalog.js";
@@ -176,7 +177,7 @@ export function createRaceField({engine,course,world,player,goalDistance,rotatio
     order.forEach((e,i)=>{e.place=i+1;});
   }
   function reset(id) {
-    clock=0; countdown=3; contacts=0; passes=0; recoveries=0; runId=id;
+    clock=0; countdown=project.race.countdown; contacts=0; passes=0; recoveries=0; runId=id;
     activeContacts=new Set();
     impacts=evades=playerHits=0; notice=null; events=[];
     for (const e of entries) {

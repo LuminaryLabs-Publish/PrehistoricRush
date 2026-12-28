@@ -1,5 +1,5 @@
-export const NEXUS_REF = "0.0.7";
-export const NEXUS_COMMIT = "ca2a2584b3d173b245a11101ecf7abd0c8fd968b";
+export const NEXUS_REF = "0.0.8";
+export const NEXUS_COMMIT = "7f5f0125d267c2b42e067b9f914b9d0c8bec60b3";
 export const PROVIDERS_COMMIT = "5451893f98a89d1c3310ae4a5974de9ee39511c4";
 export const KITS_COMMIT = "9fd5b10053135e278c84b8b1591aece5cc641da1";
 export const PATCH_KIT_COMMIT = "6bcda82797ab7ba2929262fc9bb13eac3f9d3749";
@@ -10,6 +10,7 @@ export const RAPIER_VERSION = "0.15.0";
 // The browser uses local ESM files emitted from these exact checkout entries.
 export const ENGINE_ENTRIES = Object.freeze({
   nexus: "index.js",
+  nexusSequence: "core-domains/runtime/sequence/composition.js",
   nexusRuntime: "core-domains/runtime/index.js",
   nexusHost: "core-domains/host/index.js",
   nexusComputeFull: "core-domains/compute/index.js",

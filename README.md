@@ -1,6 +1,6 @@
 # Prehistoric Rush
 
-**Nexus (Monarch) Engine 0.0.7 · Pass 9**
+**Nexus (Monarch) Engine branch 0.0.8 · .nexus project**
 
 The safest line through each encounter is the middle of the road. Follow the blue lane for a short burst if nobody is blocking it. Green restores stamina. Read the gold marker before taking a shortcut. A jump clears an obstacle, sand rewards a sprint, and a quiet vent or retreating tide creates a brief opening. The same ten checkpoints count on every line.
 
@@ -33,8 +33,14 @@ The coordinator orders inputs. Only the original human seats count toward a majo
 
 Local mode stays on one machine. The optional `--public-rooms` mode uses public PeerJS signaling. Other people could join. No relay is bundled. Cross-router operation remains unverified.
 
+## Editing the game
+
+Open [the project sequence](scenes/project.nexus). Monarch loads the menu, creator, roster, effects, room, race, pause, cup, results and win documents alongside five world recipes. Edit the named inputs in those files. Native sequence operations are registered in `src/shared/project.js`. JavaScript owns rendering, controls, simulation, storage and WebRTC. The browser loads the project over HTTP. Keep `scenes/` next to `vendor/` when packaging.
+
+Run `node tools/tour/build.mjs --write` after a world change to regenerate `scenes/stages.nexus` using `tools/tour/series.nexus` and the model checks in `tools/tour/creature.nexus`. Run again without `--write` to verify. The source revision on branch 0.0.8 is `7f5f0125d267c2b42e067b9f914b9d0c8bec60b3`. Its package declares 0.0.7. The browser bundle uses that exact revision, with the two existing adapter implementations linked against its exports. For rebuilding set `MONARCH_DIR` to a clean checkout of the pinned commit.
+
 ## Development
 
 Run `npm ci` and `npm test` with Node.js 24. Run `node tools/tour/build.mjs` to verify the five course recipes and assets. Run `node tests/room-matrix.mjs` to check multiplayer reconciliation. Browser tests require Python, Playwright and Chromium.
 
-GitHub Pages serves the static files from `main` through `.github/workflows/deploy.yml`. Keep `vendor/` alongside `src/`. The browser imports Nexus (Monarch) Engine 0.0.7, Three.js 0.179.1 and PeerJS 1.5.5 directly from that folder. Online rooms also need a signaling service. See [PLAY.txt](PLAY.txt) for credits and licensing.
+GitHub Pages serves the static files from `main` through `.github/workflows/deploy.yml`. Keep `vendor/` alongside `src/`. The browser imports Nexus (Monarch) Engine branch 0.0.8, Three.js 0.179.1 and PeerJS 1.5.5 directly from that folder. Online rooms also need a signaling service. See [PLAY.txt](PLAY.txt) for credits and licensing.
