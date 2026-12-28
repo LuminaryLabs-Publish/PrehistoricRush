@@ -1,0 +1,82 @@
+// Linear-light pass with scene depth, motion reprojection and two ping-pong targets.
+export function makeScreen(T,r){
+ const target=()=>new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType,depthTexture:new T.DepthTexture(2,2)});
+ let a=target(),b=target(),first=true,last=new T.Matrix4(),phase=0;
+ const plane=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+ depthTest:false,depthWrite:false,uniforms:{},
+ vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+ fragmentShader:`
+ varying vec2 v; uniform sampler2D img,dep,history,prior;uniform vec2 px,lightPos;
+ uniform mat4 inv,old,proj;uniform vec3 eye,hero;uniform float zNear,zFar,F[126],time,speed,pulse,valid;
+ float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
+ float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+ float lin(float d){return zNear*zFar/(zFar-d*(zFar-zNear));}
+ vec3 col(vec2 u){return texture2D(img,clamp(u,.0,1.)).rgb;}
+ vec3 world(vec2 u,float d){vec4 p=inv*vec4(u*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}
+ void main(){
+ vec2 u=v,rad=v-.5;float radius=length(rad);
+ if(F[62]>.5)u+=normalize(rad+1e-6)*.012*pulse*sin(53.*radius-10.*time)*exp(-18.*abs(radius-.19));
+ float d=texture2D(dep,u).r,z=lin(d);
+ vec3 p=world(u,d),c=col(u);
+ vec3 n=normalize(cross(dFdx(p),dFdy(p))+1e-9);
+ vec3 x=col(u+vec2(px.x,0)),y=col(u-vec2(px.x,0)),j=col(u+vec2(0,px.y)),k=col(u-vec2(0,px.y)),avg=(x+y+j+k)*.25;
+ vec4 previous=old*vec4(p,1.);vec2 huv=.5+.5*previous.xy/max(.001,previous.w);
+ vec2 vel=clamp(u-huv,vec2(-.032),vec2(.032));
+ if(F[2]>.5&&d<1.){ // single diffuse bounce, gathered from nearby surfaces
+ vec3 bounce=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*2.4;vec2 q=u+vec2(cos(a),sin(a))*.044;
+ vec3 delta=world(q,texture2D(dep,q).r)-p; bounce+=col(q)*max(0.,dot(n,normalize(delta)))/(1.+dot(delta,delta));}
+ c+=.19*bounce*c;}
+ if(F[3]>.5&&d<1.){float occ=0.;for(int i=0;i<10;i++){float a=float(i)*2.4;vec2 q=u+vec2(cos(a),sin(a))*px*(3.+float(i));
+ vec3 delta=world(q,texture2D(dep,q).r)-p;occ+=max(0.,dot(normalize(delta+.00001),n)-.12)*(1.-smoothstep(.1,2.6,length(delta)));}
+ c*=1.-min(.44,occ*.108);}
+ if(F[6]>.5)c=mix(c,vec3(.42,.65,.69),.42*smoothstep(14.,94.,z));
+ if(F[7]>.5)c=mix(c,vec3(.68,.77,.65),.25*(1.-smoothstep(-1.,6.,p.y-hero.y))*smoothstep(9.,60.,z));
+ if(F[8]>.5){vec3 ray=normalize(p-eye);vec3 mid=hero+normalize(vec3(hero.x-eye.x,0.,hero.z-eye.z))*28.;float t=clamp(dot(mid-eye,ray),0.,z);
+ c=mix(c,vec3(.77,.84,.71),.25*exp(-.022*dot(eye+ray*t-mid,eye+ray*t-mid)));}
+ if(F[12]>.5&&n.y>.6&&z<60.){vec3 ray=reflect(normalize(p-eye),n);
+ for(int i=1;i<=22;i++){vec4 q=proj*vec4(p+ray*float(i)*.48,1.);
+ vec2 uv=.5+.5*q.xy/q.w;if(q.w<.1||any(greaterThan(abs(uv-.5),vec2(.495))))break;
+ float gap=q.w-lin(texture2D(dep,uv).r);
+ if(gap>0.&&gap<1.7){c=mix(c,col(uv),.17*smoothstep(.0,.10,min(uv.x,1.-uv.x)));break;}}}
+ if(F[17]>.5){float blur=smoothstep(15.,58.,abs(z-length(hero-eye)));vec3 near=vec3(0.);
+ for(int i=0;i<8;i++){float a=float(i)*.7854;near+=col(u+vec2(cos(a),sin(a))*px*2.2);}c=mix(c,near*.125,blur*.64);}
+ if(F[18]>.5&&valid>.5){vec2 streak=vel+rad*speed*.021;c=mix(c,(col(u-streak*.3)+col(u-streak*.7)+col(u-streak))*.333,.38);}
+ if(F[19]>.5&&valid>.5&&all(lessThan(abs(huv-.5),vec2(.5)))&&abs(lin(texture2D(prior,huv).r)-previous.w)<.6){
+ vec3 low=min(min(x,y),min(j,k)),high=max(max(x,y),max(j,k));
+ c=mix(c,clamp(texture2D(history,huv).rgb,min(c,low),max(c,high)),.32);}
+ if(F[21]>.5)c+=clamp((col(u)-avg)*.34,vec3(-.04),vec3(.04))/(1.+6.*length(x-y));
+ if(F[22]>.5&&all(lessThan(abs(lightPos-.5),vec2(.5)))&&texture2D(dep,lightPos).r>.991){
+ float glow=exp(-14.*length(u-lightPos));float ghost=1.-smoothstep(.025,.069,length(u-(.5+.54*(.5-lightPos))));
+ c+=vec3(1.,.62,.31)*(.37*glow+.048*ghost);}
+ if(F[24]>.5){vec2 split=rad*radius*radius*.013;c.r+=col(u+split).r-col(u).r;c.b+=col(u-split).b-col(u).b;}
+ if(F[16]>.5){float l=0.;for(int i=1;i<6;i++)l+=lum(col(vec2(float(i)/6.,.53)));c*=clamp(.42/(.08+.2*l),.88,1.18);}
+ if(F[14]>.5)c=1.19*c/(1.+.34*max(c,vec3(0.)));
+ if(F[15]>.5)c=c*vec3(1.048,1.018,.967)+vec3(-.006,.003,.017)*(1.-clamp(lum(c),.0,1.));
+ if(F[20]>.5)c+=.085*(c-.23)*(1.-smoothstep(.35,1.,c));
+ if(F[25]>.5)c+=(rand(gl_FragCoord.xy+floor(time*24.))-.5)*.021*smoothstep(.01,.27,lum(c));
+ if(F[26]>.5)c+=(rand(gl_FragCoord.xy)-.5)*.006;
+ if(F[87]>.5)c*=1.-.18*smoothstep(.20,.6,length((u-vec2(.5,.40))*vec2(1.,.64)));
+ if(F[119]>.5)c=mix(c,vec3(lum(c)),.28*smoothstep(18.,63.,z));
+ if(F[124]>.5)c=mix(c,avg,.32*smoothstep(.08,.48,length(j-k)+length(x-y))*smoothstep(12.,55.,z));
+ gl_FragColor=vec4(max(c,vec3(0)),1.);
+ #include <colorspace_fragment>
+ }`}));
+ const ortho=new T.OrthographicCamera(-1,1,1,-1,0,2);
+ const size=new T.Vector2();
+ function paint(scene,cam,s,F,reset=false){
+ r.getDrawingBufferSize(size);
+ if(a.width!==size.x||a.height!==size.y){a.setSize(size.x,size.y);b.setSize(size.x,size.y);first=true}
+ const jitter=F[19]?(phase++%2?1:-1)*.38:0;
+ cam.projectionMatrix.elements[8]+=jitter/size.x;
+ cam.updateMatrixWorld();
+ const proj=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+ const sun=new T.Vector3(28,56,-23).normalize().multiplyScalar(128).add(cam.position).project(cam);
+ sun.x=sun.x*.5+.5;sun.y=sun.y*.5+.5;
+ r.setRenderTarget(a);r.render(scene,cam);r.setRenderTarget(null);
+ const data={img:a.texture,dep:a.depthTexture,history:b.texture,prior:b.depthTexture,inv:proj.clone().invert(),old:last,proj,eye:cam.position,hero:new T.Vector3(s.x,s.y,s.z),px:new T.Vector2(1/size.x,1/size.y),lightPos:sun,zNear:cam.near,zFar:cam.far,F,time:s.time,speed:s.speed01,pulse:s.pulse,valid:+(!first&&!reset)};
+ for(const [k,value] of Object.entries(data)){(plane.material.uniforms[k]??={}).value=value}
+ r.render(plane,ortho);cam.projectionMatrix.elements[8]-=jitter/size.x;
+ last.copy(proj);first=false;[a,b]=[b,a];
+ }
+ return {paint,reset(){phase=0;first=true},dispose(){a.dispose();b.dispose();plane.geometry.dispose();plane.material.dispose()}};
+}

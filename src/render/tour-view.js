@@ -1,3 +1,6 @@
+import {install} from '../passkit/rush.js';
+import {flags as F} from '../passkit/settings.js';
+import {soundscape} from '../passkit/feedback.js';
 import {windowOpen} from "../domains/prehistoric-rush/trail.js";
 import {stages} from "./stages.generated.js";
 import {createThreePrebuiltRacerModel} from "./three-prebuilt-racer-model.js";
@@ -332,6 +335,23 @@ export async function createTourView(T,{surface,field,world,assets}){
     }
     dust.instanceMatrix.needsUpdate=true;
   }
+  const kit=F.some(Boolean)?install(T,{scene,camera,renderer,field,world,land,player,sun}):null;
+  const steady=()=>document.documentElement.dataset.prehistoricReducedMotion==='true';
+  const speaker=soundscape(F,field,()=>document.getElementById('music')?.getAttribute('aria-pressed')==='true',steady);
+  let lastEvent=null,wasGrounded=true,landed=-4,stamp=-4,lastTime=-1;
+  function enrich(s,dt){
+    const t=field.clock,choice=hero.lastChoice;
+    if(t<lastTime){lastEvent=null;landed=stamp=-4;kit.screen.reset();kit.rig.reset()}
+    lastTime=t;
+    const event=choice&&choice.i!==lastEvent&&choice.outcome!=='safe'?choice.outcome:null;
+    if(choice)lastEvent=choice.i;
+    if(event)stamp=t;
+    if(!wasGrounded&&s.grounded)landed=t;
+    wasGrounded=s.grounded;
+    const next=field.trail.events[hero.eventIndex],gap=next?next.m-hero.track.metres:999;
+    return {...s,dt,next,gap,age:t-stamp,pulse:Math.max(0,1-(t-stamp)/.57),landAge:t-landed,steady:steady(),time:t,
+     broken:choice?.type==="gate"||choice?.type==="cut",idle:field.countdown>0,event,last:choice?.outcome,staminaFraction:hero.state.stamina01,fly:hero.profile.id==='pteranodon'};
+  }
   let frames=0,lastDraw=0,blockStart=0;
   const fixedSampling=new URLSearchParams(location.search).has("captureInterval");
   const tune=now=>{
@@ -352,7 +372,7 @@ export async function createTourView(T,{surface,field,world,assets}){
     camera.position.fromArray(f.position);camera.lookAt(...f.target);
     if(f.fov&&f.fov!==camera.fov){camera.fov=f.fov;camera.updateProjectionMatrix();}
     land.update();pack.draw(seconds);effects(s);
-    renderer.render(scene,camera);frames++;
+    if(kit){const enriched=enrich(s,dt);speaker(enriched);kit.frame(enriched,dt)}else renderer.render(scene,camera);frames++;
   }
   return {scene,camera,renderer,draw,qualityProfile:surface.qualityProfile,
     snapshot(){return {playerPresentation:'tour-glb-'+hero.profile.id,frames,world:field.trail.world,

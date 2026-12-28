@@ -1,6 +1,7 @@
 import {windowOpen,stepHeight} from "../domains/prehistoric-rush/trail.js";
 import {load,save,commit} from "../shared/championship.js";
 
+import {flags as passFlags} from '../passkit/settings.js';
 export function raceCompanion(field,room,query,details){
   const progress=load(),prefs=progress.settings,hero=field.human,cup=!room&&query.get("cup");
   const root=document.querySelector("#valley-race"),$=sel=>root.querySelector(sel);
@@ -108,6 +109,12 @@ export function raceCompanion(field,room,query,details){
     panel.onclose=()=>{paused=false;$("#pause").blur();if(unlocked)unlock();};
     addEventListener("keydown",e=>{if(e.code==="Escape"&&!e.repeat&&!paused){e.preventDefault();pause();}});
     document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();});
+  }
+  if (passFlags[115] && navigator.vibrate && new URLSearchParams(location.search).get('view')==='tour') {
+    const btn=document.createElement('button');
+    function labelHaptic(){const yes=localStorage.getItem('rush.haptics')==='on';btn.textContent=yes?'Haptics on':'Haptics off';btn.setAttribute('aria-pressed',String(yes))}
+    btn.onclick=()=>{localStorage.setItem('rush.haptics',localStorage.getItem('rush.haptics')==='on'?'off':'on');labelHaptic();btn.blur()};
+    labelHaptic();toggle.parentElement.append(btn)
   }
   const feedback=$(".tour-state");
   const [direction,action,range]=tip.children;

@@ -9,6 +9,8 @@ const lanes = [-2.28, 0, 2.28];
 const angleDelta = (a, b) => Math.atan2(Math.sin(a-b), Math.cos(a-b));
 
 // Use distance along the seeded polyline. Circling or strafing cannot earn finish credit.
+import {difficulty,restore as refund} from '../../passkit/feedback.js';
+import {solo} from '../../passkit/settings.js';
 export function createRaceLine(course) {
   const samples = course.route.samples;
   const length = [0];
@@ -272,6 +274,8 @@ export function createRaceField({engine,course,world,player,goalDistance,rotatio
         if(!blocked){e.surge=Math.max(e.surge,clock+.68);value=2;}
       }else if(e.footClear||gateClear(trail,g,e.state,clock)){
         if(checkpoint)e.clears++;
+        const credit=refund(e.state.stamina01,checkpoint,solo);
+        if(credit>0)e.controller.restoreStamina(credit);
         e.surge=Math.max(e.surge,clock+(checkpoint?2.5:1.15));
         outcome="clear";value=checkpoint?4:3;
       }else{
@@ -316,7 +320,7 @@ export function createRaceField({engine,course,world,player,goalDistance,rotatio
         const edge=e.offCourse?0.9:2.15;
         const steer=e.intent.steer || aim(e,line,clamp(e.track.side,-edge,edge));
         e.controller.tick(dt,{...e.intent,steer},1,e.pace);
-      } else e.controller.tick(dt,e.decision.intent,e.decision.throttle,e.pace);
+      } else e.controller.tick(dt,e.decision.intent,e.decision.throttle/difficulty(e.gate,solo),e.pace);
     }
     for (const e of entries) e.track=line.locate(e.state);
     resolveInteractions(entries,line,clock,dt,recordEffect);

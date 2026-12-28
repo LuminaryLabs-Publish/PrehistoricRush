@@ -1,3 +1,4 @@
+import {flags as F} from '../passkit/settings.js';
 import { RUNTIME_URLS } from "../shared/runtime-versions.js";
 
 function parseGltf(loader, buffer) {
@@ -44,13 +45,14 @@ export async function createThreePrebuiltRacerModel(THREE, modelBuffer, options 
     idle.setEffectiveWeight(1);
     run.setEffectiveWeight(0);
   }
+  let blend=0;
   let abilityActive = false;
   function update(state, dt) {
     const moving = Number(state?.speed ?? 0) > 0.8;
     if (idle && run && idle !== run) {
-      idle.setEffectiveWeight(moving ? 0 : 1);
-      run.setEffectiveWeight(moving ? 1 : 0);
-      run.timeScale = Math.max(0.45, Math.min(2.4, Number(state?.speed ?? 0) / 11));
+      blend=F[70]?blend+(Number(moving)-blend)*(1-Math.exp(-14*dt)):Number(moving);
+      idle.setEffectiveWeight(1-blend);run.setEffectiveWeight(blend);
+      run.timeScale = Math.max(0.45, Math.min(2.4, Number(state?.speed ?? 0) / (F[81]?12.6:11)));
     }
     const nextAbility = state?.abilityStatus === "active";
     if (ability && nextAbility && !abilityActive) {

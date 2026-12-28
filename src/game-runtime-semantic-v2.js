@@ -316,6 +316,9 @@ reducedMotionQuery?.addEventListener?.("change", syncReducedMotion);
 let left = false;
 let right = false;
 let boost = false;
+import {solo} from './passkit/settings.js';
+import {timing,queueJump} from './passkit/feedback.js';
+let jumpTime=-1,hitAge=1,bonusAge=1,previousChoice=-1,previousRun=-1;
 let lastSteer = 0;
 let lastBoost = false;
   function pollControls(){
@@ -334,7 +337,10 @@ addEventListener("keydown", (event) => {
   if (["KeyD", "ArrowRight"].includes(event.code)) right = true;
   if (["KeyW", "ArrowUp"].includes(event.code)) boost = true;
   pollControls();
-  if (event.code === "Space") gameplay.setInput({ jump: true });
+  if (event.code === "Space") {
+    if(solo[94]&&!gameplay.readState().grounded)jumpTime=performance.now()/1000;
+    else gameplay.setInput({jump:true});
+  }
   if (event.code === "KeyE") gameplay.setInput({ ability: true });
   if (event.code === "Enter" && !event.repeat && !event.target.closest?.("button,a")) { restartRace(); last = performance.now(); }
 });
@@ -512,8 +518,16 @@ function loop(now) {
   pollControls();
   if(!room){
     // A slow frame during a restart must not consume the entire countdown.
-    gameplay.tick(dt,field?.countdown>0?Math.min(wallDt,0.30):wallDt);
-    engine.tick(dt);
+    const pre=gameplay.readState(),mark=field?.human.lastChoice;
+    if(previousRun!==pre.runId){hitAge=bonusAge=1;previousRun=pre.runId;previousChoice=-1;jumpTime=-1}
+    if(mark&&mark.i!==previousChoice){
+      previousChoice=mark.i;
+      if(mark.outcome==='miss')hitAge=0;
+      if(mark.outcome==='clear'&&mark.value===4)bonusAge=0;
+    }
+    if(queueJump(jumpTime,now/1000,pre.grounded,solo)){gameplay.setInput({jump:true});jumpTime=-1}
+    const scale=timing(hitAge,bonusAge,reducedMotion,solo);hitAge+=wallDt;bonusAge+=wallDt;
+    if(scale>0){gameplay.tick(dt*scale,field?.countdown>0?Math.min(wallDt,0.30):wallDt);engine.tick(dt*scale)}
   }
   const state = gameplay.readState();
   const nextWorldFocusCell = `${Math.floor(state.x / world.cellSize)}:${Math.floor(state.z / world.cellSize)}`;

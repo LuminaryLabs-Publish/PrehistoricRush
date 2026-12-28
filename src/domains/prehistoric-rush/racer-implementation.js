@@ -1,3 +1,5 @@
+import {pace as approachSpeed} from '../../passkit/feedback.js';
+import {solo} from '../../passkit/settings.js';
 import { DEFAULT_RACER_BEHAVIOR_REGISTRY } from "../../racers/racer-behavior-registry.js";
 import { normalizeRacerIntent } from "../../racers/racer-intent.js";
 import { defineRacerProfile } from "../../racers/racer-profile.js";
@@ -301,7 +303,7 @@ export function createPrehistoricRushRacerImplementation({
       * state.surfaceMultiplier
       * modifiers.speedMultiplier
       * clamp(throttle, 0.38, 1);
-    state.speed += (desiredSpeed - state.speed) * Math.min(1, dt * movement.accelerationResponse * modifiers.accelerationMultiplier);
+    state.speed=approachSpeed(state.speed,desiredSpeed,movement.accelerationResponse*modifiers.accelerationMultiplier,dt,!state.grounded,solo);
 
     const wasGrounded = state.grounded;
     if (intent.jump && state.grounded && modifiers.jumpImpulseMultiplier > 0) {
