@@ -103,8 +103,8 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
   rings.frustumCulled=false;
   const hit=new THREE.Color(0xff7036), active=new THREE.Color(0x4ffae2);
   scene.add(rings);
-  function draw(dt) {
-    const hero=field.human, s=hero.state;
+  function draw(dt,display) {
+    const hero=field.human, s=display?.get(hero)??hero.state;
     grid.visible=hero.track.metres<120;
     // Slope the player marker with the running surface instead of clipping steep bends.
     normal.set(world.sampleElevation(s.x-1,s.z)-world.sampleElevation(s.x+1,s.z),2,
@@ -117,7 +117,7 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
     const sin=Math.sin(s.yaw),cos=Math.cos(s.yaw);
     for(const item of models) {
       const {entry:e,model,materials}=item;
-      const r=e.state;
+      const r=display?.get(e)??e.state;
       const forward=(r.x-s.x)*sin+(r.z-s.z)*cos;
       const side=(r.x-s.x)*cos-(r.z-s.z)*sin;
       // Fade opponents as they cross the view between the lens and the player.
@@ -167,7 +167,7 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
     shades.count=0;
     for(const [i,e] of all.entries()) {
       if(i && !models[i-1].model.object.visible) continue;
-      const r=e.state;
+      const r=display?.get(e)??e.state;
       stamp.position.set(r.x,r.y+0.083,r.z);
       stamp.rotation.set(-Math.PI/2,r.yaw,0,"YXZ");
       const scale=1/(1+0.13*r.jumpHeight);

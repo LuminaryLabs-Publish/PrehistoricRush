@@ -48,8 +48,12 @@ export function canopy(T,scene,field,world,renderer,camera,compact,land){
     if(!sources.has(n))sources.set(n,[]);
     sources.get(n).push({...d,i});
   });
-  function load(n){
-    const data=[],rows=[],begin=n*stream.section;
+  // A section is published atomically. Prepare a few sources at a time so
+  // dense stands can yield without showing half a gate or a missing cluster.
+  const building=new Map();
+  function* prepare(n){
+    const data=[],rows=[];
+    let count=0;
     function place(m,side,name,h,angle,ratio=1,isGate=false){
       if(Math.abs(side)<layout.lane)return;
       const p=field.point(m,side),D=Math.abs(side);
@@ -64,6 +68,8 @@ export function canopy(T,scene,field,world,renderer,camera,compact,land){
       data.push({id:n+'/'+index,matrix:matrix.matrix.toArray(),scale:matrix.scale.toArray()});
     }
     for(const d of sources.get(n)||[]){
+      if(count && count%stream.sourceSlice===0)yield;
+      count++;
       const {m,side,height,turn,i,shape}=d,sign=Math.sign(side);
       const shore=stage.kind==='shore'&&sign<0,dry=stage.kind==='dune',hot=stage.kind==='basalt';
       const clearing=gates.some(g=>Math.abs(g.m-m)<(g.form==='glade'?layout.gladeRadius+6:8));
@@ -87,6 +93,7 @@ export function canopy(T,scene,field,world,renderer,camera,compact,land){
     }
     for(const g of gates)if(section(g.m)===n)place(g.m,g.bank*layout.gateDistance,g.form+':'+stage.kind+':'+g.height,1,0,g.bank,true);
     // Monarch validates transform records and owns the stable cell slots.
+    if(data.length)yield;
     const key='section-'+n;
     batches.createBatch({id:key,capacity:Math.max(1,data.length)});
     batches.replaceCell(key,key,data);
@@ -104,26 +111,45 @@ export function canopy(T,scene,field,world,renderer,camera,compact,land){
     mesh.count++;
   }
   let previous=-Infinity,changes=false,peak=0,instances=0,pending=0,focus,loads=0;
+  let previousShot=null,previousWindow='',queue=[],yields=0;
   function update(m,s,dt=.016){
     clock.value+=dt;gust.value=s.steady?0:Math.sin(clock.value*1.6);
-    const center=section(m),first=section(m-stream.behind),last=section(m+radius);
+    const center=section(m),first=section(m-stream.behind),visibleEnd=section(m+radius);
     const ahead=Math.max(policies.streaming.lookahead(s.speed||0),(s.speed||0)*stream.leadSeconds);
     focus=section(m+ahead);
-    const queue=[center,center+1,center-1,focus];
-    for(let i=first;i<=last;i++)queue.push(i);
-    const start=performance.now(),cold=!resident.size;
-    let added=0;
-    for(const n of new Set(queue)){
-      if(n<first||n>last||resident.has(n))continue;
-      if(added>=(cold?stream.preload:stream.steps)||added>0&&performance.now()-start>stream.budgetMs&&!cold)break;
-      load(n);loads++;added++;
+    const last=visibleEnd+Math.min(stream.prefetchSections,Math.ceil(ahead/stream.section));
+    const windowKey=[center,first,focus,last].join('/');
+    if(windowKey!==previousWindow){
+      previousWindow=windowKey;
+      for(const n of building.keys())if(n<first||n>last)building.delete(n);
+      for(const n of resident.keys())if(n<first-1||n>last+1){resident.delete(n);batches.removeBatch('section-'+n)}
+      const order=new Set([center,center+1,center-1,focus]);
+      for(let i=first;i<=last;i++)order.add(i);
+      queue=[...order].filter(n=>n>=first&&n<=last&&!resident.has(n));
     }
-    for(const n of resident.keys())if(n<first-1||n>last+1){resident.delete(n);batches.removeBatch('section-'+n)}
+    const cold=!resident.has(center);
+    const deadline=performance.now()+stream.budgetMs;
+    let added=0;
+    while(queue.length&&added<(cold?stream.preload:stream.steps)){
+      const n=queue[0];
+      if(!building.has(n))building.set(n,prepare(n));
+      if(building.get(n).next().done){
+        building.delete(n);queue.shift();loads++;added++;
+      }
+      if(!cold&&performance.now()>=deadline){yields++;break}
+    }
     peak=Math.max(peak,resident.size);
     if(peak>stream.maxSections)throw Error('Scenery residency exceeded');
-    pending=0;
-    for(let i=first;i<=last;i++)if(!resident.has(i))pending++;
-    if(!added&&!changes&&!s.subject&&Math.abs(m-previous)<2.5)return;
+    pending=queue.length;
+    // Reuse instance buffers when the preview is paused or the race camera
+    // has not moved far enough to change any visible section.
+    let sameShot=!s.subject;
+    if(s.subject){
+      const eye=camera.position,t=s.subject;
+      sameShot=previousShot&&previousShot.eye.distanceToSquared(eye)<.0001&&previousShot.t.distanceToSquared(t)<.0001;
+      if(!sameShot)previousShot={eye:eye.clone(),t:t.clone()};
+    }
+    if(!added&&!changes&&sameShot&&Math.abs(m-previous)<2.5)return;
     previous=m;changes=false;
     for(const mesh of library.values()){mesh.count=0;mesh.castShadow=false}
     const factor=innerHeight/(2*Math.tan(camera.fov*Math.PI/360));
@@ -159,5 +185,5 @@ export function canopy(T,scene,field,world,renderer,camera,compact,land){
       if(mesh.count){mesh.computeBoundingSphere();mesh.geometry.attributes.blend.needsUpdate=true}
     }
   }
-  return {update,root,snapshot:()=>({instances,loads,pending,peak,focus,sections:[...resident.keys()],levels:[...new Set([...library.values()].filter(x=>x.count).map(x=>+x.name.split('@')[1]))],landmarks:gates.length})};
+  return {update,root,snapshot:()=>({instances,loads,pending,peak,yields,focus,sections:[...resident.keys()],levels:[...new Set([...library.values()].filter(x=>x.count).map(x=>+x.name.split('@')[1]))],landmarks:gates.length})};
 }

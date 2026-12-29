@@ -21,7 +21,9 @@
             "maxSections": 16,
             "budgetMs": 2.6,
             "preload": 3,
-            "steps": 2
+            "steps": 2,
+            "prefetchSections": 2,
+            "sourceSlice": 3
           }
         },
         "rules": {

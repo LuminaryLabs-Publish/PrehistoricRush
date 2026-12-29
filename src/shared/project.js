@@ -1,5 +1,5 @@
 // The same sequence runner reads the published site and the local race tests.
-import {RUNTIME_URLS} from './runtime-versions.js';
+import {RUNTIME_URLS,NEXUS_COMMIT} from './runtime-versions.js';
 const {createSequence}=await import(RUNTIME_URLS.nexusSequence);
 const root=new URL('../../scenes/',import.meta.url);
 async function read(file){
@@ -78,15 +78,22 @@ export async function loadStages(){
 
 // Survey is a derived terrain asset. Offline races do not need to instantiate it.
 export async function loadSurvey(){
-  const {scene}=await sequence.prepare(await read(project.terrain.survey)).run({});
+  const [{scene},{scene:heights}]=await Promise.all([project.terrain.survey,project.terrain.heights].map(async file=>
+    sequence.prepare(await read(file)).run({})));
+  if(heights.engine!==NEXUS_COMMIT)throw Error('Rebuild terrain for this engine version');
   if(JSON.stringify(scene.stripes)!==JSON.stringify(project.terrain.stripes)||scene.interval!==12||scene.scale<=0)
     throw Error('Regenerate the terrain survey');
   for(const [id] of Object.entries(project.world.regions)){
     const path=scene.paths[id],recipe=project[id].recipe;
+    const plan=heights.paths[id];
+    if(!plan||plan.seed!==recipe.seed||plan.revision!==recipe.revision||plan.goal!==recipe.runtime.goalDistance||
+        !plan.pickups.every(Number.isFinite)||plan.cellSize!==96||
+        Object.values(plan.cells).some(i=>!Number.isInteger(i)||!plan.surfaces[i]))
+        throw Error('Stale height plan for '+id);
     const bytes=Math.ceil((recipe.runtime.goalDistance+384)/2)*scene.stripes.length*2;
     if(path?.seed!==recipe.seed||path.profile.length<scene.sides.length*Math.ceil(recipe.runtime.goalDistance/scene.interval)
        ||path.strip?.length!==4*Math.ceil(bytes/3)
        ||!path.profile.every(Number.isFinite))throw Error('Stale survey for '+id);
   }
-  return freeze(scene);
+  return freeze({...scene,heights:heights.paths});
 }

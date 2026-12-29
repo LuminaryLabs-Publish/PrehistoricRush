@@ -109,6 +109,13 @@ def test(page, url):
     seen = set()
     for i in range(5):
         stage("race")
+        prepared = page.evaluate("""()=>{
+          const game=PrehistoricRushEngine.n.prehistoricRush;
+          const pickups=game.getComponent("gameplay").snapshot().pickups;
+          const terrain=game.getComponent("world").snapshot().heights;
+          return [pickups.elevationResolved,pickups.elevationPending,terrain.prepared,terrain.liveSamples];
+        }""")
+        assert prepared == [63, 0, True, 0], prepared
         world, racer, *_ = advance(145)
         assert world in routes and world not in seen and racer == "velociraptor"
         seen.add(world)
@@ -128,6 +135,9 @@ def test(page, url):
                 break
             page.evaluate("()=>new Promise(ok=>requestAnimationFrame(()=>ok(1)))")
         assert crossed == events and finishers == 12 and done
+        heights = page.evaluate("PrehistoricRushEngine.n.prehistoricRush.getComponent('world').snapshot().heights")
+        assert heights["liveSamples"] == 0, (world, heights)
+        print(world, heights, flush=True)
         page.wait_for_selector(".vr-results:not([hidden])")
         print("Cup", i+1, world, events, "events", finishers, "finishers", flush=True)
         click(".vr-card button")

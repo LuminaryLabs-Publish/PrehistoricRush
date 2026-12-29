@@ -300,11 +300,13 @@ export function createRaceField({engine,course,world,player,goalDistance,rotatio
         g.type==="pass"?"Clean pass · Boost":trail.name+" · Speed boost",hit?"hit":"move",4);
     }
   }
+  const motionBatch=engine.n.motion.submitRaceIntents?[]:null;
   function tick(dt,input,wallDt=dt,drivers=null) {
     if(countdown>0) {
       countdown=Math.max(0,countdown-wallDt);
       if(flow.phase(countdown,false,0)==='wait') return;
     }
+    if(motionBatch)motionBatch.length=0;
     const previous=entries.map(e=>e.track.metres);
     // The same ordered simulation runs from every seat, including the coordinator.
     for(const e of entries) {
@@ -315,16 +317,17 @@ export function createRaceField({engine,course,world,player,goalDistance,rotatio
     for(const e of order) if(!e.intent && e.finish==null) e.decision=planRival(e,entries,line,clock,goalDistance);
     for(const e of entries) {
       if(e.finish!=null) {
-        if(flow.phase(0,true,clock-e.finish)==='coast') e.controller.tick(dt,{steer:aim(e,line,e.lane)},project.flow.settings.coastThrottle,e.pace);
+        if(flow.phase(0,true,clock-e.finish)==='coast') e.controller.tick(dt,{steer:aim(e,line,e.lane)},project.flow.settings.coastThrottle,e.pace,motionBatch);
         continue;
       }
       trackDecision(e);
       if(e.intent) {
         const edge=e.offCourse?0.9:2.15;
         const steer=e.intent.steer || aim(e,line,clamp(e.track.side,-edge,edge));
-        e.controller.tick(dt,{...e.intent,steer},1,e.pace);
-      } else e.controller.tick(dt,e.decision.intent,e.decision.throttle/difficulty(e.gate,solo),e.pace);
+        e.controller.tick(dt,{...e.intent,steer},1,e.pace,motionBatch);
+      } else e.controller.tick(dt,e.decision.intent,e.decision.throttle/difficulty(e.gate,solo),e.pace,motionBatch);
     }
+    if(motionBatch?.length)engine.n.motion.submitRaceIntents(motionBatch);
     for (const e of entries) e.track=line.locate(e.state);
     resolveInteractions(entries,line,clock,dt,recordEffect);
     separate(dt);

@@ -33,6 +33,7 @@
     "lod": "scenes/lod.nexus",
     "streaming": "scenes/streaming.nexus",
     "rendering": "scenes/rendering.nexus",
+    "heights": "scenes/heights.nexus",
     "survey": "scenes/survey.nexus"
   },
   "nexusEngine": {

@@ -1,3 +1,5 @@
+import {project} from './shared/project.js';
+import {raceClock,racePoses} from './living/race-clock.js';
 import {timing,queueJump} from './passkit/feedback.js';
 import {solo} from './passkit/settings.js';
 import {raceCompanion} from "./pages/race-companion.js";
@@ -231,7 +233,8 @@ await yieldStartupFrame();
 
 startup.working("world", 0, "Shaping "+worldRecipe.name);
 setLoading(startup.getDescriptor().progress, "Shaping "+worldRecipe.name);
-const world = measureStartup("worldConstruction", () => createPrehistoricRushWorldImplementation({ engine, World, FoundationSampling, recipe: worldRecipe, cellSize: 96 }));
+const heights=session?.atlas.routes.get(worldRecipe.id)?.heights;
+const world = measureStartup("worldConstruction", () => createPrehistoricRushWorldImplementation({ engine, World, FoundationSampling, recipe: worldRecipe, cellSize: 96, heights }));
 startup.ready("world", { worldId: worldRecipe.id, revision: worldRecipe.revision }, "World semantics ready");
 await yieldStartupFrame();
 
@@ -243,10 +246,10 @@ startup.working("player", 0.7, "Preparing race rules");
 const goalDistance = worldRecipe.runtime.goalDistance;
 const field = !diagnosticFoundationOnly
   ? createRaceField({engine, course, world, player, goalDistance, rotation:room?room.report().rotation:runtimeSearch.has("cup")?Number(runtimeSearch.get("round")||0)*5%12:null}) : null;
-const gameplay = measureStartup("gameplayConstruction", () => createPrehistoricRushGameplayImplementation({ player, course, world, goalDistance, field }));
+const gameplay = measureStartup("gameplayConstruction", () => createPrehistoricRushGameplayImplementation({ player, course, world, goalDistance, field, pickupHeights:heights?.pickups }));
 function restartRace(){
   if(room){const p=room.report().phase;if(p==="lobby"||p==="results")room.ready();}
-  else if(!companion?.advance())gameplay.start();
+  else if(!companion?.advance()){gameplay.start();resetPacing()}
 }
 if(session)session.restart=restartRace;
 const raceHud = field ? createRaceHud(field, rosterDetails, restartRace, worldRecipe) : null;
@@ -478,7 +481,14 @@ function cameraFrame(state, dt) {
 const startPosition = gameplay.getState();
 measureStartup("foundationFocusCommit", () => world.focus({ x: startPosition.x, y: startPosition.y, z: startPosition.z }));
 let worldFocusCell = `${Math.floor(startPosition.x / world.cellSize)}:${Math.floor(startPosition.z / world.cellSize)}`;
-let last = performance.now();
+const pacing=raceClock(project.flow.settings);
+const poses=field&&tour?racePoses(field,room?project.room.tickRate:0):null;
+let last = performance.now(), simulatedAt=last;
+function resetPacing(){
+  pacing.reset();
+  last=simulatedAt=performance.now();
+}
+document.addEventListener('visibilitychange',resetPacing,{signal});
 let lastHudAt = -Infinity;
 let lastDatasetStatus = "";
 let lastDatasetDistanceBucket = -1;
@@ -515,19 +525,18 @@ function updateAutomationDataset(state) {
   }
 }
 
+// Explicit capture throttling is limited to the multi-client test harness.
+const captureDelay=Math.max(0,Math.min(1500,Number(runtimeSearch.get('captureInterval'))||0));
 function requestNextFrame() {
   requestAnimationFrame(loop);
 }
 
-function loop(now) {
-  if(signal?.aborted)return;
-  const wallDt = Math.max(0, (now - last) / 1000);
-  const dt = Math.min(0.05, wallDt);
-  last = now;
-  if(companion?.paused){requestNextFrame();return;}
-  pollControls();
-  if(!room){
-    // A slow frame during a restart must not consume the entire countdown.
+function advanceSolo(now){
+  const elapsed=Math.max(0,now-simulatedAt)/1000;
+  simulatedAt=Math.max(simulatedAt,now);
+  // The room advances separately at 20 Hz. This clock only drives local play.
+  return pacing.advance(elapsed,(step,final)=>{
+    if(final)poses?.capture();
     const pre=gameplay.readState(),mark=field?.human.lastChoice;
     if(previousRun!==pre.runId){hitAge=bonusAge=1;previousRun=pre.runId;previousChoice=-1;jumpTime=-1}
     if(mark&&mark.i!==previousChoice){
@@ -536,9 +545,19 @@ function loop(now) {
       if(mark.outcome==='clear'&&mark.value===4)bonusAge=0;
     }
     if(queueJump(jumpTime,now/1000,pre.grounded,solo)){gameplay.setInput({jump:true});jumpTime=-1}
-    const scale=timing(hitAge,bonusAge,reducedMotion,solo);hitAge+=wallDt;bonusAge+=wallDt;
-    if(scale>0){gameplay.tick(dt*scale,field?.countdown>0?Math.min(wallDt,0.30):wallDt);engine.tick(dt*scale)}
-  }
+    const scale=timing(hitAge,bonusAge,reducedMotion,solo);hitAge+=step;bonusAge+=step;
+    if(scale>0){gameplay.tick(step*scale,step);engine.tick(step*scale)}
+  });
+}
+
+function loop(now) {
+  if(signal?.aborted)return;
+  const wallDt = Math.max(0, (now - last) / 1000);
+  const dt = Math.min(0.1, wallDt);
+  last = now;
+  if(companion?.paused||(!room&&document.hidden)){resetPacing();requestNextFrame();return;}
+  pollControls();
+  const alpha=room?1:advanceSolo(now);
   const state = gameplay.readState();
   const nextWorldFocusCell = `${Math.floor(state.x / world.cellSize)}:${Math.floor(state.z / world.cellSize)}`;
   if (nextWorldFocusCell !== worldFocusCell) {
@@ -551,12 +570,14 @@ function loop(now) {
   updateAutomationDataset(state);
   updateStaminaHud(now, state);
   const predicted=room?.prediction();
-  const pose=predicted ? {...state,...predicted,y:world.sampleElevation(predicted.x,predicted.z)} : state;
-  rendering.draw(pose, cameraFrame(pose, dt), dt);
+  const target=predicted ? {...state,...predicted,y:world.sampleElevation(predicted.x,predicted.z)} : state;
+  const display=poses?.present(target,alpha,now);
+  const pose=display?{...target,...display.get(field.human)}:target;
+  rendering.draw(pose, cameraFrame(pose, dt), dt,display);
   try { engine.n.prehistoricRush.dispatchFrame({ now, dt, state, camera: rendering.camera }); }
   catch (error) { console.warn("PrehistoricRush frame hook failed:", error); }
-  if (map) setTimeout(requestNextFrame,54);
-  else if (tour && room) setTimeout(requestNextFrame, runtimeSearch.has("captureInterval")?Math.min(1500,Math.max(32,Number(runtimeSearch.get("captureInterval"))||32)):document.hidden?200:32);
+  if (room && document.hidden) setTimeout(requestNextFrame,200);
+  else if (room && captureDelay) setTimeout(requestNextFrame,captureDelay);
   else requestNextFrame();
 }
 
@@ -673,7 +694,19 @@ signal?.addEventListener("abort",()=>{
   if(globalThis.PrehistoricRushEngine===engine)delete globalThis.PrehistoricRushEngine;
 },{once:true});
 if(session)session.ready=true;
-last = performance.now();
+resetPacing();
+if(!room&&signal&&!signal.aborted){
+  // When presentation stalls, keep input and simulation moving without another
+  // draw. Both callbacks charge the same monotonic clock, never the same time twice.
+  const interval=1000/project.room.tickRate;
+  const pump=setInterval(()=>{
+    if(field?.complete)return;
+    if(document.hidden||companion?.paused){resetPacing();return}
+    const now=performance.now();
+    if(now-simulatedAt>=interval)advanceSolo(now);
+  },interval);
+  signal.addEventListener('abort',()=>clearInterval(pump),{once:true});
+}
 requestAnimationFrame(loop);
 
 }

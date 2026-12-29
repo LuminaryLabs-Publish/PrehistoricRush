@@ -45,7 +45,11 @@ Run `node tools/tour/build.mjs --write` after a world change to regenerate `scen
 
 Under `scenes/`, edit `world.nexus` for region positions, links and camera timings, `terrain.nexus` for persistent ground, `models.nexus` for species and dyes, and `composition.nexus` for the ten landmarks per circuit. The `lod`, `streaming` and `rendering` sequences set detail, lookahead and pixel budgets. The overview connects all five routes. Each race keeps its own timing, checkpoints and collision surface.
 
-After regenerating the course recipes, run `node tools/bake-landscape.mjs` to refresh the sampled elevations in `scenes/survey.nexus`. Run `node tests/living-world.mjs` to check route alignment, mesh indices, checkpoints and the streamed section limit. The camera, scenery and local paint settings are outside multiplayer consensus.
+After changing the course recipes, run `node tools/bake-landscape.mjs` for the rendered strips and `node tools/bake-heights.mjs` for the pickup heights and Foundation cells. Commit the regenerated `scenes/survey.nexus` and `scenes/heights.nexus` together with the recipes. The latter preserves the engine’s field order and blend modes for exact moving contacts. Positions outside the prepared area use the live resolver. Coastal Jungle keeps its analytic surface.
+
+The solo simulation runs at 60 fixed steps per second with bounded catch-up. When a draw stalls, a timer advances the same clock. Pause, restart and hidden tabs reset the time budget. Rooms retain their own 20 Hz clock and strict majority. Presentation interpolates the racers independently on each display refresh.
+
+Run `node tests/race-pacing.mjs` to compare terrain samples, motion intents and clock rates. Run `node tests/living-world.mjs` to check route alignment, mesh indices, checkpoints and the streamed section limit. The camera, scenery and local paint settings remain outside multiplayer consensus.
 
 ## Development
 

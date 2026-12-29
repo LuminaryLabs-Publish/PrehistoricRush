@@ -244,7 +244,7 @@ export function createPrehistoricRushRacerImplementation({
     syncAbilityState();
   }
 
-  function tick(dtInput, input = {}, throttle = 1, racePace = null) {
+  function tick(dtInput, input = {}, throttle = 1, racePace = null, batch = null) {
     const dt = Math.max(0, Math.min(0.05, Number(dtInput) || 0));
     const intent = normalizeRacerIntent(input);
     const environment = typeof abilityContextProvider === "function"
@@ -349,7 +349,8 @@ export function createPrehistoricRushRacerImplementation({
     motionIntent.desiredFacing.z = forwardZ;
     motionIntent.grounded = state.grounded;
     motionIntent.sequence = frame;
-    engine.n.motion.submitIntent(motionIntent);
+    if(batch)batch.push(motionIntent);
+    else engine.n.motion.submitIntent(motionIntent);
 
     if (activeAbility) {
       activeDefinition.update?.(behaviorContext(dt, intent, environment));

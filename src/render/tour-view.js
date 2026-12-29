@@ -81,6 +81,11 @@ export function courseDressing(T,scene,field,world,compact,living=false,stripHei
     const cs=Math.cos(q.yaw),sn=Math.sin(q.yaw);
     for(const d of stripe)world.sampleElevation(q.x+d*cs,q.z-d*sn);
   }
+  function stripY(s,m,d){
+    const bank=Math.max(0,Math.abs(d)-6)*(.16+.11*Math.sin(m*.037+d)+.05*Math.sin(m*.118));
+    if(g.kind==='shore'&&d< -5.5)return 0;
+    return (g.kind==='marsh'&&Math.abs(d)>10?s-.55:s+bank)-.045;
+  }
   function surface(chunk){
     const patch=patches[(chunk%12+12)%12];
     if(patch.userData.chunk===chunk)return;
@@ -92,12 +97,9 @@ export function courseDressing(T,scene,field,world,compact,living=false,stripHei
         const x=p.x+d*Math.cos(p.yaw)+Math.sin(p.yaw)*Math.min(0,m);
         const z=p.z-d*Math.sin(p.yaw)+Math.cos(p.yaw)*Math.min(0,m);
         const D=Math.abs(d),s=stripHeight?.(m,j)??world.sampleElevation(x,z);
-        const bank=Math.max(0,D-6)*(.16+.11*Math.sin(m*.037+d)+.05*Math.sin(m*.118));
         const coast=(g.kind==="shore"&&d< -5.5)||(g.kind==="marsh"&&D>10);
-        // Local sea plane compensates the strip's -45 mm anti-flicker offset.
-        const y=g.kind==='shore'&&coast?.045:coast?s-.55:s+bank;
         const path=D<3.5,idx=i*stripe.length+j;
-        position.setXYZ(idx,x,y-.045,z);
+        position.setXYZ(idx,x,stripY(s,m,d),z);
         c.setHex(coast?0x42adad:path?g.sand:D<4?0xffdc8e:palette[Number(d>0)]);
         c.multiplyScalar((path?.94:.89)+Math.sin(m*.54+d)*.048+(D<2?.09:0));
         color.setXYZ(idx,c.r,c.g,c.b);
@@ -322,13 +324,23 @@ export function courseDressing(T,scene,field,world,compact,living=false,stripHei
   function groundHeight(m,d){
     if(!patches.length)return null;
     const n=Math.floor(m/24),patch=patches[(n%12+12)%12];
-    if(patch.userData.chunk!==n||Math.abs(d)>project.terrain.span)return null;
+    if(Math.abs(d)>project.terrain.span)return null;
     const t=(m-n*24)/2,i=Math.floor(t),a=t-i;
     let j=1;while(j<stripe.length-1&&d>stripe[j])j++;
     const b=(d-stripe[j-1])/(stripe[j]-stripe[j-1]);
-    const k=i*stripe.length+j-1,p=patch.geometry.attributes.position,h=stripe.length;
-    return a+b<1?p.getY(k)*(1-a-b)+p.getY(k+h)*a+p.getY(k+1)*b:
-      p.getY(k+h+1)*(a+b-1)+p.getY(k+h)*(1-b)+p.getY(k+1)*(1-a);
+    // Use the same two triangles even when prefetch runs ahead of the mesh ring.
+    // Height must not depend on which frame happened to prepare a tree.
+    const h=stripe.length,base=i*h+j-1;
+    const pos=patch.userData.chunk===n?patch.geometry.attributes.position:null;
+    const at=(row,col)=>{
+      if(pos)return pos.getY(base+row*h+col);
+      const metre=n*24+2*(i+row),side=j-1+col;
+      const value=stripHeight?.(metre,side);
+      return value==null?NaN:Math.fround(stripY(value,metre,stripe[side]));
+    };
+    const y=a+b<1?at(0,0)*(1-a-b)+at(1,0)*a+at(0,1)*b:
+      at(1,1)*(a+b-1)+at(1,0)*(1-b)+at(0,1)*(1-a);
+    return Number.isFinite(y)?y:null;
   }
   return {groundHeight,update,group,patches,dispose(){group.removeFromParent();group.traverse(o=>{o.geometry?.dispose();o.material?.dispose();if(o.isInstancedMesh)o.dispose()})}};
 }
@@ -408,7 +420,7 @@ export async function createTourView(T,{surface,field,world,assets,session}){
     const next=Math.max(min,Math.min(max,ms>24?old*.86:good>=4?old*1.06:old));
     if(Math.abs(next-old)>.018)renderer.setPixelRatio(next);
   };
-  function draw(s,f,dt){
+  function draw(s,f,dt,display){
     const now=performance.now();if(adjust)adjust(now,sun);else tune(now);
     const seconds=Math.min(.22,lastDraw?(now-lastDraw)/1000:dt);lastDraw=now;
     player.object.position.set(s.x,s.y+s.jumpHeight+hero.profile.presentation.rootOffsetY+(hero.profile.id==="pteranodon"?1.65:0),s.z);
@@ -416,7 +428,7 @@ export async function createTourView(T,{surface,field,world,assets,session}){
     player.update(s.status==="game"?s:{speed:0},seconds);
     camera.position.fromArray(f.position);camera.lookAt(...f.target);
     if(f.fov&&f.fov!==camera.fov){camera.fov=f.fov;camera.updateProjectionMatrix();}
-    land.update();pack.draw(seconds);effects(s);
+    land.update();pack.draw(seconds,display);effects(s);
     if(session)updateRacers(T,session.pack,hero.profile.id,camera,seconds);
     if(ecology&&!kit)ecology.update(hero.track.metres,s,seconds);
     // Three resets on each render by default, masking the world behind the final quad.

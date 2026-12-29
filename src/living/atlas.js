@@ -21,7 +21,8 @@ export function makeAtlas(T,survey){
   const all=[],step=terrain.spacing;
   for(const [id,config] of Object.entries(regions)){
     const {recipe}=project[id],{stage}=stages[id];
-    const line=createRaceLine(course({engine:geoEngine,config:{seed:recipe.seed,...recipe.route}}));
+    const route=course({engine:geoEngine,config:{seed:recipe.seed,...recipe.route}});
+    const line=createRaceLine(route);
     const sample=(m,d=0)=>{
       if(!survey)return 0;
       const {interval,scale,sides,paths}=survey,profile=paths[id].profile,n=sides.length;
@@ -42,7 +43,7 @@ export function makeAtlas(T,survey){
       const at=((m+48)*.5*terrain.stripes.length+j)*2;
       if(cells&&at>=0&&at+2<=cells.byteLength)return cells.getInt16(at,true)*.01;
     }
-    routes.set(id,{id,line,path,stage,tint,sample,stripHeight});
+    routes.set(id,{id,course:route,heights:survey?.heights[id],line,path,stage,tint,sample,stripHeight});
   }
   const [x0,z0,x1,z1]=terrain.bounds,nx=Math.ceil((x1-x0)/step),nz=Math.ceil((z1-z0)/step);
   const count=(nx+1)*(nz+1),heights=new Float32Array(count),colors=new Float32Array(count*3);
@@ -61,7 +62,10 @@ export function makeAtlas(T,survey){
     let total=0;mix.setScalar(0);
     for(const area of basins){
       let edge=Infinity;
-      for(const [u,v] of area.samples)edge=Math.min(edge,(u-x)**2+(v-z)**2);
+      for(let i=0;i<area.samples.length;i++){
+        const q=area.samples[i];
+        edge=Math.min(edge,(q[0]-x)**2+(q[1]-z)**2);
+      }
       const w=1/(1+edge/180000)**1.64;
       mix.r+=area.tint.r*w;mix.g+=area.tint.g*w;mix.b+=area.tint.b*w;total+=w;
     }
@@ -173,7 +177,7 @@ export function makeAtlas(T,survey){
   function surface(id){
     const {recipe}=project[id];
     const engine=Nexus.createEngine({kits:[...(Nexus.createCompositionDomain?.()??[]),Spatial.createSpatialKit(),World.createWorldDomain()]});
-    return foundation({engine,World,FoundationSampling,recipe,cellSize:96});
+    return foundation({engine,World,FoundationSampling,recipe,cellSize:96,heights:routes.get(id).heights});
   }
   function overview(camera,id){
     lines.visible=true;

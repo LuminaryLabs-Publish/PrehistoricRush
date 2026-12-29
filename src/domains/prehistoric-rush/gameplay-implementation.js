@@ -2,7 +2,7 @@ const clone = (value) => value === undefined ? undefined : structuredClone(value
 
 const PICKUP_ELEVATION_BUDGET_PER_TICK = 2;
 
-function createRoutePickups(course) {
+export function createRoutePickups(course) {
   // Keep semantic pickup placement deterministic, but defer Foundation height sampling.
   // The previous eager path sampled all 62 current-route pickups before the renderer existed,
   // which made gameplay construction the widest synchronous fan-out inside the old 20% phase.
@@ -35,10 +35,19 @@ function createRoutePickups(course) {
   return pickups;
 }
 
-export function createPrehistoricRushGameplayImplementation({ player, course, world, goalDistance = 3600, field = null } = {}) {
+export function createPrehistoricRushGameplayImplementation({ player, course, world, goalDistance = 3600, field = null, pickupHeights } = {}) {
   if (!player?.tick) throw new TypeError("Gameplay requires the PrehistoricRush Player implementation.");
   if (!course?.route || !world?.sampleElevation) throw new TypeError("Gameplay pickups require Course and World implementations.");
   const pickups = createRoutePickups(course);
+  // The published courses provide the original Foundation heights in route order.
+  // Standalone procedural courses keep their lazy height sampler.
+  if(pickupHeights){
+    if(pickupHeights.length!==pickups.length||!pickupHeights.every(Number.isFinite))throw Error('Rebuild pickup heights');
+    for(const [i,pickup] of pickups.entries()){
+      pickup.y=pickupHeights[i];
+      pickup.elevationResolved=true;
+    }
+  }
   const collected = new Set();
   const activePickups = pickups.slice();
   const input = { steer: 0, boost: false, jump: false, ability: false };
@@ -50,7 +59,7 @@ export function createPrehistoricRushGameplayImplementation({ player, course, wo
     collectedShardIds: []
   };
   let pickupRevision = 0;
-  let elevationCursor = 0;
+  let elevationCursor = pickupHeights ? pickups.length : 0;
 
   function hydratePickupElevations(maximum = PICKUP_ELEVATION_BUDGET_PER_TICK) {
     let resolved = 0;
@@ -148,7 +157,7 @@ export function createPrehistoricRushGameplayImplementation({ player, course, wo
       run.status = field.human.finish == null ? "game" : "finished";
     } else if (run.status !== "game") return run;
     const nextPlayer = field ? player.readState() : player.tick(dt, input);
-    hydratePickupElevations();
+    if(elevationCursor<pickups.length)hydratePickupElevations();
     // In a room the outbound sampler owns one-shot inputs. An arriving
     // remote tick must never consume them before they have been transmitted.
     if(!drivers){input.jump = false; input.ability = false;}

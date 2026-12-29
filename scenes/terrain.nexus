@@ -32,6 +32,7 @@
             "routeWidth": 42,
             "horizon": 720,
             "horizonStart": 110,
+            "heights": "heights.nexus",
             "survey": "survey.nexus"
           }
         }

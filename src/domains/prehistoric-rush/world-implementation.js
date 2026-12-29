@@ -134,7 +134,7 @@ function projectWorldContent(recipe) {
   return Object.freeze({ ecology, hydrology, atmosphere });
 }
 
-export function createPrehistoricRushWorldImplementation({ engine, World, FoundationSampling, recipe, cellSize = 96 } = {}) {
+export function createPrehistoricRushWorldImplementation({ engine, World, FoundationSampling, recipe, cellSize = 96, heights } = {}) {
   if (!engine?.n?.world || !engine?.n?.worldFeature || !engine?.n?.worldFoundation) throw new TypeError("PrehistoricRush World requires Nexus World, World Feature, and World Foundation.");
   if (!recipe?.id) throw new TypeError("PrehistoricRush World requires a recipe.");
   if (typeof World?.createWorldCell !== "function") throw new TypeError("Nexus World createWorldCell() is required.");
@@ -182,7 +182,29 @@ export function createPrehistoricRushWorldImplementation({ engine, World, Founda
     resolvedCells.set(cell.id, resolved);
     return resolved;
   }
+  // Resolve only the elevation channel from the baked cell. Motion, feet, camera
+  // and scenery still use Monarch's exact blend and sampler at the requested X/Z.
+  // Full semantic queries and out-of-corridor positions retain the live resolver.
+  if(heights&&(heights.cellSize!==size||heights.seed!==recipe.seed||heights.revision!==recipe.revision))
+    throw Error('Terrain plan mismatch for '+recipe.id);
+  const prepared=heights?.surfaces.map(surface=>({channels:{elevation:{
+    ...surface, operations:surface.operations.map(op=>{
+      if(op.scalar!==undefined)return op;
+      const field=heights.fields[op.field];
+      if(!field||!samplers[field.featureType??field.kind])throw Error('Unknown baked field in '+recipe.id);
+      return {...op,field};
+    })
+  }}}));
+  let bakedSamples=0,liveSamples=0;
   const elevationSampler = createElevationCacheSampler((x, z) => {
+    if(prepared){
+      const index=heights.cells[Math.floor(x/size)+':'+Math.floor(z/size)];
+      if(index!==undefined){
+        bakedSamples++;
+        return FoundationSampling.sampleFoundationElevation(prepared[index],{x,y:0,z},samplers);
+      }
+    }
+    liveSamples++;
     const cell = createCell(x, z);
     const resolved = resolveCell(cell);
     return FoundationSampling.sampleFoundationElevation(resolved, { x, y: 0, z }, samplers);
@@ -245,7 +267,8 @@ export function createPrehistoricRushWorldImplementation({ engine, World, Founda
     const cellDz = nextFocusCell[1] - lastFocusCell[1];
     if (cellDx !== 0 || cellDz !== 0) travelDirection = [Math.sign(cellDx), Math.sign(cellDz)];
     lastFocusCell = nextFocusCell;
-    queueNextTerrainTransition(nextFocusCell[0], nextFocusCell[1]);
+    // No need to warm the legacy 81x81 grid when the entire route is prepared.
+    if(!prepared)queueNextTerrainTransition(nextFocusCell[0], nextFocusCell[1]);
     focusUpdateCount += 1;
     if (!coreWorldPrimed) return syncCoreWorld();
     return null;
@@ -261,6 +284,7 @@ export function createPrehistoricRushWorldImplementation({ engine, World, Founda
         recipe: clone(recipe), landforms: clone(projectedLandforms), ecology: clone(content.ecology), hydrology: clone(content.hydrology), atmosphere: clone(content.atmosphere), featureIds: [...featureIds], focus: clone(lastFocus), focusUpdateCount, coreWorldSyncCount,
         coreWorld: coreWorld.getWorld(recipe.id), featureCount: worldFeature.listFeatures().length, cachedCellCount: cells.size, resolvedCellCount: resolvedCells.size,
         elevationCache: elevationSampler.snapshot(),
+        heights: {prepared:!!prepared,bakedSamples,liveSamples},
         terrainPrewarm: terrainPrewarmer.snapshot(),
         foundation: foundation.getSnapshot?.() ?? null
       };

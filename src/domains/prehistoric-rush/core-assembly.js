@@ -1,3 +1,22 @@
+// All 12 motion intents are consumed at the tick boundary. Validate the same
+// descriptors as submitIntent, then publish one coherent Motion state update.
+export function createRaceMotionKit(Motion){
+  return Motion.createMotionKit({
+    createApi:({baseApi})=>({
+      submitRaceIntents(batch){
+        const intents={...baseApi.getState().intents};
+        for(const input of batch){
+          const descriptor=Motion.createMotionIntentDescriptor(input);
+          const check=Motion.validateMotionIntentDescriptor(descriptor);
+          if(!check.valid)throw new TypeError('Invalid race motion intent '+check.issues.join(', '));
+          intents[descriptor.id]=descriptor;
+        }
+        baseApi.update({intents},'intentSubmitted');
+      }
+    })
+  });
+}
+
 export function createPrehistoricRushCoreKits(modules) {
   const { Nexus, Runtime, Actor, Spatial, Interaction, Simulation, Asset, Object: ObjectDomain, World, Presentation, Camera, RenderBatch, Animation, Render } = modules;
   const root = Nexus.defineDomainServiceKit({
@@ -109,7 +128,7 @@ export function createPrehistoricRushCoreKits(modules) {
     Interaction.createInteractionKit(),
     Interaction.createInputKit({ actions: { jump: {}, boost: {}, ability: {}, start: {}, retry: {} }, bindings: { steer: { kind: "axis" } } }),
     Simulation.createSimulationKit({ resolution: true }),
-    Simulation.createMotionKit(),
+    createRaceMotionKit(Simulation),
     Simulation.createPhysicsKit(),
     Asset.createAssetRegistryKit({
       id: "asset-registry-kit",
