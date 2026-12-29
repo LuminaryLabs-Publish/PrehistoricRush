@@ -1,1 +1,0 @@
-import{applyManifestKitContract}from"./JNSF7T2U.js";import{defineDomainServiceKit}from"./2HQNXWQG.js";import{__name}from"./OOPSUWQK.js";function defineDomainServiceKit2(config={}){return defineDomainServiceKit(applyManifestKitContract(config))}__name(defineDomainServiceKit2,"defineDomainServiceKit");export{defineDomainServiceKit2 as defineDomainServiceKit};

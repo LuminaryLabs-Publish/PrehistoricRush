@@ -9,7 +9,7 @@ export function raceCompanion(field,room,query,details){
   // Journal state is local-only and never participates in the simulation or cup scoring.
   const depth=import("../depth/journal.js").then(async mod=>{await mod.prepareJournal();return mod;}).catch(()=>null);
   let journalId=null,journalGoal="",journalRun=null;
-  const audio=new Audio("./"+project.race.music);audio.preload="none";audio.loop=true;audio.volume=project.race.volume;
+  const audio=new Audio(new URL("../../"+project.race.music,import.meta.url).href);audio.preload="none";audio.loop=true;audio.volume=project.race.volume;
   let sound,unlocked=false,paused=false;
   audio.setAttribute("data-tour-sound","");audio.hidden=true;root.append(audio);
   function unlock(){
