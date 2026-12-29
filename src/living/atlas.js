@@ -1,3 +1,4 @@
+import {addRidges} from './ridges.js';
 import {project} from '../shared/project.js';
 import {RUNTIME_URLS as urls} from '../shared/runtime-versions.js';
 import {createPrehistoricRushCourseImplementation as course} from '../domains/prehistoric-rush/course-implementation.js';
@@ -99,7 +100,10 @@ export function makeAtlas(T,survey){
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));
     g.setIndex(ind);g.computeVertexNormals();g.computeBoundingSphere();
-    const tile=new T.Mesh(g,mat);base.add(tile);tiles.push(tile);
+    // Fill the depth buffer with racers and the road first. Hidden shelf
+    // and mountain fragments can then fail the depth test before shading.
+    const tile=new T.Mesh(g,mat);tile.renderOrder=6;tile.matrixAutoUpdate=false;
+    base.add(tile);tiles.push(tile);
   }
   // Drape unscored links onto the same grid instead of lengthening any race.
   function elevation(x,z){
@@ -148,20 +152,22 @@ export function makeAtlas(T,survey){
           const [x,z]=place(r.id,q);
           const coast=r.stage.kind==='shore'&&d< -5.5;
           const bank=Math.max(0,D-6)*(.16+.11*Math.sin(m*.037+d)+.05*Math.sin(m*.118));
-          const surface=coast?0:r.sample(m,d)+bank;
-          const y=D>100?elevation(x,z)-6:surface-(D<5?1.9:Math.max(2.6,D*.095));
-          p.push(x,y,z);col.copy(D<4?road:coast?water:r.tint).multiplyScalar(.89+.11*Math.sin(m*.21));
+          const column=terrain.stripes.indexOf(d);
+          const ground=(column>=0?r.stripHeight(m,column):undefined)??r.sample(m,d);
+          const surface=coast?0:r.stage.kind==='marsh'&&D>10?ground-.55:ground+bank;
+          const y=D>100?elevation(x,z)-6:surface-(D<5?1.2:Math.max(1.75,D*.034));
+          p.push(x,y,z);col.copy(D<4?road:(coast||r.stage.kind==='marsh'&&D>10)?water:r.tint).multiplyScalar(.89+.11*Math.sin(m*.21));
           colors.push(col.r,col.g,col.b);
           if(j<32&&i<w-1){const k=j*w+i;ix.push(k,k+w,k+1,k+1,k+w,k+w+1)}
         }
       }
       const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));
       g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();
-      const mesh=new T.Mesh(g,mat);mesh.name='Shelf '+r.id+' '+start;base.add(mesh);
+      const mesh=new T.Mesh(g,mat);mesh.renderOrder=3;mesh.matrixAutoUpdate=false;mesh.name='Shelf '+r.id+' '+start;base.add(mesh);
     }
   }
   for(const r of routes.values()){
-    if(survey)bed(r);
+    if(survey){bed(r);addRidges(T,base,r,place)}
     r.edge=strip(r.path,terrain.routeWidth,'#162f2d',4,true);
     r.paint=strip(r.path,terrain.routeWidth*.62,'#fff1c1',6,true);
     const pin=r.path[Math.floor(r.path.length*.54)];

@@ -100,6 +100,16 @@ def test(page, url):
     click(".dismiss")
     click("dialog.tour-stop button")
     assert page.get_attribute("html", "data-prehistoric-reduced-motion") == "true"
+    page.wait_for_function("""()=>{
+      const fx=PrehistoricRushEngine.n.prehistoricRush.getComponent('rendering').snapshot().effects;
+      return fx.weather===0&&fx.alive===0;
+    }""")
+    click("#pause")
+    click("dialog.tour-stop button:nth-of-type(3)")
+    click("input[data-pref=steady]")
+    click(".dismiss")
+    click("dialog.tour-stop button")
+    assert page.get_attribute("html", "data-prehistoric-reduced-motion") == "false"
     click("#pause")
     click("dialog.tour-stop a")
     stage("pick")
@@ -124,9 +134,14 @@ def test(page, url):
           const view=PrehistoricRushEngine.n.prehistoricRush.getComponent('rendering');
           const ids=new Set(),s=view.snapshot();
           view.scene.traverse(o=>{if(o.userData.racerId)ids.add(o.userData.racerId)});
-          return [view.renderer.domElement===firstCanvas,ids.size,s.terrainPatchCount,s.stream.peak];
+          const ridges=view.scene.getObjectByName('Continental shelf').children
+            .filter(o=>o.isLOD&&o.userData.route===s.world);
+          return [view.renderer.domElement===firstCanvas,ids.size,s.terrainPatchCount,s.stream.peak,
+            ridges.length,s.stream.distant,s.effects.weather,s.effects.cells,view.scene.fog.far];
         }""")
         assert result[:3] == [True, 12, 12] and result[3] <= 16, result
+        assert result[4]==10 and result[5]>0 and result[6]>0 and result[7]==4 and result[8]>700, result
+        print("Distant placements, airborne particles and fog range",world,result[5],result[6],result[8],flush=True)
         # Yield to Chromium between groups of ticks so terrain swaps and cleanup
         # also run during a long race on a shared software GPU.
         for goal in range(560, 6200, 560):

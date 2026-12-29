@@ -13,6 +13,7 @@
       "bind": {
         "config": {
           "value": {
+            "distantPaint": {"crown": "#569341", "pine": "#357246", "snag": "#a37a5c", "trunk": "#76502d", "leaf": "#649e3b", "rubble": "#a99777", "bone": "#edd59f", "mesa": "#b85d33", "basalt": "#564351", "mushroom": "#ca512a", "bloom": "#ffa442", "nest": "#8a5e3d"},
             "species": {
               "jurassic-valley": [
                 "giant-fern-tree",

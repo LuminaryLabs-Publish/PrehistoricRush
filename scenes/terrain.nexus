@@ -13,6 +13,8 @@
       "bind": {
         "config": {
           "value": {
+            "rockLayers": {"jurassic-valley": {"shadow": "#214745", "face": "#658478", "crown": "#97b550", "shape": "spire", "reach": 132}, "swamp-basin": {"shadow": "#24404b", "face": "#547672", "crown": "#6ba051", "shape": "karst", "reach": 106}, "coastal-jungle": {"shadow": "#164e62", "face": "#64978a", "crown": "#86bd55", "shape": "headland", "reach": 134}, "desert-plains": {"shadow": "#843e2f", "face": "#d48047", "crown": "#ffc875", "shape": "mesa", "reach": 147}, "volcanic-highlands": {"shadow": "#38233e", "face": "#745060", "crown": "#bd6650", "shape": "vent", "reach": 162}},
+            "ridgelineRings": 12,
             "spacing": 64,
             "bounds": [
               -14720,
@@ -30,7 +32,7 @@
             "sea": "#248b99",
             "fjord": "#3fb8ae",
             "routeWidth": 42,
-            "horizon": 720,
+            "horizon": 1760,
             "horizonStart": 110,
             "heights": "heights.nexus",
             "survey": "survey.nexus"

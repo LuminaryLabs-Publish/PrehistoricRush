@@ -1,3 +1,4 @@
+import {project} from '../shared/project.js';
 import { fetchRacerModelAsset } from "../services/racer-model-service.js";
 import { createThreePrebuiltRacerModel } from "./three-prebuilt-racer-model.js";
 
@@ -6,10 +7,12 @@ function makeFinish(THREE, world, finish) {
   gate.name = "Jurassic Valley finish";
   gate.position.set(finish.x,world.sampleElevation(finish.x,finish.z),finish.z);
   gate.rotation.y = finish.yaw;
+  const flag=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial({roughness:.9}),49);
+  const matrix=new THREE.Matrix4(),tint=new THREE.Color();
+  flag.count=0;gate.add(flag);
   const box = (x,y,w,h,d,color) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:0.9}));
-    mesh.position.set(x,y,0);
-    gate.add(mesh);
+    matrix.makeScale(w,h,d).setPosition(x,y,0);
+    flag.setMatrixAt(flag.count,matrix);flag.setColorAt(flag.count++,tint.setHex(color));
   };
   for (const side of [-1,1]) {
     box(side*5,3.2,0.32,10,0.34,0x633722);
@@ -112,7 +115,7 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
     marker.quaternion.setFromUnitVectors(planeNormal,normal);
     marker.position.set(s.x,s.y+0.155,s.z);
     marker.visible=hero.finish==null;
-    gate.visible=field.goalDistance-hero.track.metres<165;
+    gate.visible=field.goalDistance-hero.track.metres<project.terrain.horizon;
     rings.count=0;
     const sin=Math.sin(s.yaw),cos=Math.cos(s.yaw);
     for(const item of models) {
@@ -124,16 +127,16 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
       const clamp01=n=>Math.min(1,Math.max(0,n));
       const size=e.profile.id==='brachiosaurus'||e.profile.id==='pteranodon'?1.25:0;
       const occlusion=clamp01((-forward+.2)/2.4)*clamp01((2.7+size-Math.abs(side))/1.28);
-      const opacity=(1-occlusion)*clamp01((forward+8.7)/2.9)*clamp01((155-forward)/20);
+      const opacity=(1-occlusion)*clamp01((forward+8.7)/2.9);
       const behindCamera=opacity<=0.02;
       const passed=e.finish!=null && field.clock-e.finish>1.3;
-      model.object.visible=!passed && !behindCamera && forward<155;
+      model.object.visible=!passed && !behindCamera && forward<project.terrain.horizon;
       if (!model.object.visible) continue;
       model.object.userData.control=e.control;
       const flashing=e.flashUntil>field.clock;
       if(flashing || r.abilityStatus==="active") {
         const wide=["roar-shockwave","tail-sweep","ground-stomp"].includes(r.abilityId);
-        const size=flashing?1.5:wide&&!reduced?.matches?1+Math.min(1,r.abilityElapsed*1.9)*4.5:1.32;
+        const size=project.effects.particles.ringScale*(flashing?1.5:wide&&!reduced?.matches?1+Math.min(1,r.abilityElapsed*1.9)*4.5:1.32);
         stamp.position.set(r.x,r.y+0.16,r.z);
         stamp.rotation.set(-Math.PI/2,0,0);
         stamp.scale.set(size,size,1);
@@ -184,7 +187,7 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
     grid.traverse(node=>{node.geometry?.dispose();node.material?.dispose();if(node.isInstancedMesh) node.dispose();});
     marker.geometry.dispose();
     marker.material.dispose();
-    gate.traverse(node=>{node.geometry?.dispose();node.material?.dispose();});
+    gate.traverse(node=>{node.geometry?.dispose();node.material?.dispose();if(node.isInstancedMesh)node.dispose()});
     shades.geometry.dispose(); shades.material.dispose(); shades.dispose();
   }
   return {draw,dispose,snapshot:()=>models.map(({entry,model})=>({

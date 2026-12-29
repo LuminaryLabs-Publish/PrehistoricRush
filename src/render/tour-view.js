@@ -2,7 +2,7 @@ import {updateRacers} from '../living/detail.js';
 import {canopy} from '../living/ecology.js';
 import {budget} from '../living/quality.js';
 import {project} from '../shared/project.js';
-import {uploadInstances} from '../passkit/biomes.js';
+import {uploadInstances,atmosphere} from '../passkit/biomes.js';
 import {install} from '../passkit/rush.js';
 import {flags as F} from '../passkit/settings.js';
 import {soundscape} from '../passkit/feedback.js';
@@ -362,29 +362,12 @@ export async function createTourView(T,{surface,field,world,assets,session}){
   const land=courseDressing(T,scene,field,world,true,!!session,session?.atlas.routes.get(field.trail.world).stripHeight);
   const ecology=session&&canopy(T,scene,field,world,renderer,camera,session.compact,land);
   const adjust=session&&budget(surface,session.compact);
-  const dust=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:data.stage.sand,transparent:true,opacity:.54,depthWrite:false}),20);
-  dust.name="Footfall dust";dust.frustumCulled=false;scene.add(dust);
-  const scratch=new T.Object3D();
-  function effects(s){
-    dust.count=0;
-    if(document.documentElement.dataset.prehistoricReducedMotion==="true"||s.jumpHeight>.08||s.status!=="game")return;
-    const fast=s.paceMode==="sprint"||hero.surge>field.clock;
-    const count=fast?20:6;
-    dust.material.color.setHex(hero.surge>field.clock?0xffde66:data.stage.sand);
-    for(let i=0;i<count;i++){
-      const t=(field.clock*2+i/count)%1;
-      const z=1.15+t*(fast?4.25:1.6),x=(i%2?1:-1)*(.42+t*.52),r=(1-t)*(fast?.19:.10);
-      scratch.position.set(s.x+x*Math.cos(s.yaw)-z*Math.sin(s.yaw),s.y+.14+t*.32,s.z-x*Math.sin(s.yaw)-z*Math.cos(s.yaw));
-      scratch.scale.set(r,r,r);scratch.updateMatrix();dust.setMatrixAt(dust.count++,scratch.matrix);
-    }
-    dust.instanceMatrix.needsUpdate=true;
-  }
   const kit=F.some(Boolean)?install(T,{scene,camera,renderer,field,world,land,player,sun,ecology}):null;
   if(session){
     const q=project.rendering.settings;
     sun.shadow.mapSize.setScalar(q.shadows[session.compact?0:1]);
-    camera.far=project.terrain.horizon;camera.near=.13;camera.updateProjectionMatrix();
-    scene.fog.far=session.compact?188:261;
+    atmosphere(scene,field.trail.world,session.compact);
+    camera.far=Math.min(project.terrain.horizon,(scene.fog?.far??project.terrain.horizon)+80);camera.near=.13;camera.updateProjectionMatrix();
   }
   const steady=()=>document.documentElement.dataset.prehistoricReducedMotion==='true';
   const speaker=soundscape(F,field,()=>document.getElementById('music')?.getAttribute('aria-pressed')==='true',steady,session?.signal);
@@ -428,7 +411,7 @@ export async function createTourView(T,{surface,field,world,assets,session}){
     player.update(s.status==="game"?s:{speed:0},seconds);
     camera.position.fromArray(f.position);camera.lookAt(...f.target);
     if(f.fov&&f.fov!==camera.fov){camera.fov=f.fov;camera.updateProjectionMatrix();}
-    land.update();pack.draw(seconds,display);effects(s);
+    land.update();pack.draw(seconds,display);
     if(session)updateRacers(T,session.pack,hero.profile.id,camera,seconds);
     if(ecology&&!kit)ecology.update(hero.track.metres,s,seconds);
     // Three resets on each render by default, masking the world behind the final quad.
@@ -440,12 +423,12 @@ export async function createTourView(T,{surface,field,world,assets,session}){
     }finally{renderer.info.autoReset=autoReset;}
   }
   return {scene,camera,renderer,draw,qualityProfile:surface.qualityProfile,
-    snapshot(){return {atlasTiles:session?.atlas.tiles,stream:ecology?.snapshot(),playerPresentation:'tour-glb-'+hero.profile.id,frames,world:field.trail.world,
+    snapshot(){return {atlasTiles:session?.atlas.tiles,stream:ecology?.snapshot(),effects:kit?.effects.snapshot(),playerPresentation:'tour-glb-'+hero.profile.id,frames,world:field.trail.world,
       backend:'webgl2',resolutionScale:renderer.getPixelRatio(),opponents:pack.snapshot(),terrainPatchCount:land.patches.length,
       terrainPatchIds:land.patches.map(m=>m.userData.chunk),treeFidelityPackageCount:0,
       activeForestPatches:land.patches.length,activeForestPatchIds:land.patches.map(m=>m.userData.chunk),
       forestTargetPatchCount:land.patches.length,treeCount:ecology?.snapshot().instances??land.group.children.filter(o=>o.isInstancedMesh).reduce((n,o)=>n+o.count,0),
       grassCount:0,vegetationEnabled:true,triangles:renderer.info.render.triangles,draws:renderer.info.render.calls};},
-    dispose(){kit?.dispose();if(session)return;dust.material.dispose();dust.geometry.dispose();dust.dispose();land.dispose();pack.dispose();player.dispose();renderer.dispose()}
+    dispose(){kit?.dispose();if(session)return;land.dispose();pack.dispose();player.dispose();renderer.dispose()}
   };
 }

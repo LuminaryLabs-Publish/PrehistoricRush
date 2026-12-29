@@ -31,11 +31,20 @@ function link({parts}){
   const {world,models,terrain,composition,lod,streaming,rendering}=game;
   for(const id of Object.keys(world.regions)){
     const gates=composition.gates[id];
+    const peaks=composition.summitHeights[id],light=rendering.settings.atmosphere[id];
+    if(!terrain.rockLayers[id]||!effects.airborne[id]||peaks?.length!==gates?.length||
+       !peaks.every(h=>Number.isFinite(h)&&h>0)||!(light?.[1]>light?.[0]&&light[1]<terrain.horizon))
+      throw Error('Invalid view settings for '+id);
     if(!cup.order.includes(id)||!models.species[id]?.every(n=>models.silhouettes[n])||
        !world.regions[id].frame.every(Number.isFinite)||gates?.length!==10||
        gates.some((g,i)=>g.m<=(gates[i-1]?.m||0)||g.m>=game[id].recipe.runtime.goalDistance||Math.abs(g.bank)!==1))
        throw Error('Invalid scenery for '+id);
   }
+  if(Math.max(...Object.values(lod.settings.nearBands))>=streaming.settings.compactRadius||
+     streaming.settings.compactDistantMetres<=streaming.settings.compactRadius||
+     streaming.settings.distantMetres<=streaming.settings.normalRadius||
+     !(lod.settings.blendSeconds>0&&lod.settings.crossfadeMetres>0&&effects.particles.capacity>0))
+    throw Error('Invalid distance and particle budgets');
   if(Object.keys(world.regions).length!==cup.order.length||!world.regions[menu.defaultWorld]||terrain.spacing<=0||lod.settings.ribs.length!==6||
      streaming.settings.section%terrain.stripMetres||!rendering.settings.desktopFPS||
      world.links.some(([a,b])=>!world.regions[a]||!world.regions[b]))throw Error('Invalid world assembly');

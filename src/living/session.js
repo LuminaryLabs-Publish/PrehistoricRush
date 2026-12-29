@@ -223,8 +223,8 @@ export async function start(entry){
     else if(state==='map'){
       atlas.lines.visible=false;
       if(atlas.active===region){
-        const sky=scene.getObjectByName('Distant ranges');if(sky)sky.visible=true;
-        scene.fog=preview.localFog;camera.far=project.terrain.horizon;camera.near=.14;camera.fov=42;camera.updateProjectionMatrix();
+        const sky=scene.getObjectByName('Daylight and clouds');if(sky)sky.visible=true;
+        scene.fog=preview.localFog;camera.far=Math.min(project.terrain.horizon,(scene.fog?.far??project.terrain.horizon)+80);camera.near=.14;camera.fov=42;camera.updateProjectionMatrix();
       }
       watch('pick');
     }

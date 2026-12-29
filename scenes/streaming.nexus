@@ -13,6 +13,11 @@
       "bind": {
         "settings": {
           "value": {
+            "distantMetres": 1180,
+            "compactDistantMetres": 970,
+            "weatherLength": 22,
+            "weatherBehind": 1,
+            "weatherAhead": 2,
             "section": 48,
             "normalRadius": 296,
             "compactRadius": 206,

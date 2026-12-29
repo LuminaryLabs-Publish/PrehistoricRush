@@ -13,6 +13,7 @@
       "bind": {
         "config": {
           "value": {
+            "summitHeights": {"jurassic-valley": [51, 107, 78, 135, 61, 86, 42, 117, 64, 91], "swamp-basin": [34, 47, 72, 30, 71, 54, 63, 50, 88, 41], "coastal-jungle": [62, 105, 48, 152, 57, 95, 46, 125, 49, 113], "desert-plains": [58, 89, 37, 102, 70, 67, 86, 54, 95, 62], "volcanic-highlands": [60, 93, 74, 159, 105, 72, 94, 169, 81, 118]},
             "gates": {
               "jurassic-valley": [
                 {

@@ -13,6 +13,9 @@
       "bind": {
         "config": {
           "value": {
+            "airborne": {"jurassic-valley": {"mote": "#ffe099", "weather": "#b3e1d9", "soil": "#bf874d", "wind": 0.54, "fall": -6.4}, "swamp-basin": {"mote": "#c1ff75", "weather": "#94cee2", "soil": "#60c5b7", "wind": 0.46, "fall": -7.2}, "coastal-jungle": {"mote": "#ffeab2", "weather": "#bdfbff", "soil": "#f1c780", "wind": 1.36, "fall": -6.8}, "desert-plains": {"mote": "#ffd492", "weather": "#dfa956", "soil": "#cb7944", "wind": 1.67, "fall": -0.64}, "volcanic-highlands": {"mote": "#ff9c32", "weather": "#bd8376", "soil": "#7b5353", "wind": 0.96, "fall": 1.36}},
+            "particles": {"capacity": 168, "perCell": 32, "footSpacing": 1.32, "footRadius": 0.067, "burstSeconds": 0.39, "cooldown": 0.21, "gravity": 11.6, "signalScale": 0.77, "ringScale": 0.83, "shake": 0.34},
+            "response": {"stride": [3, 0.52, 1.4], "boost": [13, 1.12, 3.9], "land": [18, 1.25, 4.2], "impact": [20, 1.2, 4.7], "clear": [8, 0.76, 2.65], "brush": [5, 0.63, 2.2]},
             "accepted": [
               1,
               2,

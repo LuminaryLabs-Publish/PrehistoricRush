@@ -69,7 +69,7 @@ export function cameraRig(T,cam,world,F,field){
   const m=field?.human.track.metres??0,v=clamp(s.speed01??s.speed/25);
   const cut=!prev||m<prev.m-1||Math.hypot(x-prev.x,z-prev.z)>6||s.time<prev.time;
   const smooth=(rate)=>cut||!F[82]?1:1-Math.exp(-clamp(dt,.001,.1)*rate);
-  const pulse=steady?0:(s.pulse||0),steer=s.steer||0;
+  const pulse=steady?0:(s.pulse||0)*project.effects.particles.shake,steer=s.steer||0;
   let fov=cam.fov,heading=yaw,rise=4;
   const shake=policies.lens.pulse(!!steady,!!F[84])?pulse:0;
   if(F[86]){

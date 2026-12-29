@@ -13,6 +13,8 @@
       "bind": {
         "settings": {
           "value": {
+            "atmosphere": {"jurassic-valley": [34, 1150], "swamp-basin": [23, 940], "coastal-jungle": [44, 1260], "desert-plains": [39, 1240], "volcanic-highlands": [32, 1190]},
+            "compactHaze": 0.84,
             "fullPixels": 1760000,
             "compactPixels": 880000,
             "desktopFPS": 60,

@@ -13,7 +13,7 @@ export function makeScreen(T,r){
  v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:`
  varying vec2 v; varying float exposure; uniform sampler2D img,dep,history,prior;uniform vec2 px,lightPos;
- uniform mat4 inv,old,proj;uniform vec3 eye,hero;uniform float zNear,zFar,F[126],time,speed,pulse,valid,lean;
+ uniform mat4 inv,old,proj;uniform vec3 eye,hero;uniform float zNear,zFar,F[126],time,speed,valid,lean;
  float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
  float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
  float lin(float d){return zNear*zFar/(zFar-d*(zFar-zNear));}
@@ -21,7 +21,7 @@ export function makeScreen(T,r){
  vec3 world(vec2 u,float d){vec4 p=inv*vec4(u*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}
  void main(){
  vec2 u=v,rad=v-.5;float radius=length(rad);
- if(F[62]>.5)u+=normalize(rad+1e-6)*.012*pulse*sin(53.*radius-10.*time)*exp(-18.*abs(radius-.19));
+ // Keep the image stable. Depth-tested debris and light carry impacts at their actual origin.
  float d=texture2D(dep,u).r,z=lin(d);
  vec3 p=world(u,d),source=col(u),c=source;
  vec3 n=normalize(cross(dFdx(p),dFdy(p))+1e-9);
@@ -109,7 +109,7 @@ export function makeScreen(T,r){
  sun.set(28,56,-23).normalize().multiplyScalar(128).add(cam.position).project(cam);
  sun.x=sun.x*.5+.5;sun.y=sun.y*.5+.5;
  r.setRenderTarget(a);r.render(scene,cam);r.setRenderTarget(null);
- const data={lean:+lean,img:a.texture,dep:a.depthTexture,history:b.texture,prior:b.depthTexture,inv:inv.copy(proj).invert(),old:last,proj,eye:cam.position,hero:hero.set(s.x,s.y,s.z),px:px.set(1/size.x,1/size.y),lightPos:sun,zNear:cam.near,zFar:cam.far,F,time:s.time,speed:s.speed01,pulse:s.pulse,valid:+(!first&&!reset)};
+ const data={lean:+lean,img:a.texture,dep:a.depthTexture,history:b.texture,prior:b.depthTexture,inv:inv.copy(proj).invert(),old:last,proj,eye:cam.position,hero:hero.set(s.x,s.y,s.z),px:px.set(1/size.x,1/size.y),lightPos:sun,zNear:cam.near,zFar:cam.far,F,time:s.time,speed:s.speed01,valid:+(!first&&!reset)};
  for(const [k,value] of Object.entries(data)){(plane.material.uniforms[k]??={}).value=value}
  r.render(plane,ortho);cam.projectionMatrix.elements[8]-=jitter/size.x;
  last.copy(proj);first=false;[a,b]=[b,a];

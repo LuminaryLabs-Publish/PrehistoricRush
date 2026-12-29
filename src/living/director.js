@@ -4,7 +4,7 @@ import {racers,releaseSet} from './actors.js';
 import {budget} from './quality.js';
 import {courseDressing} from '../render/tour-view.js';
 import {canopy} from './ecology.js';
-import {horizon} from '../passkit/biomes.js';
+import {horizon,atmosphere} from '../passkit/biomes.js';
 import {terrain} from '../passkit/land.js';
 import {flags} from '../passkit/settings.js';
 const cue=project.world.director;
@@ -27,7 +27,7 @@ export function film(T,{surface,pack,atlas,compact},id){
   const sky=horizon(T,scene,field,sun,flags,renderer);
   const forest=canopy(T,scene,field,world,renderer,camera,compact,land);
   const tune=budget(surface,compact);
-  scene.fog.far=compact?185:255;
+  atmosphere(scene,id,compact);
   const localFog=scene.fog;
   sun.shadow.mapSize.setScalar(project.rendering.settings.shadows[compact?0:1]);
   const contact=new T.InstancedMesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x472613,transparent:true,opacity:.29,depthWrite:false,side:T.DoubleSide}),12);
@@ -35,7 +35,7 @@ export function film(T,{surface,pack,atlas,compact},id){
   for(const model of pack.values())scene.add(model.object);
   const stamp=new T.Object3D(),pos=new T.Vector3(),aim=new T.Vector3(),target=new T.Vector3();
   let first=true,elapsed=0,previous=0,subject=cue.first,cut=0,index=0,shown='',distance=start;
-  camera.fov=42;camera.far=project.terrain.horizon;camera.near=.14;camera.updateProjectionMatrix();
+  camera.fov=42;camera.far=Math.min(project.terrain.horizon,(scene.fog?.far??project.terrain.horizon)+80);camera.near=.14;camera.updateProjectionMatrix();
   const sequence=[cue.first,...racers.map(r=>r.id).filter(id=>id!==cue.first)];
   function draw(now,state,selected,display,frozen){
     const dt=previous?Math.max(0,Math.min(.13,(now-previous)/1000)):.016;
@@ -122,7 +122,7 @@ export async function flight(T,ctx,id,up,target){
   const {scene,camera,renderer}=ctx.surface;
   const pose=camera.position.clone(),fov=camera.fov,original=scene.fog;
   const view=camera.view?.enabled?{...camera.view}:null;
-  const high=mapShot(T,ctx,id),sky=scene.getObjectByName('Distant ranges');
+  const high=mapShot(T,ctx,id),sky=scene.getObjectByName('Daylight and clouds');
   const start=performance.now(),duration=1000*(up?cue.climb:cue.dive);
   const pivot=new T.Vector3(),offset=pose.clone().sub(target),far=high.position.clone().sub(high.target);
   const az=Math.atan2(offset.x,offset.z),end=Math.atan2(far.x,far.z);
@@ -145,5 +145,5 @@ export async function flight(T,ctx,id,up,target){
     renderer.render(scene,camera);
   }
   if(up){mapShot(T,ctx,id);scene.fog=null}
-  else{camera.clearViewOffset();camera.far=project.terrain.horizon;camera.near=.13;camera.updateProjectionMatrix();scene.fog=original}
+  else{camera.clearViewOffset();camera.far=Math.min(project.terrain.horizon,(original?.far??project.terrain.horizon)+80);camera.near=.13;camera.updateProjectionMatrix();scene.fog=original}
 }

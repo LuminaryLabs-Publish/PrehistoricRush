@@ -1,3 +1,4 @@
+import {project} from '../shared/project.js';
 // All palettes use sRGB hex. Terrain and roadside instances share the route coordinates.
 // Cull empty pools and upload just the live prefix, including after a hidden frame.
 export function uploadInstances(mesh){
@@ -24,6 +25,13 @@ export function palette(kind){
 }
 const hash=x=>{const n=Math.sin(78.233*x+1.73)*43758.546;return n-Math.floor(n)};
 const tau=Math.PI*2;
+// A longer lens must see the actual terrain. The sky sits at clear depth,
+// so it can never cover mountain geometry or move a peak with the viewer.
+export function atmosphere(scene,id,compact){
+ const rules=project.rendering.settings;
+ const [near,far]=rules.atmosphere[id]??[33,960];
+ scene.fog.near=near;scene.fog.far=far*(compact?rules.compactHaze:1);
+}
 export function horizon(T,scene,field,sun,F,r){
  const kind=field.trail.kind,p=palette(kind),hot=kind==='basalt',mist=kind==='marsh';
  const hemi=scene.children.find(o=>o.isHemisphereLight);
@@ -36,49 +44,30 @@ export function horizon(T,scene,field,sun,F,r){
  Object.assign(sun.shadow.camera,{left:-22,right:22,bottom:-22,top:22,near:1,far:115});
  sun.shadow.camera.updateProjectionMatrix();
  sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.043;sun.shadow.bias=-.00029;
- const sky=new T.Mesh(new T.SphereGeometry(226,32,16),new T.ShaderMaterial({
-  depthWrite:false,side:T.BackSide,uniforms:{high:{value:new T.Color(p.zenith)},low:{value:new T.Color(p.haze)},hot:{value:+hot},crags:{value:new T.Color(p.far)},layers:{value:1},t:{value:0}},
-  vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ const sky=new T.Mesh(new T.SphereGeometry(1,24,12),new T.ShaderMaterial({
+  depthWrite:false,side:T.BackSide,uniforms:{high:{value:new T.Color(p.zenith)},low:{value:new T.Color(p.haze)},hot:{value:+hot},t:{value:0}},
+  vertexShader:'varying vec3 ray;void main(){ray=position;vec4 v=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=v.xyww;}',
   fragmentShader:`
-   varying vec3 ray; uniform vec3 high,low,crags;uniform float t,hot,layers;
+   varying vec3 ray; uniform vec3 high,low;uniform float t,hot;
    float h(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
    float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
    float fb(vec2 p){return .52*n(p)+.26*n(p*2.17)+.14*n(p*4.8)+.08*n(p*10.1);}
    void main(){
     vec3 d=normalize(ray);float x=atan(d.x,d.z),y=d.y;
     float a=mod(x+.33,2.094395)-.33; if(a>1.0472)a-=2.094395;
-    float u=a+.12;
+
     vec3 c=mix(low,high,pow(smoothstep(-.035,.48,y),.44));
     vec2 cloud=vec2(x*5.+t*.014,y*14.);float w=fb(cloud);
     c=mix(c,mix(vec3(1.45,1.09,.84),vec3(.35,.13,.22),hot),smoothstep(.52,.72,w)*.66);
     float dst=length(vec2(a-.39,y-.145));
     c+=vec3(1.,.55,.21)*(.21*exp(-8.*dst)+1.9*(1.-smoothstep(.047,.05,dst)));
-    if(layers>.5){
-     for(int j=0;j<3;j++){
-      float i=float(j),b=fb(vec2(x*8.+11.*i,7.+i));
-      float ridge=-.048+(b-.29)*(.48-.076*i);
-      c=mix(c,mix(low,crags,.39+.22*i),1.-smoothstep(ridge,ridge+.003,y));
-     }
-     if(hot>.5){
-      float dist=abs(u);float smoke=fb(vec2(23.*u-y*3.,y*10.-t*.19));
-      float plume=(.027+max(0.,y-.18)*.55)*(.35+smoke*1.3);
-      c=mix(c,mix(vec3(.16,.057,.1),vec3(.61,.15,.08),smoke),smoothstep(.135,.23,y)*(1.-smoothstep(plume*.45,plume,abs(u-(y-.19)*.47))));
-      float top=.203-.61*max(0.,dist-.044)+.025*(n(vec2(x*104.,2.))-.5);
-      vec3 lava=vec3(2.6,.33,.018);
-      c+=lava*.72*exp(-21.*length(vec2(u,y-.2)));
-      float ch=n(vec2((u/(.267-y+.00001))*19.,4.0)+n(vec2(y*53.,x*2.))*.9);
-      vec3 slope=mix(vec3(.116,.047,.115),vec3(.59,.14,.095),ch*.7);
-      slope+=lava*(smoothstep(.80,.93,ch)*smoothstep(-.04,.13,y)+smoothstep(.175,.209,y));
-      if(y<top&&y>-.09)c=mix(c,slope,smoothstep(-.09,.08,y));
-     }
-    }
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
    }`
  }));
- sky.name='Distant ranges';sky.frustumCulled=false;sky.renderOrder=15;scene.add(sky);
+ sky.name='Daylight and clouds';sky.frustumCulled=false;sky.renderOrder=15;scene.add(sky);
  return (s,cam)=>{
-  sky.position.copy(cam.position);sky.material.uniforms.t.value=s.steady?0:s.time;sky.material.uniforms.layers.value=F[51];
+  sky.position.copy(cam.position);sky.material.uniforms.t.value=s.steady?0:s.time;
   sun.castShadow=!!F[5];sun.target.position.set(s.x+7*Math.sin(s.yaw),s.y,s.z+7*Math.cos(s.yaw));
   sun.position.copy(sun.target.position).addScaledVector(direction,56);
  };

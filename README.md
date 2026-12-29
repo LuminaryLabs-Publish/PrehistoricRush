@@ -45,6 +45,10 @@ Run `node tools/tour/build.mjs --write` after a world change to regenerate `scen
 
 Under `scenes/`, edit `world.nexus` for region positions, links and camera timings, `terrain.nexus` for persistent ground, `models.nexus` for species and dyes, and `composition.nexus` for the ten landmarks per circuit. The `lod`, `streaming` and `rendering` sequences set detail, lookahead and pixel budgets. The overview connects all five routes. Each race keeps its own timing, checkpoints and collision surface.
 
+Every course uses one set of placements for the distant silhouettes and nearby scenery. The skyline comes from surveyed terrain. Each gate anchors a ridge shared by the overhead and ground views. Adjust summit heights in `composition.nexus`, rock profiles in `terrain.nexus` and haze in `rendering.nexus`. Set weather, contact effects and particle limits in `effects.nexus`. Wind moves weather through fixed route cells. Footfalls, boosts, collisions and landings keep their original world positions as the racer moves away.
+
+Run `node tests/visual-continuity.mjs` to check surface indices, peak alignment, distance transitions, particle movement, reduced motion and reset. Add `jurassic-valley` to exercise the first circuit separately.
+
 After changing the course recipes, run `node tools/bake-landscape.mjs` for the rendered strips and `node tools/bake-heights.mjs` for the pickup heights and Foundation cells. Commit the regenerated `scenes/survey.nexus` and `scenes/heights.nexus` together with the recipes. The latter preserves the engine’s field order and blend modes for exact moving contacts. Positions outside the prepared area use the live resolver. Coastal Jungle keeps its analytic surface.
 
 The solo simulation runs at 60 fixed steps per second with bounded catch-up. When a draw stalls, a timer advances the same clock. Pause, restart and hidden tabs reset the time budget. Rooms retain their own 20 Hz clock and strict majority. Presentation interpolates the racers independently on each display refresh.
