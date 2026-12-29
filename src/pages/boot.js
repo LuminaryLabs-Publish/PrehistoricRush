@@ -8,6 +8,7 @@ try{
  document.documentElement.dataset.scene=id;
  await mounts[id]();
 }catch(error){
+ if (import.meta.url.includes("/releases/")) throw error;
  console.error(error);
  const message=document.createElement('p');
  message.textContent='Prehistoric Rush could not load. '+error.message;
