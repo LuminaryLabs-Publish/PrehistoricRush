@@ -27,6 +27,12 @@ Run the commands below at the repository root. The ordinary build uses the check
 
 The build compiles Jurassic Valley alone and then the complete set. It reproduces recorded Sequence runs, tries a bad tree reference, checks that one local light edit leaves the other regions alone, inspects all six plant detail levels, and exercises idle, run, ability, landing and flight on the GLB rigs. A stale generated scene fails the check. Keep edits in inputs and regenerate.
 
+## Build a new course
+
+Start with Jurassic Valley in `factories/world.nexus`. Pick a centre in continental metres. Start the trail at [0, 0] and aim the second knot along positive Z so the grid faces the first turn. Move the remaining knots around hills and water. The shared sampler fits the curve to the race distance, resamples by metres travelled and appends the unscored runout. Keep at least two shoulder widths between returning stretches. Match the length and spacing in the race recipe. The compiler derives the regional frame and survey identity.
+
+Run `npm run kit:geography` from the game root. Check the individual route first, then the five-route Cup. In the square map check both scales, the shortcut markers and their terrain. During the race the same crest should grow closer as the grid disappears behind the player. The kit export remains independent of the competition and the Pages loader.
+
 ## Choose the owner of each edit
 
 | Input | Effect |
@@ -38,15 +44,15 @@ The build compiles Jurassic Valley alone and then the complete set. It reproduce
 | `sources/flora.nexus` | Seed, species silhouettes and six geometry budgets |
 | `sources/response.nexus` | Camera, landing, impact and notification timing |
 | `sources/<habitat>.json` | Ground, planting patterns, light, material sound, location and action labels |
-| `factories/world.nexus` | Region frames, links and menu shots |
-| `factories/terrain.nexus` | Ground, ridges and horizon |
-| `factories/models.nexus` | Livery, shapes, ground clearance and distant paint |
-| `factories/composition.nexus` | Gate location, bank, height and silhouette at each summit |
-| `factories/lod.nexus` | Switching thresholds and crossfades |
-| `factories/streaming.nexus` | Predictive preload and bounded resident sections |
+| `factories/world.nexus` | Trail knots, region centres, waterways, passes, shore outline and camera timings |
+| `factories/terrain.nexus` | Ground resolution, elevation contours, ridge shapes, water and horizon |
+| `factories/models.nexus` | Livery, shapes, ground clearance, distant paint and upland tree species |
+| `factories/composition.nexus` | Gate stations, bank, height, summit silhouettes and upland planting |
+| `factories/lod.nexus` | Switching thresholds, upland silhouettes and crossfades |
+| `factories/streaming.nexus` | Permanent tile size, predictive preload and bounded resident sections |
 | `factories/rendering.nexus` | Lighting distance, shadow cadence, quality floor and frame targets |
 
-The browser race loads `scenes/reserve.nexus` and the seven generated world documents. The local editor and exported field survey instead run the collection graph from its source. The shared modules in `src/field/` build the same geometry, animation and materials for all three. Racers still use the original GLBs in `assets/models/racers/`. The racing project owns the route, hit tests, rewards, collision bounds and majority votes. Cosmetic proportions never set hit boxes. After changing race geography follow the root README to regenerate survey, height and stage data and verify the physical route against the authored gates.
+The browser race loads `scenes/reserve.nexus` and the seven generated world documents. The local editor and exported field survey instead run the collection graph from its source. The shared modules in `src/field/` build the same geometry, animation and materials for all three. Racers still use the original GLBs in `assets/models/racers/`. The kit owns the path. The game owns the timing rules, hit tests, rewards, collision bounds and majority votes. Cosmetic proportions never set hit boxes. After changing race geography follow the root README to regenerate survey, height and stage data and verify the physical route against the authored gates.
 
 ## Verify reuse
 

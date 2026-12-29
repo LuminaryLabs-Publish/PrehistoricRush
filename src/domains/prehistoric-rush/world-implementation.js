@@ -214,7 +214,9 @@ export function createPrehistoricRushWorldImplementation({ engine, World, Founda
   function sampleElevation(x, z) {
     // A marine terrace, shared by the runner, camera, boot samples and render strip.
     if (recipe.id === "coastal-jungle") return .72 + .25*Math.sin(z*.043+x*.018) + .09*Math.sin(x*.11-z*.06);
-    return elevationSampler.sample(x, z);
+    // The Foundation also shapes cliffs outside the race. Scale its relief
+    // on the course while retaining the separate, surveyed summit heights.
+    return elevationSampler.sample(x, z)*(recipe.courseRise??1);
   }
   function sampleChannel(channel, x, z) {
     const cell = createCell(x, z);

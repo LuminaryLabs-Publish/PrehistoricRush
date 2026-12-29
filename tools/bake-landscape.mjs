@@ -1,12 +1,17 @@
 // Offline only. Keep race contact, jump checks and recovery on the original Foundation sampler.
-import {writeFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {project} from '../src/shared/project.js';
 import {RUNTIME_URLS} from '../src/shared/runtime-versions.js';
 import {makeAtlas} from '../src/living/atlas.js';
 const T=await import(RUNTIME_URLS.three),atlas=makeAtlas(T);
+// Compile the visual strips from the same immutable elevation operations
+// used by the race. Missing cells resolve through the Foundation as usual.
+const baked=JSON.parse(await readFile(new URL('../scenes/'+project.terrain.heights,import.meta.url),'utf8')).steps[0].bind.config.value.paths;
 const survey={interval:12,scale:20,sides:[-95,-35,-12,0,12,35,95],paths:{}};
 const {stripes}=project.terrain;
 for(const [id,{stage,line}] of atlas.routes){
+  if(baked[id].courseRise!==project[id].recipe.courseRise||baked[id].surveyId!==project.world.regions[id].surveyId)throw Error('Rebuild heights first');
+  atlas.routes.get(id).heights=baked[id];
   const world=atlas.surface(id),profile=[];
   for(let m=0;m<stage.goal+120;m+=survey.interval){
     for(const side of survey.sides){
@@ -28,7 +33,7 @@ for(const [id,{stage,line}] of atlas.routes){
   }
   world.dispose();
   if(!profile.every(Number.isFinite)||Math.min(...profile)/survey.scale<project.terrain.base)throw Error('Terrain out of range '+id);
-  survey.paths[id]={seed:stage.seed,profile,strip:close.toString('base64')};
+  survey.paths[id]={courseRise:project[id].recipe.courseRise,surveyId:project.world.regions[id].surveyId,seed:stage.seed,profile,strip:close.toString('base64')};
   console.log(id,profile.length,'samples',Math.min(...profile)/survey.scale,Math.max(...profile)/survey.scale);
 }
 survey.stripes=stripes;

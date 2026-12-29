@@ -1,4 +1,4 @@
-import { createDrunkRouteGenerator } from "./kits/drunk-route-generator.js";
+import {regionalCourse} from './regional-course.js';
 
 const clone = (value) => value === undefined ? undefined : structuredClone(value);
 
@@ -8,13 +8,7 @@ export function createPrehistoricRushCourseDomainKit(NexusEngine, config = {}) {
     throw new TypeError("Pinned NexusEngine module is missing defineDomainServiceKit().");
   }
 
-  const route = createDrunkRouteGenerator({
-    seed: config.seed ?? 238991,
-    segmentLength: config.segmentLength ?? 18,
-    sampleSpacing: config.sampleSpacing ?? 2.5,
-    pathHalfWidth: config.pathHalfWidth ?? 3.1,
-    vergeWidth: config.vergeWidth ?? 3.2
-  });
+  const route = regionalCourse(config);
 
   return defineDomainServiceKit({
     id: config.id ?? "prehistoric-rush-course-domain-kit",
@@ -38,8 +32,7 @@ export function createPrehistoricRushCourseDomainKit(NexusEngine, config = {}) {
       purpose: "Authoritative PrehistoricRush playable-course boundary.",
       owns: ["playable route", "route proximity", "route surface classification"],
       doesNotOwn: ["terrain generation", "terrain elevation", "world geometry", "world composition", "rendering", "physics", "player lifecycle"],
-      implementationKit: "drunk-route-generator",
-      temporaryRouteAlgorithm: true,
+      implementationKit: "regional-trail",
       deterministic: true,
       rendererAgnostic: true,
       snapshot: true

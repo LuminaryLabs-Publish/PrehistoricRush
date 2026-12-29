@@ -5,6 +5,7 @@
   "scripts": {
     "kit:studio": "python3 -m http.server 8081 --bind 127.0.0.1",
     "kit:build": "node .agent/PrehistoricRush-Kit/build.mjs --write",
+    "kit:geography": "npm run kit:build && node tools/tour/build.mjs --write && node tools/bake-heights.mjs && node tools/bake-landscape.mjs && node tests/regional-atlas.mjs",
     "kit:check": "node .agent/PrehistoricRush-Kit/build.mjs --check",
     "kit:export": "node .agent/PrehistoricRush-Kit/build.mjs --export",
     "test:competition": "node tests/system-policies.mjs && node tests/race-field.mjs && node tests/valley-interactions.mjs && node tests/room-authority.mjs",
@@ -31,7 +32,7 @@
     "test:seed-sweep": "node tests/forest-seed-sweep.mjs",
     "test:browser-visual": "node tests/browser-visual-validation.mjs",
     "compile:tree-fidelity": "node tests/compile-tree-fidelity-assets.mjs",
-    "test": "npm run test:model-factory && npm run test:competition && node tests/run-deterministic-contracts.mjs && node tests/world-update-verification.mjs && node tests/shadow-update-policy.mjs && node tests/runtime-performance-contract.mjs && node tests/terrain-render-owner-contract.mjs && node tests/boundary-streaming-performance.mjs && node tests/worker-patch-streaming-service.mjs && node tests/semantic-worker-streaming-integration.mjs"
+    "test": "node tests/regional-atlas.mjs && npm run test:model-factory && npm run test:competition && node tests/run-deterministic-contracts.mjs && node tests/world-update-verification.mjs && node tests/shadow-update-policy.mjs && node tests/runtime-performance-contract.mjs && node tests/terrain-render-owner-contract.mjs && node tests/boundary-streaming-performance.mjs && node tests/worker-patch-streaming-service.mjs && node tests/semantic-worker-streaming-integration.mjs"
   },
   "devDependencies": {
     "@headless-three/renderer": "0.4.0",

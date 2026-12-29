@@ -46,7 +46,7 @@ for(const id of atlas.routes.keys()){
     }
   }
   if(!pickups.every(Number.isFinite))throw Error('Invalid height in '+id);
-  paths[id]={seed:recipe.seed,revision:recipe.revision,goal:stage.goal,cellSize:size,
+  paths[id]={courseRise:recipe.courseRise,surveyId:project.world.regions[id].surveyId,seed:recipe.seed,revision:recipe.revision,goal:stage.goal,cellSize:size,
     pickups,fields:fields.map(x=>JSON.parse(x)),surfaces:surfaces.map(x=>JSON.parse(x)),cells};
   console.log(id,pickups.length,'pickups',Object.keys(cells).length,'cells',fields.length,'fields',surfaces.length,'surfaces');
   world.dispose();

@@ -10,7 +10,8 @@ import {compactSurface} from '../render/tour-view.js';
 import {selectMode} from '../passkit/settings.js';
 import {makeAtlas} from './atlas.js';
 import {actors,racers,paint,preset,saveLook,releaseSet} from './actors.js';
-import {film,flight,mapShot} from './director.js';
+import {cartography} from './chart.js';
+import {film,flight} from './director.js';
 
 const $=s=>document.querySelector(s);
 for(const name of ['cream','amber','rush','ink','safe','draft']){
@@ -43,9 +44,18 @@ const layout=`
       <div id="design-feedback" role="status"></div><div class="editor-actions">${one('restore','Reset')}${one('apply','Apply look')}</div></div>
     </section>
     <section id="railmap">
-      <div id="pins">${ids.map((w,i)=>`<button data-pin="${w}" aria-label="${project[w].recipe.name}">${i+1}</button>`).join('')}</div>
+      <div id="map-frame" aria-label="3D circuit map">
+        <div id="stations"></div>
+        <span id="north" aria-hidden="true">N</span>
+        <span id="distance-key"></span>
+        <button id="scale-toggle" aria-controls="stations">Inspect route</button>
+        <div id="pins">${ids.map((w,i)=>`<button data-pin="${w}" aria-label="${project[w].recipe.name}">${i+1}</button>`).join('')}</div>
+      </div>
+      <div id="map-info">
+      <div id="chart-title" class="eyebrow">Choose your circuit</div>
       <div id="circuits" aria-label="Circuit selection">${ids.map((w,i)=>`<button data-route="${w}"><span>${i+1}</span>${project[w].recipe.name}</button>`).join('')}</div>
       <div id="destination"><div><span class="eyebrow" id="course-stat"></span><h2 id="course-name"></h2><p id="risk"></p></div>${one('grid','Go to grid '+next)}</div>
+      </div>
     </section>
   </section>
   <div id="event"></div><div id="veil" role="status"><strong>Prehistoric <em>Rush</em></strong><span id="loading">Preparing the pack…</span></div>`;
@@ -61,7 +71,7 @@ export async function start(entry){
   const [survey,pack]=await Promise.all([loadSurvey(),actors(T)]);
   const atlas=makeAtlas(T,survey);
   const ctx={surface,pack,atlas,compact:true};
-  const canvas=renderer.domElement;
+  const canvas=renderer.domElement,chart=cartography(T,ctx);
   let id=loadSelectedRacerId(location,entry==='menu'?project.world.director.first:undefined);
   let region=resolvePrehistoricRushWorldId(),state='loading',online=false;
   if(!ids.includes(region))region=ids[0];
@@ -78,6 +88,7 @@ export async function start(entry){
   const dialog=$('dialog.tour-sheet');
   const setURL=url=>history.replaceState(null,'',url);
   function mode(name){
+    if(state==='map'&&name!=='map')chart.reset();
     state=name;document.body.dataset.stage=name;menu.dataset.screen=name;
     document.documentElement.dataset.scene=name==='race'?'race':name==='create'?'creator':'menu';
     $('#route-mode').textContent=(online?'Multiplayer':'Single race')+'   /   '+({pick:'Choose racer',map:'Choose circuit',create:'Customize'}[name]||'');
@@ -132,10 +143,10 @@ export async function start(entry){
     online=isOnline;mode('pick');select(preview.subject,true);$('#open-cup').hidden=online;
     $('#rail [aria-pressed=true]').focus({preventScroll:true});
   }
-  function course(w){
+  function course(w,zoom=false,animate=true){
     region=w;
     const r=atlas.routes.get(w),{stage}=r;
-    const {labels}=mapShot(T,ctx,w);
+    const completed=chart.display(w,zoom,animate);
     $('#course-name').textContent=project[w].recipe.name;
     const records=load().bests,best=records[w+'/'+id];
     const count=ids.reduce((n,k)=>n+Number(!!records[k+'/'+id]),0);
@@ -152,12 +163,7 @@ export async function start(entry){
       el.classList.toggle('recorded',!!time);
       el.title=time?'Personal best '+formatTime(time):'Set a first time';
     }
-    for(const label of labels){
-      const p=label.point.project(camera),el=$('[data-pin="'+label.id+'"]');
-      el.style.left=(p.x+1)*50+'%';el.style.top=(1-p.y)*50+'%';attribute(el,label.id===w);
-      el.hidden=Math.abs(p.x)>.96||Math.abs(p.y)>.93;
-    }
-    scene.fog=null;renderer.render(scene,camera);
+    return completed;
   }
   async function chooseMap(){
     if(busy)return;
@@ -238,7 +244,8 @@ export async function start(entry){
     if(state==='create'){paint(T,pack.get(id),preset(id));mode('pick');$('#customize').focus()}
     else if(state==='pick'){id=selectedBefore;hover=null;preview.reset(id);mode('title');$('#start-run').focus()}
     else if(state==='map'){
-      atlas.lines.visible=false;
+      if(chart.detail){course(region,false);return}
+      chart.reset();
       if(atlas.active===region){
         const sky=scene.getObjectByName('Daylight and clouds');if(sky)sky.visible=true;
         scene.fog=preview.localFog;camera.far=Math.min(project.terrain.horizon,(scene.fog?.far??project.terrain.horizon)+80);camera.near=.14;camera.fov=42;camera.updateProjectionMatrix();
@@ -266,8 +273,13 @@ export async function start(entry){
     el.onpointermove=e=>{if(e.pointerType==='mouse'&&hover!==el.dataset.racerId){hover=el.dataset.racerId;detail(hover)}};
     el.onpointerleave=()=>{hover=null;detail(id)};
   }
-  for(const b of menu.querySelectorAll('[data-route],[data-pin]'))b.onclick=()=>course(b.dataset.route||b.dataset.pin);
-  $('#grid').onclick=()=>{
+  for(const b of menu.querySelectorAll('[data-route],[data-pin]'))b.onclick=()=>{if(!busy)course(b.dataset.route||b.dataset.pin,true)};
+  $('#scale-toggle').onclick=()=>{if(!busy)course(region,!chart.detail)};
+  $('#grid').onclick=async()=>{
+    if(busy||state!=='map')return;
+    busy=true;
+    await course(region,true);
+    busy=false;
     lock();const query=new URLSearchParams({world:region,racer:id,view:load().settings.tour?'tour':'full'});
     if(online)query.set('online','1');
     navigate(pageFor('race')+'?'+query);
@@ -281,7 +293,11 @@ export async function start(entry){
   addEventListener('keydown',e=>{
     if(state==='race'||dialog.open||busy||e.repeat)return;
     if(e.key==='Escape'){e.preventDefault();back();return}
-    if(state==='pick'&&e.key.startsWith('Arrow')){
+    if(state==='map'&&e.key.startsWith('Arrow')){
+      const i=ids.indexOf(region),step=['ArrowUp','ArrowLeft'].includes(e.key)?-1:1;
+      course(ids[(i+step+ids.length)%ids.length],true);
+      $('#circuits [aria-pressed=true]').focus({preventScroll:true});e.preventDefault();
+    }else if(state==='pick'&&e.key.startsWith('Arrow')){
       const i=racers.findIndex(r=>r.id===id);
       select(racers[(i+(['ArrowUp','ArrowLeft'].includes(e.key)?11:1))%12].id,true);
       $('#rail [aria-pressed=true]').focus({preventScroll:true});e.preventDefault();
@@ -293,7 +309,7 @@ export async function start(entry){
     if(state==='race')return;
     preview?.reset();camera.clearViewOffset();
     renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-    if(state==='map')course(region);
+    if(state==='map')course(region,chart.detail,false);
   });
   reduced.addEventListener('change',prefs);
   prefs();

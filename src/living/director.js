@@ -119,10 +119,10 @@ export function film(T,{surface,pack,atlas,compact},id,lead=cue.first){
   return {draw,compact,reset,get subject(){return subject},get target(){return target},localFog,forest,dispose(){world.dispose();releaseSet(scene,pack,atlas)}};
 }
 
-export function mapShot(T,ctx,id){
+export function mapShot(T,ctx,id,detail=false){
   const {camera}=ctx.surface;
-  camera.fov=52;camera.clearViewOffset();camera.near=6;camera.far=42000;
-  const v=ctx.atlas.overview(camera,id);
+  camera.fov=32;camera.clearViewOffset();camera.near=6;camera.far=42000;
+  const v=ctx.atlas.overview(camera,id,detail);
   camera.position.copy(v.position);camera.lookAt(v.target);camera.updateProjectionMatrix();camera.updateMatrixWorld();
   return v;
 }
@@ -130,7 +130,7 @@ export async function flight(T,ctx,id,up,target){
   const {scene,camera,renderer}=ctx.surface;
   const pose=camera.position.clone(),fov=camera.fov,original=scene.fog;
   const view=camera.view?.enabled?{...camera.view}:null;
-  const high=mapShot(T,ctx,id),sky=scene.getObjectByName('Daylight and clouds');
+  const high=mapShot(T,ctx,id,!up),sky=scene.getObjectByName('Daylight and clouds');
   const start=performance.now(),duration=1000*(up?cue.climb:cue.dive);
   const pivot=new T.Vector3(),offset=pose.clone().sub(target),far=high.position.clone().sub(high.target);
   const az=Math.atan2(offset.x,offset.z),end=Math.atan2(far.x,far.z);
@@ -144,14 +144,14 @@ export async function flight(T,ctx,id,up,target){
     pivot.copy(target).lerp(high.target,t**6);
     camera.position.set(pivot.x+Math.sin(a)*length,pivot.y+dy,pivot.z+Math.cos(a)*length);
     camera.lookAt(pivot);camera.near=.14+5*t**4;camera.far=project.terrain.horizon+41000*t;
-    camera.fov=fov+(52-fov)*t;
+    camera.fov=fov+(32-fov)*t;
     if(view)camera.setViewOffset(view.fullWidth,view.fullHeight,view.offsetX*(1-t),view.offsetY*(1-t),view.width,view.height);
     camera.updateProjectionMatrix();
     if(sky)sky.visible=t<.43;
-    ctx.atlas.lines.visible=t>.61;
+    ctx.atlas.ink(t>.61);
     scene.fog=t>.35?null:original;
     renderer.render(scene,camera);
   }
   if(up){mapShot(T,ctx,id);scene.fog=null}
-  else{camera.clearViewOffset();camera.far=Math.min(project.terrain.horizon,(original?.far??project.terrain.horizon)+80);camera.near=.13;camera.updateProjectionMatrix();scene.fog=original}
+  else{ctx.atlas.ink(false);camera.clearViewOffset();camera.far=Math.min(project.terrain.horizon,(original?.far??project.terrain.horizon)+80);camera.near=.13;camera.updateProjectionMatrix();scene.fog=original}
 }

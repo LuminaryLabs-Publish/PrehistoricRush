@@ -50,6 +50,13 @@
               1,
               1.07
             ],
+            "uplandSpecies": {
+              "jurassic-valley": "broad-canopy",
+              "swamp-basin": "marsh-horsetail-tower",
+              "coastal-jungle": "tall-prehistoric-palm",
+              "volcanic-highlands": "tower-conifer",
+              "desert-plains": "forked-ghostwood"
+            },
             "seed": 317,
             "silhouettes": {
               "giant-fern-tree": "fern",

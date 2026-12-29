@@ -51,15 +51,15 @@
               }
             },
             "ridgelineRings": 12,
-            "spacing": 64,
+            "spacing": 20,
             "bounds": [
-              -14720,
-              -9600,
-              16000,
-              9600
+              -4000,
+              -4000,
+              4000,
+              4000
             ],
             "base": -145,
-            "ridgeHeight": 320,
+            "ridgeHeight": 255,
             "shoulder": 6,
             "stripMetres": 24,
             "stripes": [
@@ -81,14 +81,22 @@
               95
             ],
             "span": 95,
-            "riverWidth": 58,
-            "sea": "#248b99",
-            "fjord": "#3fb8ae",
-            "routeWidth": 42,
+            "riverWidth": 26,
+            "sea": "#0b5161",
+            "fjord": "#3dced0",
+            "routeWidth": 21,
             "horizon": 1760,
             "horizonStart": 110,
             "heights": "heights.nexus",
-            "survey": "survey.nexus"
+            "survey": "survey.nexus",
+            "contourMetres": 44,
+            "courseRise": {
+              "jurassic-valley": 0.29,
+              "swamp-basin": 0.6,
+              "coastal-jungle": 1,
+              "desert-plains": 0.62,
+              "volcanic-highlands": 0.1
+            }
           }
         }
       }

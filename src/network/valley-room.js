@@ -24,7 +24,7 @@ export function roomContract(recipe,trail=trailFor(recipe.seed,recipe.runtime.go
     !Array.isArray(trail.events)||!trail.events.length)throw Error("Invalid event schedule");
   const schedule=checksum([trail.gates,trail.events]);
   const fingerprint=checksum([rulesRevision,"stride-2",recipe.id,recipe.seed,recipe.revision,trail.goal,
-    recipe.route,trail.kind,schedule,valleyPace,species,simulation]);
+    recipe.route,recipe.courseRise,project.world.regions[recipe.id]?.surveyId,trail.kind,schedule,valleyPace,species,simulation]);
   return Object.freeze({rulesRevision,schedule,fingerprint});
 }
 

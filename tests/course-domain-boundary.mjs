@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createPrehistoricRushCourseDomainKit } from "../src/domains/prehistoric-rush/course-domain-kit.js";
-import { createDrunkRouteGenerator } from "../src/domains/prehistoric-rush/kits/drunk-route-generator.js";
+import {regionalCourse} from '../src/domains/prehistoric-rush/regional-course.js';
 
 const NexusEngine = {
   defineDomainServiceKit: (descriptor) => descriptor
@@ -17,7 +17,9 @@ assert.deepEqual(courseKit.metadata.owns, ["playable route", "route proximity", 
 assert.ok(courseKit.metadata.doesNotOwn.includes("terrain generation"));
 
 const course = courseKit.createApi({});
-const baseline = createDrunkRouteGenerator();
+const baseline = regionalCourse();
+assert.equal(course.route.id,'regional-trail');
+assert.throws(()=>regionalCourse({seed:0}),/No kit route/);
 assert.deepEqual(course.route.snapshot(), baseline.snapshot());
 assert.deepEqual(course.snapshot(), baseline.snapshot());
 assert.deepEqual(course.nearest(0, -18, 0, 120), baseline.nearest(0, -18, 0, 120));

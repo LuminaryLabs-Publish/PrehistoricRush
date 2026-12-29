@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createDrunkRouteGenerator } from "../src/domains/prehistoric-rush/kits/drunk-route-generator.js";
+import {regionalCourse} from '../src/domains/prehistoric-rush/regional-course.js';
 import { FOUNDATION_FOREST_GENERATION_BUDGET } from "../src/domains/prehistoric-rush/rendering-streaming-policy.js";
 
 assert.equal(FOUNDATION_FOREST_GENERATION_BUDGET, 1, "forest streaming must admit one predictive patch per frame");
 
-const route = createDrunkRouteGenerator();
+const route = regionalCourse();
 function bruteNearest(x, z) {
   let bestIndex = 0;
   let bestDistanceSq = Infinity;
@@ -32,7 +32,8 @@ for (let sampleIndex = 120; sampleIndex < route.samples.length - 120; sampleInde
   }
 }
 const routeSnapshot = route.snapshot();
-assert.equal(routeSnapshot.search.monotonicZ, true, "default route must support monotonic exact search acceleration");
+assert.ok(routeSnapshot.search.blocks>1);
+assert.ok(route.samples.some((p,i)=>i&&p.z<route.samples[i-1].z),'test a real switchback');
 const averageVisits = routeSnapshot.search.fullSearchVisits / Math.max(1, routeSnapshot.search.fullSearchCalls);
 assert.ok(averageVisits < routeSnapshot.sampleCount / 4, "accelerated full route search should inspect less than one quarter of the route on average near the streaming corridor");
 

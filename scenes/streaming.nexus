@@ -28,7 +28,8 @@
             "preload": 3,
             "steps": 2,
             "prefetchSections": 2,
-            "sourceSlice": 3
+            "sourceSlice": 3,
+            "atlasTile": 48
           }
         },
         "rules": {

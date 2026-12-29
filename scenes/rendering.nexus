@@ -13,7 +13,28 @@
       "bind": {
         "settings": {
           "value": {
-            "atmosphere": {"jurassic-valley": [34, 1150], "swamp-basin": [23, 940], "coastal-jungle": [44, 1260], "desert-plains": [39, 1240], "volcanic-highlands": [32, 1190]},
+            "atmosphere": {
+              "jurassic-valley": [
+                34,
+                1150
+              ],
+              "swamp-basin": [
+                23,
+                940
+              ],
+              "coastal-jungle": [
+                44,
+                1260
+              ],
+              "desert-plains": [
+                39,
+                1240
+              ],
+              "volcanic-highlands": [
+                32,
+                1190
+              ]
+            },
             "compactHaze": 0.84,
             "fullPixels": 1760000,
             "compactPixels": 880000,
@@ -28,7 +49,15 @@
             "shadowCadence": 2,
             "samples": 24,
             "recovery": 5,
-            "tint": "#ffd05d"
+            "tint": "#ffd05d",
+            "atlas": {
+              "ink": "#0b2822",
+              "selected": "#ffb52e",
+              "route": "#fffada",
+              "contours": 0.128,
+              "soundings": 0.042,
+              "maxPixels": 1080
+            }
           }
         },
         "rules": {

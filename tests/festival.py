@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[1]
 worlds=['jurassic-valley','desert-plains','swamp-basin','volcanic-highlands','coastal-jungle']
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def simulation():
- paths=sorted((root/'src/racers').rglob('*.js'))+[root/'src/domains/prehistoric-rush'/p for p in ['race-field.js','valley-rules.js','racer-implementation.js','player-implementation.js','gameplay-implementation.js','course-implementation.js','trail.js','world-recipes.js','kits/drunk-route-generator.js']]+[root/'tests/balance-season.mjs']
+ paths=sorted((root/'src/racers').rglob('*.js'))+[root/'src/domains/prehistoric-rush'/p for p in ['race-field.js','valley-rules.js','racer-implementation.js','player-implementation.js','gameplay-implementation.js','course-implementation.js','trail.js','world-recipes.js','regional-course.js']]+[root/'src/field/traverse.js',root/'scenes/world.nexus',root/'tests/balance-season.mjs']
  return {str(p.relative_to(root)):sha(p) for p in paths}
 def run(n):
  start=time.monotonic()

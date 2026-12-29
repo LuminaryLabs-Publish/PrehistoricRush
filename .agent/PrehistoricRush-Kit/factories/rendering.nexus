@@ -49,7 +49,15 @@
             "shadowCadence": 2,
             "samples": 24,
             "recovery": 5,
-            "tint": "#ffd05d"
+            "tint": "#ffd05d",
+            "atlas": {
+              "ink": "#0b2822",
+              "selected": "#ffb52e",
+              "route": "#fffada",
+              "contours": 0.128,
+              "soundings": 0.042,
+              "maxPixels": 1080
+            }
           }
         },
         "rules": {

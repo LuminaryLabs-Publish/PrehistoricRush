@@ -98,9 +98,20 @@ def test(page, url):
     click("#confirm")
     stage("map")
     assert page.locator("#pins button:visible").count() == 5
+    def square():
+        page.wait_for_selector('#map-frame:not([aria-busy])')
+        assert page.evaluate('''()=>{
+          const r=document.querySelector('#map-frame').getBoundingClientRect();
+          const b=firstCanvas.getBoundingClientRect();
+          return document.querySelector('canvas')===firstCanvas && b.width===b.height &&
+            Math.abs(b.width-r.width)<1.1 && Math.abs(b.left-r.left)<1 && Math.abs(b.top-r.top)<1 &&
+            r.left>=0 && r.top>=0 && r.right<=innerWidth && r.bottom<=innerHeight;
+        }''')
+    square()
     snap("portrait-map")
     page.set_viewport_size({"width": 960, "height": 605})
     snap("atlas")
+    square()
     assert page.locator("#pins button:visible").count() == 5
     routes = page.locator("[data-route]").evaluate_all("els=>els.map(b=>b.dataset.route)")
     briefings = {}
@@ -113,10 +124,27 @@ def test(page, url):
         assert "Velociraptor" in page.text_content("#course-stat")
         names.append(page.text_content("#course-name"))
         briefings[course] = page.text_content("#risk")
+        square()
+        assert page.locator("#stations button:visible").count()==10
+        assert page.locator("#stations .start:visible, #stations .flag:visible").count()==2
+        assert page.locator("#stations > *").evaluate_all('''nodes=>nodes.every(n=>{
+          const r=n.getBoundingClientRect(), b=document.querySelector('#map-frame').getBoundingClientRect();
+          return r.left>=b.left&&r.right<=b.right&&r.top>=b.top&&r.bottom<=b.bottom;
+        })''')
+        tap=page.locator('#stations button').nth(3)
+        tap.click()
+        assert tap.get_attribute('title') in page.text_content('#risk')
+        snap("relief-"+course)
+        print("Square map, route and ten gates", course, flush=True)
+    click('#scale-toggle')
+    square()
+    assert page.get_attribute('#map-frame','data-detail')=='false'
+    assert page.locator('#stations button').count()==0
     click('[data-route="jurassic-valley"]')
     click("#grid")
     stage("race")
     assert page.evaluate("document.querySelector('canvas')===firstCanvas")
+    assert page.evaluate("firstCanvas.clientWidth===innerWidth && firstCanvas.clientHeight===innerHeight")
     assert page.text_content("#vr-name") == "Velociraptor"
     assert page.evaluate("PrehistoricRushEngine.n.prehistoricRush.getComponent('rendering').snapshot().gait.family") == "runner"
     page.keyboard.press("Escape")

@@ -49,7 +49,9 @@ Every course uses one set of placements for the distant silhouettes and nearby s
 
 Run `node tests/visual-continuity.mjs` to check surface indices, peak alignment, distance transitions, particle movement, reduced motion and reset. Add `jurassic-valley` to exercise the first circuit separately.
 
-After changing the course recipes, run `node tools/bake-landscape.mjs` for the rendered strips and `node tools/bake-heights.mjs` for the pickup heights and Foundation cells. Commit the regenerated `scenes/survey.nexus` and `scenes/heights.nexus` together with the recipes. The latter preserves the engine’s field order and blend modes for exact moving contacts. Positions outside the prepared area use the live resolver. Coastal Jungle keeps its analytic surface.
+Select a numbered region to fly from the square world map to its route. Each diamond shows a shortcut, the distance from the grid and which side to take. Choose **Whole world** to pull back. **Go to grid** takes the selected racer into that course. The altitude contours and boundary lines disappear in the race.
+
+After changing the regional paths, run `npm run kit:geography`. It builds the kit, verifies the stages, prepares Foundation cells and 63 pickup heights per route, then bakes the rendered strips. Commit the regenerated world, stages, heights and survey documents together. A changed route invalidates the old geography and room fingerprint. Run `node tests/regional-atlas.mjs` to compare the map against the active trajectories. The height document preserves the engine’s field order and blend modes for exact moving contacts. Positions outside the prepared area use the live resolver. Coastal Jungle keeps its analytic surface.
 
 The solo simulation runs at 60 fixed steps per second with bounded catch-up. When a draw stalls, a timer advances the same clock. Pause, restart and hidden tabs reset the time budget. Rooms retain their own 20 Hz clock and strict majority. Presentation interpolates the racers independently on each display refresh.
 

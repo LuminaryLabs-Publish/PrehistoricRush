@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createDrunkRouteGenerator } from "../src/domains/prehistoric-rush/kits/drunk-route-generator.js";
+import { createDrunkRouteGenerator } from "./fixtures/original-route.js";
 import {
   DEFAULT_PREHISTORIC_WORLD_ID,
   getPrehistoricRushWorldRecipe

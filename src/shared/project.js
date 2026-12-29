@@ -38,6 +38,13 @@ function link({parts}){
     if(!terrain.rockLayers[id]||!effects.airborne[id]||peaks?.length!==gates?.length||
        !peaks.every(h=>Number.isFinite(h)&&h>0)||!(light?.[1]>light?.[0]&&light[1]<terrain.horizon))
       throw Error('Invalid view settings for '+id);
+    const region=world.regions[id],recipe=game[id].recipe;
+    // The gameplay domain, atlas and both offline bakers see the same grade.
+    const rise=terrain.courseRise[id];
+    if(!(rise>0&&rise<=1))throw Error('Invalid race grade '+id);
+    game[id]={...game[id],recipe:{...recipe,courseRise:rise}};
+    if(!region.surveyId||region.trail?.goal!==recipe.runtime.goalDistance||region.trail.spacing!==recipe.route.sampleSpacing)
+      throw Error('Invalid kit route for '+id);
     if(!cup.order.includes(id)||!models.species[id]?.every(n=>models.silhouettes[n])||
        !world.regions[id].frame.every(Number.isFinite)||gates?.length!==10||
        gates.some((g,i)=>g.m<=(gates[i-1]?.m||0)||g.m>=game[id].recipe.runtime.goalDistance||Math.abs(g.bank)!==1))
@@ -82,7 +89,7 @@ export async function loadStages(){
  const {scene}=await sequence.prepare(await read('stages.nexus')).run({});
  for(const id of project.cup.order){
   const {recipe}=project[id],stage=scene[id]?.stage;
-  if(!stage||stage.world!==id||stage.goal!==recipe.runtime.goalDistance||stage.seed!==recipe.seed)
+  if(scene[id]?.track?.surveyId!==project.world.regions[id].surveyId||!stage||stage.world!==id||stage.goal!==recipe.runtime.goalDistance||stage.seed!==recipe.seed)
    throw Error('Stale stage '+id);
  }
  return freeze(scene);
@@ -98,6 +105,8 @@ export async function loadSurvey(){
   for(const [id] of Object.entries(project.world.regions)){
     const path=scene.paths[id],recipe=project[id].recipe;
     const plan=heights.paths[id];
+    if(plan?.surveyId!==project.world.regions[id].surveyId||path?.surveyId!==plan?.surveyId)throw Error('Rebuild route survey for '+id);
+    if(plan?.courseRise!==recipe.courseRise||path?.courseRise!==recipe.courseRise)throw Error('Regrade terrain for '+id);
     if(!plan||plan.seed!==recipe.seed||plan.revision!==recipe.revision||plan.goal!==recipe.runtime.goalDistance||
         !plan.pickups.every(Number.isFinite)||plan.cellSize!==96||
         Object.values(plan.cells).some(i=>!Number.isInteger(i)||!plan.surfaces[i]))

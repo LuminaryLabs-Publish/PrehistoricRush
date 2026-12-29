@@ -4,7 +4,8 @@ import {createHash} from 'node:crypto';
 import {RUNTIME_URLS} from '../../src/shared/runtime-versions.js';
 const {createSequence}=await import(RUNTIME_URLS.nexusSequence);
 import {PREHISTORIC_WORLD_RECIPES as worlds} from '../../src/domains/prehistoric-rush/world-recipes.js';
-import {createDrunkRouteGenerator} from '../../src/domains/prehistoric-rush/kits/drunk-route-generator.js';
+import {project} from '../../src/shared/project.js';
+import {regionalCourse} from '../../src/domains/prehistoric-rush/regional-course.js';
 import {correctScene,inspect,clearEdge} from './review.mjs';
 import {createPrehistoricRushCourseImplementation as createCourse} from '../../src/domains/prehistoric-rush/course-implementation.js';
 import {createRaceLine} from '../../src/domains/prehistoric-rush/race-field.js';
@@ -31,11 +32,11 @@ const parts=[
    return {recipe:{...recipe,surface,referenceSpeed:surface.end/median}};
  }),
  leaf('course',{terrain:'data'},{track:'data'},({terrain:w})=>{
-   const route=createDrunkRouteGenerator({...w.route,seed:w.seed});
+   const route=regionalCourse({...w.route,seed:w.seed});
    const length=route.samples.slice(1).reduce((m,s,i)=>m+Math.hypot(s.x-route.samples[i].x,s.z-route.samples[i].z),0);
    assert.ok(length>w.runtime.goalDistance+20);
    assert.ok(w.route.pathHalfWidth>=2.28 && w.route.pathHalfWidth+w.route.vergeWidth>=clearEdge);
-   return {track:{length,surface:w.surface,referenceSpeed:w.referenceSpeed,lanes:[0,-2.18,2.18],points:route.samples.length,geometry:hash(JSON.stringify(route.samples)),width:w.route.pathHalfWidth,sky:w.presentation.atmosphere,ecology:w.ecology.profile}};
+   return {track:{surveyId:project.world.regions[w.id].surveyId,length,surface:w.surface,referenceSpeed:w.referenceSpeed,lanes:[0,-2.18,2.18],points:route.samples.length,geometry:hash(JSON.stringify(route.samples)),width:w.route.pathHalfWidth,sky:w.presentation.atmosphere,ecology:w.ecology.profile}};
  }),
  leaf('hazards',{terrain:'data',route:'data',variant:'number'},{stage:'data'},({terrain:w,route,variant})=>{
    const stage=trailFor(w.seed,w.runtime.goalDistance,variant);

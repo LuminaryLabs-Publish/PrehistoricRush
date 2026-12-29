@@ -4,12 +4,15 @@ const PICKUP_ELEVATION_BUDGET_PER_TICK = 2;
 
 export function createRoutePickups(course) {
   // Keep semantic pickup placement deterministic, but defer Foundation height sampling.
-  // The previous eager path sampled all 62 current-route pickups before the renderer existed,
+  // The previous eager path sampled all 63 current-route pickups before the renderer existed,
   // which made gameplay construction the widest synchronous fan-out inside the old 20% phase.
   const samples = course?.route?.samples ?? [];
   const pickups = [];
-  const stride = Math.max(24, Math.floor(samples.length / 64));
-  for (let sampleIndex = stride; sampleIndex < samples.length - stride; sampleIndex += stride) {
+  // Do not put shards behind the grid or in the unscored runout.
+  const start=course?.route?.first??0, finish=course?.route?.end??samples.length-1;
+  const intervals=Math.min(64,finish-start);
+  for (let i=1; i<intervals; i++) {
+    const sampleIndex=start+Math.round((finish-start)*i/intervals);
     const point = samples[sampleIndex];
     const previous = samples[Math.max(0, sampleIndex - 2)];
     const next = samples[Math.min(samples.length - 1, sampleIndex + 2)];
