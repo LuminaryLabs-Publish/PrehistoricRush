@@ -6,6 +6,9 @@ import {flags as passFlags} from '../passkit/settings.js';
 export function raceCompanion(field,room,query,details){
   const progress=load(),prefs=progress.settings,hero=field.human,cup=!room&&query.get("cup");
   const root=document.querySelector("#valley-race"),$=sel=>root.querySelector(sel);
+  // Journal state is local-only and never participates in the simulation or cup scoring.
+  const depth=import("../depth/journal.js").then(async mod=>{await mod.prepareJournal();return mod;}).catch(()=>null);
+  let journalId=null,journalGoal="",journalRun=null;
   const audio=new Audio("./"+project.race.music);audio.preload="none";audio.loop=true;audio.volume=project.race.volume;
   let sound,unlocked=false,paused=false;
   audio.setAttribute("data-tour-sound","");audio.hidden=true;root.append(audio);
@@ -186,7 +189,7 @@ export function raceCompanion(field,room,query,details){
       return Boolean(cup&&hero.finish!=null);
     },
     update(run){
-      if(id!==run.runId){id=run.runId;next=null;recorded=false;text.textContent="";lastCue=0;lastUsed=0;warned=heard=-1;}
+      if(id!==run.runId){id=run.runId;next=null;recorded=false;text.textContent="";lastCue=0;lastUsed=0;warned=heard=-1;journalId=null;journalGoal="";journalRun=run.runId;const started=journalRun;depth.then(mod=>{if(!mod||journalRun!==started)return;try{journalId=mod.raceReceiptId(cup,query.get("round"));journalGoal=mod.nextGoal(mod.snapshot(),field.trail.world,hero.profile.id);}catch{}});}
       const done=field.complete&&(!room||room.report().done);
       const finished=hero.finish!=null;
       for(const sel of [".tour-pad",".tour-shortcuts"])$(sel).hidden=finished;
@@ -194,7 +197,7 @@ export function raceCompanion(field,room,query,details){
       const gap=mark?mark.m-hero.track.metres:Infinity;
       if(field.countdown>0){
         const touch=matchMedia("(pointer:coarse)").matches;
-        const hint=(cup?"Cup "+(Number(query.get("round"))+1)+"/5 · ":"")+(touch?"← → steer · Skill ":"A / D steer · E ")+details.activeName+" · Center is safe";
+        const hint=(cup?"Cup "+(Number(query.get("round"))+1)+"/5 · ":"")+(touch?"← → steer · Skill ":"A / D steer · E ")+details.activeName+" · Center is safe"+(journalGoal?" · "+journalGoal:"");
         const count=Math.ceil(field.countdown);if(count!==lastCue){cue(380);lastCue=count;}
         tip.hidden=false;tip.dataset.type="";tip.dataset.act="";
         tip.style.removeProperty("--remaining");
@@ -209,7 +212,22 @@ export function raceCompanion(field,room,query,details){
       resolution(finished);
       if(!done||recorded)return;
       recorded=true;cue(940,.4);
-      const result=commit({world:field.trail.world,racer:hero.profile.id,cup,round:Number(query.get("round")),results:field.order.map(e=>[e.profile.id,e.finish])});
+      const round=Number(query.get("round")),before=load().cup;
+      const eligible=!cup||(before?.id===cup&&before.racer===hero.profile.id&&before.events.length===round&&project.cup.order[round]===field.trail.world);
+      const result=commit({world:field.trail.world,racer:hero.profile.id,cup,round,results:field.order.map(e=>[e.profile.id,e.finish])});
+      if(eligible){
+        const runId=run.runId,receipt={world:field.trail.world,racer:hero.profile.id,place:field.order.indexOf(hero)+1,time:hero.finish,clears:hero.clears,moves:hero.eventWins,misses:hero.misses??0,skills:hero.used??0,cupComplete:Boolean(cup&&round===4)};
+        const receiptId=journalId;
+        depth.then(async mod=>{
+          if(!mod)return null;
+          return mod.recordRace({...receipt,id:receiptId??mod.raceReceiptId(cup,round)});
+        }).then(saved=>{
+          if(id!==runId)return;
+          const status=document.createElement("small");
+          status.textContent=saved?.saved?"Expedition recorded · "+(saved.data.state["gameplay-depth"].resources["trail-marks"]??0)+" trail marks":saved?.duplicate?"Expedition already recorded":"Expedition journal unavailable";
+          text.append(status);
+        }).catch(()=>{if(id===runId){const status=document.createElement("small");status.textContent="Journal not saved · race result unchanged";text.append(status);}});
+      }
       next=result.next;text.textContent=result.message+" · "+hero.clears+" / 10 shortcuts";
       const best=hero.bestMove;
       const chosen=best&&field.trail.events[best.i];

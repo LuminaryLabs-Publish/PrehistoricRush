@@ -29,14 +29,17 @@ export function paddock(racer,refresh){
     }
     @media(max-width:370px){.brand{font-size:28px}.tour-actions button{padding:6px 7px;font-size:10px}}
     </style>
-    <div class="tour-actions"><button id="open-guide">Guide & settings</button><button class="tour-amber" id="open-cup">Valley Cup</button></div>
-    <dialog class="tour-sheet" aria-label="Racing guide and championship"></dialog>`);
+    <div class="tour-actions"><button id="open-guide">Guide & journal</button><button class="tour-amber" id="open-cup">Valley Cup</button></div>
+    <dialog class="tour-sheet" aria-label="Racing guide, journal and championship"></dialog>`);
   const dialog=shell.querySelector("dialog.tour-sheet"),$=s=>shell.querySelector(s);
   function open(type){
     const p=load(),c=p.cup,progress=c?.events.length||0,active=c&&progress<5;
     const who=racer().id;
     dialog.innerHTML='<button type="button" class="dismiss">Close</button>';
-    if(type==="cup"){
+    if(type==="journal"){
+      const section=document.createElement("section");section.textContent="Opening expedition journal…";dialog.append(section);
+      import("../depth/journal-view.js").then(({mountJournal})=>{if(section.isConnected)mountJournal(section,worlds,names,who);}).catch(()=>{section.textContent="Journal unavailable. Racing and cup progress are unaffected.";});
+    }else if(type==="cup"){
       const board=progress?standings(c.events):[];
       dialog.insertAdjacentHTML("beforeend",`<h2>Valley Cup</h2>
         <p>Solo · Five events · ${p.cups} cups · ${p.medals} podiums<br>Earn 25 points for first, 20 for second and 16 for third. Ties go to most wins, then fastest total time, then racer ID. Everyone scores, down to 1 point for twelfth.</p>
@@ -57,11 +60,12 @@ export function paddock(racer,refresh){
         <p>Run automatically. Steer with A / D or the arrows. Hold W to boost, release to recover. Space jumps. E activates your racer’s skill. On touchscreens use the track buttons.</p>
         <p>Follow the middle for safety. Take the marked side lane and clear its obstacle for a burst of speed. Draft behind a rival before overtaking.</p>
         ${settings.map(([key,title])=>`<label>${title}<input data-pref="${key}" type="checkbox" ${p.settings[key]?"checked":""}></label>`).join("")}
-        <p>Tap a control or press a key to start audio. Use Escape to pause a solo race.</p><p>Personal bests · ${names[who]}</p>
+        <p>Tap a control or press a key to start audio. Use Escape to pause a solo race.</p><button type="button" id="open-journal">Expedition journal</button><p>Personal bests · ${names[who]}</p>
         ${worlds.map(w=>{const best=p.bests[w.id+"/"+who];return `<aside>${w.name}<b>${best?formatTime(best):"—"}</b></aside>`}).join("")}`);
+      $("#open-journal").onclick=()=>open("journal");
       for(const box of dialog.querySelectorAll("input"))box.onchange=()=>{const d=load();d.settings[box.dataset.pref]=box.checked;save(d);refresh();};
     }
-    $(".dismiss").onclick=()=>dialog.close();dialog.showModal();dialog.scrollTop=0;
+    $(".dismiss").onclick=()=>dialog.close();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
   }
   function reflectCup(){
     const cup=load().cup,round=cup?.events.length;

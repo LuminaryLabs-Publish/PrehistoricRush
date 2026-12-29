@@ -1,0 +1,137 @@
+{
+  "id": "game-depth-kit",
+  "version": "1",
+  "inputs": {
+    "profile": "object",
+    "state": "object",
+    "event": "object"
+  },
+  "outputs": {
+    "state": "object"
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "use": "depth.begin",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "event": "input.event",
+        "state": "input.state"
+      }
+    },
+    {
+      "id": "progression",
+      "use": "domain.progression",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "event": "input.event",
+        "state": "begin.state"
+      }
+    },
+    {
+      "id": "world_depth",
+      "use": "domain.world-depth",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "event": "input.event",
+        "state": "progression.state"
+      }
+    },
+    {
+      "id": "gameplay_depth",
+      "use": "domain.gameplay-depth",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "event": "input.event",
+        "state": "world_depth.state"
+      }
+    },
+    {
+      "id": "living_systems",
+      "use": "domain.living-systems",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "event": "input.event",
+        "state": "gameplay_depth.state"
+      }
+    },
+    {
+      "id": "replayability",
+      "use": "domain.replayability",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "event": "input.event",
+        "state": "living_systems.state"
+      }
+    },
+    {
+      "id": "player_identity",
+      "use": "domain.player-identity",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "event": "input.event",
+        "state": "replayability.state"
+      }
+    },
+    {
+      "id": "presentation",
+      "use": "domain.presentation",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "event": "input.event",
+        "state": "player_identity.state"
+      }
+    },
+    {
+      "id": "narrative",
+      "use": "domain.narrative",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "event": "input.event",
+        "state": "presentation.state"
+      }
+    },
+    {
+      "id": "discovery",
+      "use": "domain.discovery",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "event": "input.event",
+        "state": "narrative.state"
+      }
+    },
+    {
+      "id": "longevity",
+      "use": "domain.longevity",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "event": "input.event",
+        "state": "discovery.state"
+      }
+    },
+    {
+      "id": "commit",
+      "use": "depth.commit",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "event": "input.event",
+        "state": "longevity.state"
+      }
+    }
+  ],
+  "publish": {
+    "state": "commit.state"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "game-depth-audit",
+  "version": "1",
+  "inputs": {
+    "profile": "object",
+    "observations": "object"
+  },
+  "outputs": {
+    "report": "array"
+  },
+  "steps": [
+    {
+      "id": "audit",
+      "use": "depth.analyze",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "observations": "input.observations"
+      }
+    }
+  ],
+  "publish": {
+    "report": "audit.report"
+  }
+}

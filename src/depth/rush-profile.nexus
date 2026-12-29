@@ -1,0 +1,496 @@
+{
+  "id": "rush.depth-profile",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "profile": "object"
+  },
+  "steps": [
+    {
+      "id": "profile",
+      "use": "rush.profile",
+      "version": "1",
+      "bind": {
+        "profile": {
+          "value": {
+            "id": "prehistoric-rush-depth-v1",
+            "intent": "Master safe and risky racing lines across all five habitats; keep the original race competitive and all racers available.",
+            "protected": [
+              "Physics and race clocks",
+              "Race and cup standings",
+              "Network authority",
+              "Original unlocks, controls and renderer",
+              "No competitive advantages"
+            ],
+            "rules": {
+              "progression": [
+                {
+                  "action": "finish",
+                  "key": "scout",
+                  "amount": 1,
+                  "threshold": 3,
+                  "unlock": "scout"
+                },
+                {
+                  "action": "finish",
+                  "key": "pathfinder",
+                  "amount": 1,
+                  "threshold": 10,
+                  "unlock": "pathfinder"
+                },
+                {
+                  "action": "finish",
+                  "key": "veteran",
+                  "amount": 1,
+                  "threshold": 25,
+                  "unlock": "veteran"
+                },
+                {
+                  "action": "shortcut",
+                  "key": "route-mastery",
+                  "amount": 1,
+                  "threshold": 15,
+                  "unlock": "route-specialist"
+                }
+              ],
+              "world-depth": [
+                {
+                  "action": "world:jurassic-valley",
+                  "key": "jurassic-valley"
+                },
+                {
+                  "action": "secret:jurassic-valley",
+                  "key": "jurassic-valley",
+                  "secret": true
+                },
+                {
+                  "action": "world:desert-plains",
+                  "key": "desert-plains"
+                },
+                {
+                  "action": "secret:desert-plains",
+                  "key": "desert-plains",
+                  "secret": true
+                },
+                {
+                  "action": "world:swamp-basin",
+                  "key": "swamp-basin"
+                },
+                {
+                  "action": "secret:swamp-basin",
+                  "key": "swamp-basin",
+                  "secret": true
+                },
+                {
+                  "action": "world:volcanic-highlands",
+                  "key": "volcanic-highlands"
+                },
+                {
+                  "action": "secret:volcanic-highlands",
+                  "key": "volcanic-highlands",
+                  "secret": true
+                },
+                {
+                  "action": "world:coastal-jungle",
+                  "key": "coastal-jungle"
+                },
+                {
+                  "action": "secret:coastal-jungle",
+                  "key": "coastal-jungle",
+                  "secret": true
+                }
+              ],
+              "gameplay-depth": [
+                {
+                  "action": "shortcut",
+                  "key": "risky-route",
+                  "resource": "trail-marks",
+                  "gain": 1,
+                  "choice": "shortcut"
+                },
+                {
+                  "action": "safe-finish",
+                  "key": "safe-route",
+                  "resource": "trail-marks",
+                  "gain": 1,
+                  "choice": "safe"
+                },
+                {
+                  "action": "claim-emblem",
+                  "key": "emblem",
+                  "resource": "trail-marks",
+                  "cost": 8,
+                  "choice": "expedition-emblem"
+                }
+              ],
+              "living-systems": [
+                {
+                  "action": "successful-move",
+                  "key": "adaptation",
+                  "condition": "successful-moves",
+                  "delta": 1,
+                  "trigger": "adapted"
+                },
+                {
+                  "action": "skill-use",
+                  "key": "skill",
+                  "condition": "skill-uses",
+                  "delta": 1,
+                  "trigger": "skill-used"
+                },
+                {
+                  "action": "secret:jurassic-valley",
+                  "key": "jurassic-valley",
+                  "condition": "jurassic-valley",
+                  "delta": 1,
+                  "trigger": "route-studied:jurassic-valley"
+                },
+                {
+                  "action": "secret:desert-plains",
+                  "key": "desert-plains",
+                  "condition": "desert-plains",
+                  "delta": 1,
+                  "trigger": "route-studied:desert-plains"
+                },
+                {
+                  "action": "secret:swamp-basin",
+                  "key": "swamp-basin",
+                  "condition": "swamp-basin",
+                  "delta": 1,
+                  "trigger": "route-studied:swamp-basin"
+                },
+                {
+                  "action": "secret:volcanic-highlands",
+                  "key": "volcanic-highlands",
+                  "condition": "volcanic-highlands",
+                  "delta": 1,
+                  "trigger": "route-studied:volcanic-highlands"
+                },
+                {
+                  "action": "secret:coastal-jungle",
+                  "key": "coastal-jungle",
+                  "condition": "coastal-jungle",
+                  "delta": 1,
+                  "trigger": "route-studied:coastal-jungle"
+                }
+              ],
+              "replayability": [
+                {
+                  "action": "finish",
+                  "key": "career",
+                  "variant": "race"
+                },
+                {
+                  "action": "cup-finish",
+                  "key": "cup",
+                  "variant": "valley-cup"
+                }
+              ],
+              "player-identity": [
+                {
+                  "action": "finish",
+                  "key": "career",
+                  "achievement": "first-finish",
+                  "reputation": 1
+                },
+                {
+                  "action": "podium",
+                  "key": "podiums",
+                  "achievement": "podium",
+                  "reputation": 1
+                },
+                {
+                  "action": "claim-emblem",
+                  "key": "emblem",
+                  "cosmetic": "expedition-emblem"
+                },
+                {
+                  "action": "racer:tyrannosaurus-rex",
+                  "key": "tyrannosaurus-rex",
+                  "reputation": 1
+                },
+                {
+                  "action": "racer:velociraptor",
+                  "key": "velociraptor",
+                  "reputation": 1
+                },
+                {
+                  "action": "racer:triceratops",
+                  "key": "triceratops",
+                  "reputation": 1
+                },
+                {
+                  "action": "racer:stegosaurus",
+                  "key": "stegosaurus",
+                  "reputation": 1
+                },
+                {
+                  "action": "racer:spinosaurus",
+                  "key": "spinosaurus",
+                  "reputation": 1
+                },
+                {
+                  "action": "racer:ankylosaurus",
+                  "key": "ankylosaurus",
+                  "reputation": 1
+                },
+                {
+                  "action": "racer:pachycephalosaurus",
+                  "key": "pachycephalosaurus",
+                  "reputation": 1
+                },
+                {
+                  "action": "racer:carnotaurus",
+                  "key": "carnotaurus",
+                  "reputation": 1
+                },
+                {
+                  "action": "racer:gallimimus",
+                  "key": "gallimimus",
+                  "reputation": 1
+                },
+                {
+                  "action": "racer:therizinosaurus",
+                  "key": "therizinosaurus",
+                  "reputation": 1
+                },
+                {
+                  "action": "racer:brachiosaurus",
+                  "key": "brachiosaurus",
+                  "reputation": 1
+                },
+                {
+                  "action": "racer:pteranodon",
+                  "key": "pteranodon",
+                  "reputation": 1
+                },
+                {
+                  "action": "cup-finish",
+                  "key": "cup",
+                  "achievement": "cup-racer"
+                },
+                {
+                  "action": "explore-all",
+                  "key": "explorer",
+                  "achievement": "five-worlds"
+                }
+              ],
+              "presentation": [
+                {
+                  "action": "finish",
+                  "key": "journal",
+                  "cue": "journal",
+                  "caption": "Expedition recorded."
+                },
+                {
+                  "action": "claim-emblem",
+                  "key": "emblem",
+                  "cue": "emblem",
+                  "caption": "Expedition emblem unlocked."
+                },
+                {
+                  "action": "explore-all",
+                  "key": "explorer",
+                  "cue": "explorer",
+                  "caption": "All five worlds explored."
+                }
+              ],
+              "narrative": [
+                {
+                  "action": "finish",
+                  "key": "scout-chapter",
+                  "flag": "scout-chapter",
+                  "requiresUnlock": "scout"
+                },
+                {
+                  "action": "finish",
+                  "key": "pathfinder-chapter",
+                  "flag": "pathfinder-chapter",
+                  "requiresUnlock": "pathfinder"
+                },
+                {
+                  "action": "finish",
+                  "key": "veteran-chapter",
+                  "flag": "veteran-chapter",
+                  "requiresUnlock": "veteran"
+                },
+                {
+                  "action": "secret:jurassic-valley",
+                  "key": "jurassic-valley",
+                  "flag": "field-note:jurassic-valley"
+                },
+                {
+                  "action": "secret:desert-plains",
+                  "key": "desert-plains",
+                  "flag": "field-note:desert-plains"
+                },
+                {
+                  "action": "secret:swamp-basin",
+                  "key": "swamp-basin",
+                  "flag": "field-note:swamp-basin"
+                },
+                {
+                  "action": "secret:volcanic-highlands",
+                  "key": "volcanic-highlands",
+                  "flag": "field-note:volcanic-highlands"
+                },
+                {
+                  "action": "secret:coastal-jungle",
+                  "key": "coastal-jungle",
+                  "flag": "field-note:coastal-jungle"
+                }
+              ],
+              "discovery": [
+                {
+                  "action": "secret:jurassic-valley",
+                  "key": "jurassic-valley",
+                  "requiresVisit": "jurassic-valley",
+                  "hint": "Read forest lanes early; jump the marked obstacle."
+                },
+                {
+                  "action": "secret:desert-plains",
+                  "key": "desert-plains",
+                  "requiresVisit": "desert-plains",
+                  "hint": "Commit boost before the dune crest; recover on straights."
+                },
+                {
+                  "action": "secret:swamp-basin",
+                  "key": "swamp-basin",
+                  "requiresVisit": "swamp-basin",
+                  "hint": "Keep a safe line when the obstacle is not clear."
+                },
+                {
+                  "action": "secret:volcanic-highlands",
+                  "key": "volcanic-highlands",
+                  "requiresVisit": "volcanic-highlands",
+                  "hint": "Watch the vent window before taking the side lane."
+                },
+                {
+                  "action": "secret:coastal-jungle",
+                  "key": "coastal-jungle",
+                  "requiresVisit": "coastal-jungle",
+                  "hint": "Time the tide window or use Water Rush when available."
+                }
+              ],
+              "longevity": [
+                {
+                  "action": "finish",
+                  "key": "career",
+                  "target": 25
+                },
+                {
+                  "action": "shortcut",
+                  "key": "shortcuts",
+                  "target": 30
+                },
+                {
+                  "action": "podium",
+                  "key": "podiums",
+                  "target": 5
+                },
+                {
+                  "action": "world:jurassic-valley",
+                  "key": "jurassic-valley",
+                  "target": 3
+                },
+                {
+                  "action": "world:desert-plains",
+                  "key": "desert-plains",
+                  "target": 3
+                },
+                {
+                  "action": "world:swamp-basin",
+                  "key": "swamp-basin",
+                  "target": 3
+                },
+                {
+                  "action": "world:volcanic-highlands",
+                  "key": "volcanic-highlands",
+                  "target": 3
+                },
+                {
+                  "action": "world:coastal-jungle",
+                  "key": "coastal-jungle",
+                  "target": 3
+                },
+                {
+                  "action": "racer:tyrannosaurus-rex",
+                  "key": "tyrannosaurus-rex",
+                  "target": 3
+                },
+                {
+                  "action": "racer:velociraptor",
+                  "key": "velociraptor",
+                  "target": 3
+                },
+                {
+                  "action": "racer:triceratops",
+                  "key": "triceratops",
+                  "target": 3
+                },
+                {
+                  "action": "racer:stegosaurus",
+                  "key": "stegosaurus",
+                  "target": 3
+                },
+                {
+                  "action": "racer:spinosaurus",
+                  "key": "spinosaurus",
+                  "target": 3
+                },
+                {
+                  "action": "racer:ankylosaurus",
+                  "key": "ankylosaurus",
+                  "target": 3
+                },
+                {
+                  "action": "racer:pachycephalosaurus",
+                  "key": "pachycephalosaurus",
+                  "target": 3
+                },
+                {
+                  "action": "racer:carnotaurus",
+                  "key": "carnotaurus",
+                  "target": 3
+                },
+                {
+                  "action": "racer:gallimimus",
+                  "key": "gallimimus",
+                  "target": 3
+                },
+                {
+                  "action": "racer:therizinosaurus",
+                  "key": "therizinosaurus",
+                  "target": 3
+                },
+                {
+                  "action": "racer:brachiosaurus",
+                  "key": "brachiosaurus",
+                  "target": 3
+                },
+                {
+                  "action": "racer:pteranodon",
+                  "key": "pteranodon",
+                  "target": 3
+                },
+                {
+                  "action": "cup-finish",
+                  "key": "cups",
+                  "target": 3
+                },
+                {
+                  "action": "explore-all",
+                  "key": "all-worlds",
+                  "target": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "profile": "profile.profile"
+  }
+}

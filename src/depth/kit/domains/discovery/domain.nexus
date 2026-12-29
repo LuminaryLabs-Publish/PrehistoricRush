@@ -1,0 +1,27 @@
+{
+  "id": "domain.discovery",
+  "version": "1",
+  "inputs": {
+    "profile": "object",
+    "state": "object",
+    "event": "object"
+  },
+  "outputs": {
+    "state": "object"
+  },
+  "steps": [
+    {
+      "id": "apply",
+      "use": "depth.discovery",
+      "version": "1",
+      "bind": {
+        "profile": "input.profile",
+        "event": "input.event",
+        "state": "input.state"
+      }
+    }
+  ],
+  "publish": {
+    "state": "apply.state"
+  }
+}
