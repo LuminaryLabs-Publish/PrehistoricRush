@@ -2,7 +2,7 @@ import {load,save,begin,standings,formatTime} from "../shared/championship.js";
 import {PREHISTORIC_WORLD_RECIPES as worlds} from "../domains/prehistoric-rush/world-recipes.js";
 import {listRacerProfiles} from "../racers/racer-catalog.js";
 const names=Object.fromEntries(listRacerProfiles().map(p=>[p.id,p.displayName]));
-export function paddock(racer,refresh){
+export function paddock(racer,refresh,run){
   const shell=document.querySelector(".menu-shell");
   shell.insertAdjacentHTML("beforeend",`
     <style>
@@ -53,7 +53,7 @@ export function paddock(racer,refresh){
         const gap=board[0].points-b.points;
         $(".cup-position").textContent=names[b.id]+" · #"+(i+1)+" with "+b.points+" points · "+(i===0?(progress===5?"Cup champion":"Leading"):gap?gap+" behind "+names[board[0].id]:"Tied on points");
       }
-      $("#begin").onclick=()=>{const link=begin(who);if(link)location.href=link;else $("#begin").textContent="Enable browser storage to start a cup";};
+      $("#begin").onclick=()=>{const link=begin(who);if(link){dialog.close();if(run)run(link);else location.href=link;}else $("#begin").textContent="Enable browser storage to start a cup";};
     }else{
       const settings=[["tour","Lightweight 3D · Off for cinematic"],["sound","Music and race cues"],["steady","Steady camera"],...(p.cups?[["gold","Amber trim"]]:[])];
       dialog.insertAdjacentHTML("beforeend",`<h2>Race guide</h2>
@@ -74,4 +74,5 @@ export function paddock(racer,refresh){
   reflectCup();addEventListener("pageshow",reflectCup);addEventListener("storage",reflectCup);
   $("#open-cup").onclick=()=>open("cup");$("#open-guide").onclick=()=>open("guide");
   if(new URLSearchParams(location.search).has("standings"))open("cup");
+  return {open,reflectCup};
 }

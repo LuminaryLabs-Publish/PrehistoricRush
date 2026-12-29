@@ -62,10 +62,10 @@ function makeStartingGrid(THREE, world, field) {
   return grid;
 }
 
-export async function createRaceFieldView(THREE, scene, field, world, playerMesh) {
+export async function createRaceFieldView(THREE, scene, field, world, playerMesh, roster) {
   const models = await Promise.all(field.rivals.map(async (entry) => {
-    const {modelBuffer, record}=await fetchRacerModelAsset(entry.profile.id);
-    const model=await createThreePrebuiltRacerModel(THREE,modelBuffer,{
+    const {modelBuffer, record}=roster?{}:await fetchRacerModelAsset(entry.profile.id);
+    const model=roster?.get(entry.profile.id)??await createThreePrebuiltRacerModel(THREE,modelBuffer,{
       name:entry.profile.id+"-ai",transform:record.runtimeTransform
     });
     model.object.userData.racerId=entry.profile.id;
@@ -178,7 +178,7 @@ export async function createRaceFieldView(THREE, scene, field, world, playerMesh
     shades.instanceMatrix.needsUpdate=true;
   }
   function dispose() {
-    for(const {model} of models) { scene.remove(model.object); model.dispose(); }
+    for(const {model} of models) { scene.remove(model.object); if(!roster)model.dispose(); }
     scene.remove(gate,shades,grid,marker,rings);
     rings.geometry.dispose(); rings.material.dispose(); rings.dispose();
     grid.traverse(node=>{node.geometry?.dispose();node.material?.dispose();if(node.isInstancedMesh) node.dispose();});

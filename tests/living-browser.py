@@ -1,0 +1,157 @@
+"""Exercise the local build or a staged Pages directory.
+The real game handles input, route changes, results and persistence. Fixed-size
+ticks advance the test races between drawings. This test does not measure FPS.
+"""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+import json
+import os
+import sys
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
+CAPTURE = os.environ.get("RUSH_EVIDENCE")
+REVISION = json.loads((ROOT / "release.json").read_text())["revision"] if (ROOT / "release.json").exists() else None
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128
+
+
+def test(page, url):
+    errors = []
+    page.set_default_timeout(150000)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: errors.append(m.text[:260]) if m.type == "error" else None)
+    page.on("response", lambda r: errors.append((r.status, r.url)) if r.status >= 400 else None)
+
+    def stage(name):
+        page.wait_for_function("n=>document.body.dataset.stage===n", arg=name, polling=200)
+
+    def snap(name):
+        page.evaluate("()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(1))))")
+        if CAPTURE:
+            dst = Path(CAPTURE)
+            dst.mkdir(exist_ok=True, parents=True)
+            page.screenshot(path=str(dst / (name + ".jpg")), quality=87)
+
+    def click(selector):
+        page.locator(selector).first.click()
+
+    def advance(goal):
+        return page.evaluate("""target=>{
+          const game=PrehistoricRushEngine.n.prehistoricRush.getComponent("gameplay");
+          const f=game.field;
+          for(let i=0;i<6400&&!f.complete&&f.human.track.metres<target;i++){
+            game.setInput({boost:i%143<54,jump:i%112===9,ability:i%139===7,steer:0});
+            game.tick(.05,.05);
+          }
+          return [f.trail.world,f.human.profile.id,f.human.eventIndex,f.trail.events.length,
+            f.order.filter(x=>x.finish>0).length,f.complete];
+        }""", goal)
+
+    page.goto(url, wait_until="domcontentloaded")
+    stage("title")
+    if REVISION:
+        assert page.get_attribute("html", "data-release") == REVISION
+    page.evaluate("window.firstCanvas=document.querySelector('canvas')")
+    snap("title")
+    click("#start-run")
+    stage("pick")
+    ids = page.locator("#rail button").evaluate_all("els=>els.map(b=>b.dataset.racerId)")
+    assert len(set(ids)) == 12
+    for racer in ids:
+        click('[data-racer-id="'+racer+'"]')
+        assert page.get_attribute("body", "data-selected-racer") == racer
+    click('[data-racer-id="velociraptor"]')
+    snap("pick")
+    page.set_viewport_size({"width": 390, "height": 844})
+    snap("portrait")
+    click("#customize")
+    click('[data-field="motif"][data-value="1"]')
+    snap("studio")
+    click("#apply")
+    assert page.evaluate("JSON.parse(localStorage.getItem('rush.livery.1.velociraptor')).motif") == 1
+    click("#confirm")
+    stage("map")
+    assert page.locator("#pins button:visible").count() == 5
+    snap("portrait-map")
+    page.set_viewport_size({"width": 960, "height": 605})
+    snap("atlas")
+    assert page.locator("#pins button:visible").count() == 5
+    routes = page.locator("[data-route]").evaluate_all("els=>els.map(b=>b.dataset.route)")
+    for course in routes:
+        click('[data-pin="'+course+'"]')
+        assert page.get_attribute('[data-route="'+course+'"]', "aria-pressed") == "true"
+    click('[data-route="jurassic-valley"]')
+    click("#grid")
+    stage("race")
+    assert page.evaluate("document.querySelector('canvas')===firstCanvas")
+    page.keyboard.press("Escape")
+    click("dialog.tour-stop button:nth-of-type(3)")
+    click("input[data-pref=steady]")
+    click(".dismiss")
+    click("dialog.tour-stop button")
+    assert page.get_attribute("html", "data-prehistoric-reduced-motion") == "true"
+    click("#pause")
+    click("dialog.tour-stop a")
+    stage("pick")
+    print("Roster, saved look, map, pause and return passed", flush=True)
+    click("#open-cup")
+    click("#begin")
+    seen = set()
+    for i in range(5):
+        stage("race")
+        world, racer, *_ = advance(145)
+        assert world in routes and world not in seen and racer == "velociraptor"
+        seen.add(world)
+        snap(world)
+        result = page.evaluate("""()=>{
+          const view=PrehistoricRushEngine.n.prehistoricRush.getComponent('rendering');
+          const ids=new Set(),s=view.snapshot();
+          view.scene.traverse(o=>{if(o.userData.racerId)ids.add(o.userData.racerId)});
+          return [view.renderer.domElement===firstCanvas,ids.size,s.terrainPatchCount,s.stream.peak];
+        }""")
+        assert result[:3] == [True, 12, 12] and result[3] <= 16, result
+        # Yield to Chromium between groups of ticks so terrain swaps and cleanup
+        # also run during a long race on a shared software GPU.
+        for goal in range(560, 6200, 560):
+            _, _, crossed, events, finishers, done = advance(goal)
+            if done:
+                break
+            page.evaluate("()=>new Promise(ok=>requestAnimationFrame(()=>ok(1)))")
+        assert crossed == events and finishers == 12 and done
+        page.wait_for_selector(".vr-results:not([hidden])")
+        print("Cup", i+1, world, events, "events", finishers, "finishers", flush=True)
+        click(".vr-card button")
+    stage("title")
+    page.wait_for_selector(".tour-sheet[open]")
+    snap("standings")
+    page.reload(wait_until="domcontentloaded")
+    stage("title")
+    assert page.evaluate("JSON.parse(localStorage.getItem('rush.championship.1')).cups") == 1
+    assert page.evaluate("JSON.parse(localStorage.getItem('rush.livery.1.velociraptor')).motif") == 1
+    if REVISION:
+        assert page.get_attribute("html", "data-release") == REVISION
+    assert not errors, errors
+    print("All five circuits, one canvas, standings and reload passed", flush=True)
+
+
+if __name__ == "__main__":
+    with Server(("127.0.0.1", 0), partial(Handler, directory=str(ROOT))) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever, daemon=True).start()
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"), args=[
+            "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+            "--disable-dev-shm-usage", "--disable-background-timer-throttling"])
+        try:
+            test(browser.new_page(viewport={"width": 960, "height": 605}), f"http://127.0.0.1:{server.server_port}/")
+        finally:
+            browser.close()
+            server.shutdown()

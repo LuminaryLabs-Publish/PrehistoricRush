@@ -25,7 +25,15 @@
     "hazards": "scenes/hazards.nexus",
     "lens": "scenes/lens.nexus",
     "rewards": "scenes/rewards.nexus",
-    "authority": "scenes/authority.nexus"
+    "authority": "scenes/authority.nexus",
+    "world": "scenes/world.nexus",
+    "terrain": "scenes/terrain.nexus",
+    "models": "scenes/models.nexus",
+    "composition": "scenes/composition.nexus",
+    "lod": "scenes/lod.nexus",
+    "streaming": "scenes/streaming.nexus",
+    "rendering": "scenes/rendering.nexus",
+    "survey": "scenes/survey.nexus"
   },
   "nexusEngine": {
     "branch": "0.0.8",

@@ -1,3 +1,5 @@
+import {timing,queueJump} from './passkit/feedback.js';
+import {solo} from './passkit/settings.js';
 import {raceCompanion} from "./pages/race-companion.js";
 import {load as loadProgress} from "./shared/championship.js";
 import { createRaceField } from "./domains/prehistoric-rush/race-field.js";
@@ -21,8 +23,10 @@ import { createRacerCharacterProfile, getRacerRosterDetails } from "./racers/rac
 import { loadSelectedRacerId, saveSelectedRacerId } from "./racers/racer-selection-store.js";
 import { resolveCameraTerrainClearance, resolveCloseChasePosition, resolveRacerCameraResponse, smoothCameraValue } from "./domains/prehistoric-rush/camera-response.js";
 
+export async function launchRace(session){
+const signal=session?.signal;
 const startupStartedAt = performance.now();
-const app = document.querySelector("#app") ?? document.body;
+const app = session?.host??document.querySelector("#app")??document.body;
 app.innerHTML = `<section data-race-screen="true" style="position:fixed;inset:0;background:#101b13;color:#f3e7ba;font:14px system-ui,sans-serif;overflow:hidden"><div id="prehistoric-render-host" data-race-renderer="true" style="position:absolute;inset:0"></div><aside data-race-hud="true" style="position:absolute;inset:0;z-index:4;pointer-events:none"><span id="prehistoric-racer-badge" style="position:absolute;left:24px;top:20px;color:#f3e7ba;font-size:16px;font-weight:900;letter-spacing:.08em;text-transform:uppercase"></span><div id="prehistoric-status" data-race-status="true" style="position:absolute;left:24px;top:48px;line-height:1.45">Loading Nexus World…</div><div id="prehistoric-stamina" role="meter" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-stamina-phase="gold" style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:80vw;height:10px;border-radius:999px;overflow:visible;background:linear-gradient(90deg,#c85b55 0%,#c85b55 30%,#d5ad55 30%,#d5ad55 60%,#72b87b 60%,#72b87b 92%,#e2bd55 92%,#e2bd55 100%);box-shadow:0 2px 12px #0008"><span id="prehistoric-stamina-fill" style="position:absolute;inset:0;transform-origin:left center;transform:scaleX(1);border-radius:999px;background:#fff;opacity:.2"></span><span id="prehistoric-stamina-marker" style="position:absolute;left:100%;top:50%;width:3px;height:18px;border-radius:999px;background:#fff;box-shadow:0 0 8px #fff;transform:translate(-50%,-50%)"></span><span id="prehistoric-stamina-orb" aria-hidden="true" style="position:absolute;left:100%;top:50%;width:11px;height:11px;border-radius:50%;background:#fff3ae;box-shadow:0 0 9px 3px #ffd85c,0 0 20px 7px #f4b83f88;transform:translate(-50%,-50%);animation:prehistoric-rush-stamina-burst 1s ease-in-out infinite"><i style="position:absolute;left:50%;top:-10px;width:2px;height:31px;border-radius:2px;background:#ffe18a;transform:translateX(-50%)"></i><i style="position:absolute;left:-10px;top:50%;width:31px;height:2px;border-radius:2px;background:#ffe18a;transform:translateY(-50%)"></i><i style="position:absolute;left:50%;top:50%;width:2px;height:31px;border-radius:2px;background:#fff;transform:translate(-50%,-50%) rotate(45deg)"></i><i style="position:absolute;left:50%;top:50%;width:2px;height:31px;border-radius:2px;background:#fff;transform:translate(-50%,-50%) rotate(-45deg)"></i></span></div></aside><style>@keyframes prehistoric-rush-stamina-burst{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(.85)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}}</style></section>`;
 const host = document.querySelector("#prehistoric-render-host");
 const statusNode = document.querySelector("#prehistoric-status");
@@ -122,8 +126,10 @@ let room=null;
 if(runtimeSearch.get("online")==="1"&&!diagnosticFoundationOnly){
   try{
     const {joinValley}=await import("./network/valley-room.js");
-    room=await joinValley(resolvePlayableRacerProfile(requestedRacerId).id,text=>setLoading(0.13,text), worldRecipe);
+    room=await joinValley(resolvePlayableRacerProfile(requestedRacerId).id,text=>{setLoading(0.13,text);session?.notice(text)}, worldRecipe);
+    if(session)session.room=room;
   }catch(error){
+    if(session)throw error;
     statusNode.style.pointerEvents="auto";
     statusNode.textContent=error.message+" ";
     const a=document.createElement("a");a.href="./menu.html";a.textContent="Return to menu";a.style.color="#ffd15c";statusNode.appendChild(a);
@@ -131,7 +137,7 @@ if(runtimeSearch.get("online")==="1"&&!diagnosticFoundationOnly){
   }
 }
 const map=room&&runtimeSearch.get("view")==="map"?await import("./render/valley-map.js"):null;
-const useTour=!map&&!diagnosticFoundationOnly&&runtimeSearch.get("view")==="tour";
+const useTour=!map&&!diagnosticFoundationOnly&&(!!session||runtimeSearch.get("view")==="tour");
 const tour=useTour?await import("./render/tour-view.js"):null;
 const racerProfile = resolvePlayableRacerProfile(room?.racer??requestedRacerId);
 const racerModelVariant = racerProfile.id === "triceratops" && runtimeSearch.get("model") === "reviewed-candidate"
@@ -189,7 +195,8 @@ globalThis.addEventListener?.("unhandledrejection", onStartupRejection);
 
 startup.working("renderer", 0, "Creating the WebGL canvas");
 setLoading(startup.getDescriptor().progress, "Preparing renderer");
-const renderSurface = map?map.mapSurface(host):tour?tour.compactSurface(THREE,host):measureStartup("rendererSurfaceCreation", () => createPrehistoricRushRenderSurface(THREE, { host }));
+const renderSurface = session?.surface??(map?map.mapSurface(host):tour?tour.compactSurface(THREE,host):measureStartup("rendererSurfaceCreation", () => createPrehistoricRushRenderSurface(THREE, { host })));
+if(session)host.appendChild(renderSurface.renderer.domElement);
 startup.ready("renderer", { canvas: true, backend: map?"map":"webgl2" }, "Renderer and canvas ready");
 await yieldStartupFrame();
 
@@ -241,9 +248,10 @@ function restartRace(){
   if(room){const p=room.report().phase;if(p==="lobby"||p==="results")room.ready();}
   else if(!companion?.advance())gameplay.start();
 }
+if(session)session.restart=restartRace;
 const raceHud = field ? createRaceHud(field, rosterDetails, restartRace, worldRecipe) : null;
 const roomHud=room?(await import("./pages/room-hud.js")).createRoomHud(room,field,worldRecipe):null;
-const companion=field?raceCompanion(field,room,runtimeSearch,rosterDetails):null;
+const companion=field?raceCompanion(field,room,runtimeSearch,rosterDetails,session):null;
 startup.ready("player", { racerId: racerProfile.id }, "Player and gameplay ready");
 engine.n.prehistoricRush.bindCompute({ computeHost, selection: computeSelection });
 await yieldStartupFrame();
@@ -262,7 +270,7 @@ const racerPresentation = Object.freeze({
 startup.working("foundation", 0, "Committing visible Foundation terrain");
 setLoading(startup.getDescriptor().progress, "Preparing starting area");
 let foundationStartupProgressActive = true;
-const rendering = map?map.createMapView(THREE,{renderSurface,gameplay,world}):tour?await tour.createTourView(THREE,{surface:renderSurface,field,world,assets:assetSession}):await measureStartupAsync("rendererStartup", () => createPrehistoricRushRenderingImplementation(THREE, {
+const rendering = map?map.createMapView(THREE,{renderSurface,gameplay,world}):tour?await tour.createTourView(THREE,{surface:renderSurface,field,world,assets:assetSession,session}):await measureStartupAsync("rendererStartup", () => createPrehistoricRushRenderingImplementation(THREE, {
   host,
   world,
   course,
@@ -311,13 +319,14 @@ const syncReducedMotion = () => {
   document.documentElement.dataset.prehistoricReducedMotion = reducedMotion ? "true" : "false";
 };
 syncReducedMotion();
+if(session)session.syncMotion=syncReducedMotion;
 reducedMotionQuery?.addEventListener?.("change", syncReducedMotion);
 
 let left = false;
 let right = false;
 let boost = false;
-import {solo} from './passkit/settings.js';
-import {timing,queueJump} from './passkit/feedback.js';
+
+
 let jumpTime=-1,hitAge=1,bonusAge=1,previousChoice=-1,previousRun=-1;
 let lastSteer = 0;
 let lastBoost = false;
@@ -331,7 +340,7 @@ let lastBoost = false;
   }
 
 addEventListener("keydown", (event) => {
-  if(companion?.paused)return;
+  if(companion?.paused||!session?.ready&&session)return;
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space", "KeyE"].includes(event.code)) event.preventDefault();
   if (["KeyA", "ArrowLeft"].includes(event.code)) left = true;
   if (["KeyD", "ArrowRight"].includes(event.code)) right = true;
@@ -343,23 +352,23 @@ addEventListener("keydown", (event) => {
   }
   if (event.code === "KeyE") gameplay.setInput({ ability: true });
   if (event.code === "Enter" && !event.repeat && !event.target.closest?.("button,a")) { restartRace(); last = performance.now(); }
-});
+},{signal});
 addEventListener("keyup", (event) => {
   if (["KeyA", "ArrowLeft"].includes(event.code)) left = false;
   if (["KeyD", "ArrowRight"].includes(event.code)) right = false;
   if (["KeyW", "ArrowUp"].includes(event.code)) boost = false;
   pollControls();
-});
+},{signal});
 addEventListener("blur", () => {
   left = false; right = false; boost = false;
   lastSteer = 0; lastBoost = false;
   gameplay.setInput({ steer: 0, boost: false });
-});
+},{signal});
 addEventListener("resize", () => {
   rendering.camera.aspect = innerWidth / innerHeight;
   rendering.camera.updateProjectionMatrix();
   rendering.renderer.setSize(innerWidth, innerHeight);
-});
+},{signal});
 
 const subjectBounds = { min: [0, 0, 0], max: [0, 0, 0] };
 const cameraRequest = {
@@ -511,6 +520,7 @@ function requestNextFrame() {
 }
 
 function loop(now) {
+  if(signal?.aborted)return;
   const wallDt = Math.max(0, (now - last) / 1000);
   const dt = Math.min(0.05, wallDt);
   last = now;
@@ -553,6 +563,7 @@ function loop(now) {
 const initial = gameplay.readState();
 rendering.draw(initial, cameraFrame(initial, 1 / 60), 1 / 60);
 // Let the actual streaming pipeline settle behind the starting grid.
+if(session)await session.reveal(rendering,field,room);
 if(field&&!map&&!tour){
   for(let pass=0;pass<14;pass++){
     const view=rendering.snapshot();
@@ -651,10 +662,18 @@ if(room){
   room.bind(gameplay,engine);
   engine.n.prehistoricRush.bindOptionalPresentation("room",room);
 }
-globalThis.addEventListener?.("pagehide", () => {
+const detach = () => {
   globalThis.removeEventListener?.("error", onStartupError);
   globalThis.removeEventListener?.("unhandledrejection", onStartupRejection);
   reducedMotionQuery?.removeEventListener?.("change", syncReducedMotion);
-}, { once: true });
+};
+globalThis.addEventListener?.("pagehide",detach,{once:true,signal});
+signal?.addEventListener("abort",()=>{
+  detach();room?.disconnect();rendering.dispose?.();world.dispose();
+  if(globalThis.PrehistoricRushEngine===engine)delete globalThis.PrehistoricRushEngine;
+},{once:true});
+if(session)session.ready=true;
 last = performance.now();
 requestAnimationFrame(loop);
+
+}

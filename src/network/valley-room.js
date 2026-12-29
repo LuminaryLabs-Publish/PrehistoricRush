@@ -47,6 +47,8 @@ export async function joinValley(preference,status,recipe){
   let joinResolve,joinReject,joinTimer,heartbeat=0,sampled=0,deadline=0;
   let opening=false,notice="",readyAt=0,joinSent=0;
   let assembly=null,requestedStart=null,parkedElection=null;
+  const restoring=new Set();
+  let nextRepair=0,repairUntil=0;
   // Reliable ordering applies within one data channel only. Other players can
   // already have voted for the grid while this tab is draining the previous round.
   const nextGrid=new Map();
@@ -116,6 +118,7 @@ export async function joinValley(preference,status,recipe){
   }
   function start(resume=false){
     if(!loaded){requestedStart={resume};return;}
+    if(!resume)restoring.clear();
     phase="race";requestedStart=null;willing=false;votes.clear();ready.clear();
     absent.clear();parkedElection=null;nextTerm.length=0;setAuthority();remember();
     replica=createReplica({members:roster,id,match,rotation,game,engine,send,broadcast});
@@ -179,6 +182,8 @@ export async function joinValley(preference,status,recipe){
   function receive(who,msg){
     if(msg.type==="linked"){
       live.set(who,now());
+      if(restoring.delete(who)&&replica&&!replica.joining)
+        send(who,{type:"caught",t:replica.confirmed});
       if(!self()&&who===leader)joinRequest();
       if(member(who)&&phase==="lobby")advertise();
       return;
@@ -218,8 +223,12 @@ export async function joinValley(preference,status,recipe){
       for(const [k,v] of msg.ready||[])ready.set(k,v);
       acceptLocal();
       if(msg.type==="resume"){
-        // A returning peer can be earlier in the roster than every survivor.
-        for(const m of others())bus.connect(m.id);
+        // The returning seat can precede every other peer in roster order.
+        // Keep missing direct links pending even after a quorum has caught up.
+        repairUntil=now()+90000;
+        for(const m of others())if(!linked(m.id)){
+          restoring.add(m.id);bus.connect(m.id);
+        }
         phase="race";start(true);
       }
       return;
@@ -282,6 +291,11 @@ export async function joinValley(preference,status,recipe){
       if(!opening&&leader&&linked(leader)&&time-joinSent>1500)joinRequest();
       return;
     }
+    if(restoring.size&&time>=nextRepair){
+      nextRepair=time+2000;
+      if(time>repairUntil)restoring.clear();
+      else for(const who of restoring)if(member(who)&&!linked(who))bus.connect(who);
+    }
     if(time-heartbeat>550){
       heartbeat=time;
       if(phase==="lobby"){wire();advertise();}
@@ -334,7 +348,8 @@ export async function joinValley(preference,status,recipe){
       lockRoomTrail(recipe,g.field.trail,fingerprint);
       game=g;engine=e;loaded=true;transition("ready");
       if(requestedStart)start(requestedStart.resume);else advertise();
-    },leave(){bus.clear();bus.close();location.href="./menu.html";}};
+    },disconnect(){clearInterval(interval);clearTimeout(joinTimer);bus.clear();bus.close();},
+    leave(){api.disconnect();location.href="./menu.html";}};
   const admitted=new Promise((ok,no)=>{joinResolve=ok;joinReject=no;});
   joinTimer=setTimeout(()=>joinReject(Error("Unable to join a room. Retry or play solo.")),35000);
   const interval=setInterval(pump,12);

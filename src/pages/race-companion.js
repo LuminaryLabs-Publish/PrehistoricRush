@@ -3,7 +3,8 @@ import {windowOpen,stepHeight} from "../domains/prehistoric-rush/trail.js";
 import {load,save,commit} from "../shared/championship.js";
 
 import {flags as passFlags} from '../passkit/settings.js';
-export function raceCompanion(field,room,query,details){
+export function raceCompanion(field,room,query,details,session){
+  const signal=session?.signal;
   const progress=load(),prefs=progress.settings,hero=field.human,cup=!room&&query.get("cup");
   const root=document.querySelector("#valley-race"),$=sel=>root.querySelector(sel);
   // Journal state is local-only and never participates in the simulation or cup scoring.
@@ -25,9 +26,10 @@ export function raceCompanion(field,room,query,details){
     vol.gain.setValueAtTime(.0001,t);vol.gain.exponentialRampToValueAtTime(.085,t+.012);vol.gain.exponentialRampToValueAtTime(.0001,t+len);
     o.connect(vol).connect(sound.destination);o.start(t);o.stop(t+len+.01);
   }
-  addEventListener("pointerdown",unlock);addEventListener("keydown",unlock);
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)audio.pause();else if(unlocked)unlock();});
-  addEventListener("pagehide",e=>{audio.pause();if(!e.persisted)sound?.close().catch(()=>{});});
+  addEventListener("pointerdown",unlock,{signal});addEventListener("keydown",unlock,{signal});
+  signal?.addEventListener('abort',()=>{audio.pause();audio.removeAttribute("src");audio.load();sound?.close().catch(()=>{});},{once:true});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)audio.pause();else if(unlocked)unlock();},{signal});
+  addEventListener("pagehide",e=>{audio.pause();if(!e.persisted)sound?.close().catch(()=>{});},{signal});
   root.insertAdjacentHTML("beforeend",`
   <style>
   .tour-tip,.tour-shortcuts{position:absolute;left:50%;transform:translateX(-50%);text-align:center;background:#0e2923ed;color:#ffedbc;border-radius:10px;padding:8px 13px;font:800 13px/1.35 system-ui}
@@ -92,6 +94,13 @@ export function raceCompanion(field,room,query,details){
   const text=$(".tour-summary"),primary=$(".vr-card button"),tip=$(".tour-tip"),toggle=$("#music");
   function label(){toggle.textContent=prefs.sound?"Mute":"Sound";toggle.setAttribute("aria-pressed",String(prefs.sound));}
   label();
+  if(session)session.applyPreferences=settings=>{
+    Object.assign(prefs,settings);
+    root.toggleAttribute("data-amber",!!progress.cups&&prefs.gold);
+    label();
+    if(!prefs.sound)audio.pause();
+    else if(unlocked)unlock();
+  };
   toggle.onclick=()=>{prefs.sound=!prefs.sound;const p=load();p.settings.sound=prefs.sound;save(p);label();if(prefs.sound)unlock();else audio.pause();toggle.blur();};
   for(const button of root.querySelectorAll("button[data-key]")){
     const send=event=>window.dispatchEvent(new KeyboardEvent(event,{code:button.dataset.key}));
@@ -110,9 +119,14 @@ export function raceCompanion(field,room,query,details){
     }
     $("#pause").onclick=pause;
     panel.querySelector("button").onclick=()=>panel.close();
+    if(session){
+      for(const [label,action] of [['Restart',()=>{panel.close();session.restart()}],['Settings',session.settings]]){
+        const b=document.createElement('button');b.textContent=label;b.onclick=action;panel.insertBefore(b,panel.querySelector('a'));
+      }
+    }
     panel.onclose=()=>{paused=false;$("#pause").blur();if(unlocked)unlock();};
-    addEventListener("keydown",e=>{if(e.code==="Escape"&&!e.repeat&&!paused){e.preventDefault();pause();}});
-    document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();});
+    addEventListener("keydown",e=>{if(e.code==="Escape"&&!e.repeat&&!paused){e.preventDefault();pause();}},{signal});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();},{signal});
   }
   if (passFlags[115] && navigator.vibrate && new URLSearchParams(location.search).get('view')==='tour') {
     const btn=document.createElement('button');
@@ -185,7 +199,7 @@ export function raceCompanion(field,room,query,details){
   return {
     get paused(){return paused;},
     advance(){
-      if(next){location.href=next;return true;}
+      if(next){if(session)session.navigate(next);else location.href=next;return true;}
       return Boolean(cup&&hero.finish!=null);
     },
     update(run){

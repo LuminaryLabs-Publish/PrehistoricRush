@@ -59,6 +59,14 @@ probe="""()=>{
    constructor(...args){super(...args);window.__channels.add(this);this.addEventListener('datachannel',e=>watch(e.channel))}
    createDataChannel(...args){return watch(super.createDataChannel(...args))}
  };
+ if(location.protocol==='http:'&&sessionStorage.getItem('test-missing-link')==='yes'){
+   sessionStorage.removeItem('test-missing-link');
+   let offers=0;
+   window.RTCPeerConnection.prototype.createOffer=function(...args){
+     if(++offers===5){window.__missedOffer=true;return new Promise(()=>{})}
+     return Native.prototype.createOffer.apply(this,args)
+   };
+ }
  const emit=RTCDataChannel.prototype.send;
  RTCDataChannel.prototype.send=function(data){
    watch(this);this.sends=(this.sends||0)+1;window.__signals=(window.__signals||0)+1;
@@ -409,6 +417,9 @@ async def test_loss(pages,until,collect,shot,collect_garbage):
     previous=a[host]
     # Navigate the coordinator away while keeping its tab identity for a real reconnect.
     url=pages[host].url
+    if os.environ.get('CHECK_REJOIN'):
+        # Stall one direct negotiation past the initial open window.
+        await pages[host].evaluate("sessionStorage.setItem('test-missing-link','yes')")
     await pages[host].goto("about:blank",wait_until='commit')
     survivors=[p for i,p in enumerate(pages) if i!=host]
     a=await until(lambda rs:all(r['term']==previous['term']+1 and r['leader']!=previous['leader'] and r['humanDrivers']==11 and r['confirmed']>previous['confirmed']+20 for r in rs),100,survivors)
@@ -419,6 +430,10 @@ async def test_loss(pages,until,collect,shot,collect_garbage):
     b=await until(lambda rs:all(r['match']==previous['match'] and r['mesh']==11 and r.get('humanDrivers')==12 and not r.get('joining') for r in rs),110)
     assert b[host]['id']==previous['id'] and b[host]['player']==previous['player']
     assert all(r['schedule']==previous['schedule'] and r['scheduleLocked'] and r['required']==7 for r in b)
+    if os.environ.get('CHECK_REJOIN'):
+        assert await pages[host].evaluate('window.__missedOffer===true')
+        b=await until(lambda rs:all(r['online']==12 and r['connections']==11 and r['mesh']==11 for r in rs),60)
+        note('all 66 pairs restored after a missed negotiation',b)
     if drawDelay:
         await pages[host].evaluate('window.__drawProof(true)')
         await until(lambda rs:rs[0]['frames']>b[host]['frames'],40,[pages[host]])

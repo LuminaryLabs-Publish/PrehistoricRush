@@ -3,7 +3,7 @@ import { createPrehistoricRushDenseVisualContributions } from "./domains/prehist
 import { createPrehistoricRushGPUWorldScene } from "./domains/prehistoric-rush/gpu-native-world-scene.js";
 import { setFoundationTerrainStreamingOwner } from "./domains/prehistoric-rush/rendering-streaming-policy.js";
 
-await import("./game-runtime-semantic-v2.js");
+await (await import("./game-runtime-semantic-v2.js")).launchRace();
 
 const engine = globalThis.PrehistoricRushEngine;
 if (!engine?.n?.prehistoricRush) throw new Error("PrehistoricRush semantic runtime did not publish its Nexus Engine before the unified GPU upgrade.");

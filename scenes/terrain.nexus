@@ -1,0 +1,44 @@
+{
+  "id": "terrain",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "build",
+      "use": "scene",
+      "version": "1",
+      "bind": {
+        "config": {
+          "value": {
+            "spacing": 64,
+            "bounds": [
+              -14720,
+              -9600,
+              16000,
+              9600
+            ],
+            "base": -145,
+            "ridgeHeight": 320,
+            "shoulder": 6,
+            "stripMetres": 24,
+            "stripes": [-95,-35,-12,-5.6,-3.72,-3.42,-2.9,-1.1,1.1,2.9,3.42,3.72,5.6,12,35,95],
+            "span": 95,
+            "riverWidth": 58,
+            "sea": "#248b99",
+            "fjord": "#3fb8ae",
+            "routeWidth": 42,
+            "horizon": 720,
+            "horizonStart": 110,
+            "survey": "survey.nexus"
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "build.scene"
+  }
+}

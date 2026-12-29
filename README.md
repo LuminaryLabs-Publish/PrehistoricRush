@@ -6,7 +6,7 @@ The safest line through each encounter is the middle of the road. Follow the blu
 
 [Play Prehistoric Rush](https://luminarylabs-publish.github.io/PrehistoricRush/)
 
-Pick a dinosaur and a course for a single race, or start the five-event Valley Cup. In a cup, each finish earns points. Your browser saves the standings between events. Finish the cup to unlock amber trim. All 12 racers are available from the start.
+Choose **Race**, pick one of 12 dinosaurs and use **Customize** to save that racer's colors, markings and head shape. **Choose circuit** lifts the camera above the five routes. Pick a pin or a course name, then **Go to grid**. The same racer and landscape stay on screen. For a five-event championship, choose **Valley Cup** on the racer screen. The browser saves standings between events. Finish the cup to unlock amber trim.
 
 ## Play locally
 
@@ -27,7 +27,7 @@ The center lane is safer. Look for a side marker before the next gate. A clean c
 
 ## Play with others
 
-Install Node.js before starting the launcher for local rooms. Open the same address in separate tabs or browser profiles. Pick the same course, then choose **Join multiplayer**. The game looks for an open room in order. Wait for your group before pressing **Ready**. AI fills vacancies when all connected players are ready.
+Install Node.js before starting the launcher for local rooms. Open the same address in separate tabs or browser profiles. Choose **Multiplayer**, select your racers, pick the same course and press **Find a room**. The game looks for an open room in order. Wait for your group before pressing **Ready**. AI fills vacancies when all connected players are ready.
 
 The coordinator orders inputs. Only the original human seats count toward a majority. In a 12-person race, seven matching votes confirm a checkpoint. A tie keeps the last confirmed state and triggers replay. Losing the coordinator still requires seven votes. A single remaining client cannot settle a full room.
 
@@ -41,8 +41,16 @@ Each `policy` step supplies settings and ordered rules. Every condition in a row
 
 Run `node tools/tour/build.mjs --write` after a world change to regenerate `scenes/stages.nexus` using `tools/tour/series.nexus` and the model checks in `tools/tour/creature.nexus`. Run again without `--write` to verify. The source revision on branch 0.0.8 is `207eec2916367207deb38b81a57a57004c8d5275`. Its package declares 0.0.8. The browser bundle uses that exact revision, with the two existing adapter implementations linked against its exports. For rebuilding set `MONARCH_DIR` to a clean checkout of the pinned commit.
 
+## Landscape and menus
+
+Under `scenes/`, edit `world.nexus` for region positions, links and camera timings, `terrain.nexus` for persistent ground, `models.nexus` for species and dyes, and `composition.nexus` for the ten landmarks per circuit. The `lod`, `streaming` and `rendering` sequences set detail, lookahead and pixel budgets. The overview connects all five routes. Each race keeps its own timing, checkpoints and collision surface.
+
+After regenerating the course recipes, run `node tools/bake-landscape.mjs` to refresh the sampled elevations in `scenes/survey.nexus`. Run `node tests/living-world.mjs` to check route alignment, mesh indices, checkpoints and the streamed section limit. The camera, scenery and local paint settings are outside multiplayer consensus.
+
 ## Development
 
 Run `npm ci` and `npm test` with Node.js 24. Run `node tools/tour/build.mjs` to verify the five course recipes and assets. Run `node tests/room-matrix.mjs` to check multiplayer reconciliation. Browser tests require Python, Playwright and Chromium.
+
+Run `python3 tests/living-browser.py` to select all 12 racers, exercise the portrait controls and finish a five-circuit Cup in one browser session. Pass a staged Pages directory as the first argument to test the release loader. Set `CHROMIUM` for a custom executable or `RUSH_EVIDENCE` to save screenshots. This test advances gameplay ticks between captures. Measure frame rates separately during normal play.
 
 GitHub Pages serves the static files from `main` through `.github/workflows/deploy.yml`. Keep `vendor/` alongside `src/`. The browser imports Nexus (Monarch) Engine branch 0.0.8, Three.js 0.179.1 and PeerJS 1.5.5 directly from that folder. Online rooms also need a signaling service. See [PLAY.txt](PLAY.txt) for credits and licensing.

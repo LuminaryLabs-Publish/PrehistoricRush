@@ -1,0 +1,100 @@
+{
+  "id": "world",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "build",
+      "use": "scene",
+      "version": "1",
+      "bind": {
+        "config": {
+          "value": {
+            "regions": {
+              "jurassic-valley": {
+                "frame": [
+                  0,
+                  0,
+                  90
+                ],
+                "tint": "#4b9763"
+              },
+              "swamp-basin": {
+                "frame": [
+                  3820,
+                  840,
+                  90
+                ],
+                "tint": "#447d71"
+              },
+              "coastal-jungle": {
+                "frame": [
+                  7240,
+                  -330,
+                  180
+                ],
+                "tint": "#2c997e"
+              },
+              "desert-plains": {
+                "frame": [
+                  -4250,
+                  800,
+                  90
+                ],
+                "tint": "#dda45d"
+              },
+              "volcanic-highlands": {
+                "frame": [
+                  -4160,
+                  1660,
+                  90
+                ],
+                "tint": "#894d45"
+              }
+            },
+            "links": [
+              [
+                "jurassic-valley",
+                "swamp-basin",
+                "river"
+              ],
+              [
+                "swamp-basin",
+                "coastal-jungle",
+                "delta"
+              ],
+              [
+                "desert-plains",
+                "jurassic-valley",
+                "pass"
+              ],
+              [
+                "volcanic-highlands",
+                "desert-plains",
+                "ridge"
+              ]
+            ],
+            "director": {
+              "hold": 7,
+              "fadeOut": 0.16,
+              "fadeIn": 0.22,
+              "follow": 0.55,
+              "climb": 1.65,
+              "dive": 1.5,
+              "previewStart": 113,
+              "previewEnd": 315,
+              "speed": 12,
+              "first": "tyrannosaurus-rex"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "build.scene"
+  }
+}

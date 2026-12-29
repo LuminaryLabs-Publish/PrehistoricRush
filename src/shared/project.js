@@ -28,6 +28,17 @@ function link({parts}){
   const {quorum}=game.authority.settings;
   if(quorum.length!==room.capacity||Array.from({length:room.capacity},(_,i)=>quorum[i]===Math.floor((i+1)/2)+1).includes(false))
     throw Error('A fixed strict majority is required');
+  const {world,models,terrain,composition,lod,streaming,rendering}=game;
+  for(const id of Object.keys(world.regions)){
+    const gates=composition.gates[id];
+    if(!cup.order.includes(id)||!models.species[id]?.every(n=>models.silhouettes[n])||
+       !world.regions[id].frame.every(Number.isFinite)||gates?.length!==10||
+       gates.some((g,i)=>g.m<=(gates[i-1]?.m||0)||g.m>=game[id].recipe.runtime.goalDistance||Math.abs(g.bank)!==1))
+       throw Error('Invalid scenery for '+id);
+  }
+  if(Object.keys(world.regions).length!==cup.order.length||!world.regions[menu.defaultWorld]||terrain.spacing<=0||lod.settings.ribs.length!==6||
+     streaming.settings.section%terrain.stripMetres||!rendering.settings.desktopFPS||
+     world.links.some(([a,b])=>!world.regions[a]||!world.regions[b]))throw Error('Invalid world assembly');
   return {game};
 }
 const op=(id,inputs,outputs,execute)=>({id,version:'1',pure:id!=='load',inputs,outputs,execute});
@@ -63,4 +74,19 @@ export async function loadStages(){
    throw Error('Stale stage '+id);
  }
  return freeze(scene);
+}
+
+// Survey is a derived terrain asset. Offline races do not need to instantiate it.
+export async function loadSurvey(){
+  const {scene}=await sequence.prepare(await read(project.terrain.survey)).run({});
+  if(JSON.stringify(scene.stripes)!==JSON.stringify(project.terrain.stripes)||scene.interval!==12||scene.scale<=0)
+    throw Error('Regenerate the terrain survey');
+  for(const [id] of Object.entries(project.world.regions)){
+    const path=scene.paths[id],recipe=project[id].recipe;
+    const bytes=Math.ceil((recipe.runtime.goalDistance+384)/2)*scene.stripes.length*2;
+    if(path?.seed!==recipe.seed||path.profile.length<scene.sides.length*Math.ceil(recipe.runtime.goalDistance/scene.interval)
+       ||path.strip?.length!==4*Math.ceil(bytes/3)
+       ||!path.profile.every(Number.isFinite))throw Error('Stale survey for '+id);
+  }
+  return freeze(scene);
 }

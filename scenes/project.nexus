@@ -227,6 +227,76 @@
       }
     },
     {
+      "id": "worldFactory",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "world.nexus"
+        }
+      }
+    },
+    {
+      "id": "terrainFactory",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "terrain.nexus"
+        }
+      }
+    },
+    {
+      "id": "modelsFactory",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "models.nexus"
+        }
+      }
+    },
+    {
+      "id": "compositionFactory",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "composition.nexus"
+        }
+      }
+    },
+    {
+      "id": "lodFactory",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "lod.nexus"
+        }
+      }
+    },
+    {
+      "id": "streamingFactory",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "streaming.nexus"
+        }
+      }
+    },
+    {
+      "id": "renderingFactory",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "rendering.nexus"
+        }
+      }
+    },
+    {
       "id": "link",
       "use": "link",
       "version": "1",
@@ -254,7 +324,14 @@
             "hazards.part",
             "lens.part",
             "rewards.part",
-            "authority.part"
+            "authority.part",
+            "worldFactory.part",
+            "terrainFactory.part",
+            "modelsFactory.part",
+            "compositionFactory.part",
+            "lodFactory.part",
+            "streamingFactory.part",
+            "renderingFactory.part"
           ]
         }
       }

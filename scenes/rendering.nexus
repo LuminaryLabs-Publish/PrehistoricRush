@@ -1,0 +1,70 @@
+{
+  "id": "rendering",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "build",
+      "use": "policy",
+      "version": "1",
+      "bind": {
+        "settings": {
+          "value": {
+            "fullPixels": 1760000,
+            "compactPixels": 880000,
+            "desktopFPS": 60,
+            "mobileFPS": 30,
+            "minimumRatio": 0.63,
+            "shadows": [
+              512,
+              1024
+            ],
+            "shadowRange": 34,
+            "shadowCadence": 2,
+            "samples": 24,
+            "recovery": 5,
+            "tint": "#ffd05d"
+          }
+        },
+        "rules": {
+          "value": {
+            "scale": {
+              "inputs": [
+                "load"
+              ],
+              "rows": [
+                [
+                  [
+                    [
+                      "load",
+                      "gt",
+                      1.19
+                    ]
+                  ],
+                  0.9
+                ],
+                [
+                  [
+                    [
+                      "load",
+                      "lt",
+                      0.9
+                    ]
+                  ],
+                  1.06
+                ]
+              ],
+              "otherwise": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "build.scene"
+  }
+}

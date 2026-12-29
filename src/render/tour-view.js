@@ -1,3 +1,7 @@
+import {updateRacers} from '../living/detail.js';
+import {canopy} from '../living/ecology.js';
+import {budget} from '../living/quality.js';
+import {project} from '../shared/project.js';
 import {uploadInstances} from '../passkit/biomes.js';
 import {install} from '../passkit/rush.js';
 import {flags as F} from '../passkit/settings.js';
@@ -18,7 +22,7 @@ export function compactSurface(T,host){
 }
 
 // Sparse landmark instances and route-matched gate meshes are shared by both renderers.
-export function courseDressing(T,scene,field,world,compact){
+export function courseDressing(T,scene,field,world,compact,living=false,stripHeight){
   const {stage:g,dressing}=stages[field.trail.world];
   if(g.seed!==field.trail.seed||JSON.stringify(g.gates)!==JSON.stringify(field.trail.gates))throw Error("Terrain recipe and gate plan differ");
   if(!g.events?.length||JSON.stringify(g.events)!==JSON.stringify(field.trail.events))throw Error("Race and scenery schedules differ");
@@ -50,7 +54,7 @@ export function courseDressing(T,scene,field,world,compact){
     transform.updateMatrix();
     mesh.setMatrixAt(i,transform.matrix);mesh.setColorAt(i,c.setHex(col));
   }
-  const stripe=[-95,-35,-12,-5.6,-3.72,-3.42,-2.9,-1.1,1.1,2.9,3.42,3.72,5.6,12,35,95];
+  const stripe=project.terrain.stripes;
   let last=-999;
   const patches=[];
   // A moving, contiguous strip of indexed 3D terrain with banks and painted shoulders.
@@ -67,11 +71,10 @@ export function courseDressing(T,scene,field,world,compact){
       const patch=new T.Mesh(geom,material);group.add(patch);patch.name="Ground "+b;patches.push(patch);
     }
   }
-  // Spread the next strip's elevation lookups over normal race frames.
-  // The mesh still swaps atomically and never uses approximate elevations.
+  // Legacy views do not preload the survey. Warm their next strip a row at a time.
   let warming=-Infinity,warmRow=0;
   function warmStrip(chunk){
-    if(!compact||g.kind==='shore')return;
+    if(stripHeight||!compact||g.kind==='shore')return;
     if(warming!==chunk){warming=chunk;warmRow=0}
     if(warmRow>12)return;
     const m=chunk*24+2*warmRow++,q=field.point(Math.max(0,m));
@@ -88,7 +91,7 @@ export function courseDressing(T,scene,field,world,compact){
       for(const [j,d] of stripe.entries()){
         const x=p.x+d*Math.cos(p.yaw)+Math.sin(p.yaw)*Math.min(0,m);
         const z=p.z-d*Math.sin(p.yaw)+Math.cos(p.yaw)*Math.min(0,m);
-        const D=Math.abs(d),s=world.sampleElevation(x,z);
+        const D=Math.abs(d),s=stripHeight?.(m,j)??world.sampleElevation(x,z);
         const bank=Math.max(0,D-6)*(.16+.11*Math.sin(m*.037+d)+.05*Math.sin(m*.118));
         const coast=(g.kind==="shore"&&d< -5.5)||(g.kind==="marsh"&&D>10);
         // Local sea plane compensates the strip's -45 mm anti-flicker offset.
@@ -291,7 +294,7 @@ export function courseDressing(T,scene,field,world,compact){
     last=cell;
     for(const mesh of Object.values(batches))mesh.count=0;
     if(compact)for(let i=cell-2;i<cell+10;i++)surface(i);
-    if(compact){
+    if(compact&&!living){
       for(let m=cell*24-12;m<cell*24+106;m+=4){
         if(Math.abs(Math.cos(m))>.24)bankDetail(m,1);
         if(Math.abs(Math.sin(m))>.24)bankDetail(m,-1);
@@ -299,14 +302,14 @@ export function courseDressing(T,scene,field,world,compact){
     }
     for(const item of dressing){
       if(item.m<cell*24-22||item.m>cell*24+181)continue;
-      if(!F.some(Boolean)&&(compact||item.m%18===0||g.kind==="basalt"||g.kind==="dune"))plant(item);
+      if(!living&&!F.some(Boolean)&&(compact||item.m%18===0||g.kind==="basalt"||g.kind==="dune"))plant(item);
       if(item.m>=0)for(const s of [-1,1])prop('box',at(item.m,s*3.53),.085,.13,.1,1.58,0xffe5a8);
     }
     active.length=0;
     for(const mark of g.events){
       if(mark.m<=cell*24-16||mark.m>=cell*24+160)continue;
       trailSign(mark);
-      if(mark.type==="gate")landmark(mark);
+      if(!living&&mark.type==="gate")landmark(mark);
       if(timed&&(mark.type==="cut"||mark.type==="gate"))active.push({mark,q:at(mark.m,mark.side*2.29)});
     }
     signal();
@@ -315,22 +318,38 @@ export function courseDressing(T,scene,field,world,compact){
     }
   }
   update();
-  return {update,group,patches,dispose(){group.removeFromParent();group.traverse(o=>{o.geometry?.dispose();o.material?.dispose();if(o.isInstancedMesh)o.dispose()})}};
+  // Match scenery roots to the rendered triangle strip, including cliff edges and banks.
+  function groundHeight(m,d){
+    if(!patches.length)return null;
+    const n=Math.floor(m/24),patch=patches[(n%12+12)%12];
+    if(patch.userData.chunk!==n||Math.abs(d)>project.terrain.span)return null;
+    const t=(m-n*24)/2,i=Math.floor(t),a=t-i;
+    let j=1;while(j<stripe.length-1&&d>stripe[j])j++;
+    const b=(d-stripe[j-1])/(stripe[j]-stripe[j-1]);
+    const k=i*stripe.length+j-1,p=patch.geometry.attributes.position,h=stripe.length;
+    return a+b<1?p.getY(k)*(1-a-b)+p.getY(k+h)*a+p.getY(k+1)*b:
+      p.getY(k+h+1)*(a+b-1)+p.getY(k+h)*(1-b)+p.getY(k+1)*(1-a);
+  }
+  return {groundHeight,update,group,patches,dispose(){group.removeFromParent();group.traverse(o=>{o.geometry?.dispose();o.material?.dispose();if(o.isInstancedMesh)o.dispose()})}};
 }
 
 // WebGL2 for small devices or several simultaneous viewpoints. Retain the twelve
 // original animated GLBs and the same terrain samples as the cinematic view.
-export async function createTourView(T,{surface,field,world,assets}){
+export async function createTourView(T,{surface,field,world,assets,session}){
   const {scene,camera,renderer}=surface;
   const data=stages[field.trail.world],sky=data.track.sky;
   scene.background=new T.Color(sky.background);scene.fog=new T.Fog(sky.fogColor,32,146);
   scene.add(new T.HemisphereLight(sky.skyLight,sky.groundLight,1.86));
   const sun=new T.DirectionalLight(sky.sunColor,2.37);sun.position.set(28,56,-23);scene.add(sun);
-  const player=await createThreePrebuiltRacerModel(T,assets.getRacerModelBuffer(),{transform:assets.getRacerModelRecord().runtimeTransform});
+  const player=session?.pack.get(field.human.profile.id)??await createThreePrebuiltRacerModel(T,assets.getRacerModelBuffer(),{transform:assets.getRacerModelRecord().runtimeTransform});
   const hero=field.human;
+  player.object.visible=true;
+  if(session)session.atlas.attach(scene,field.trail.world);
   player.object.name=hero.profile.id;scene.add(player.object);
-  const pack=await createRaceFieldView(T,scene,field,world,player.object);
-  const land=courseDressing(T,scene,field,world,true);
+  const pack=await createRaceFieldView(T,scene,field,world,player.object,session?.pack);
+  const land=courseDressing(T,scene,field,world,true,!!session,session?.atlas.routes.get(field.trail.world).stripHeight);
+  const ecology=session&&canopy(T,scene,field,world,renderer,camera,session.compact,land);
+  const adjust=session&&budget(surface,session.compact);
   const dust=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:data.stage.sand,transparent:true,opacity:.54,depthWrite:false}),20);
   dust.name="Footfall dust";dust.frustumCulled=false;scene.add(dust);
   const scratch=new T.Object3D();
@@ -348,9 +367,15 @@ export async function createTourView(T,{surface,field,world,assets}){
     }
     dust.instanceMatrix.needsUpdate=true;
   }
-  const kit=F.some(Boolean)?install(T,{scene,camera,renderer,field,world,land,player,sun}):null;
+  const kit=F.some(Boolean)?install(T,{scene,camera,renderer,field,world,land,player,sun,ecology}):null;
+  if(session){
+    const q=project.rendering.settings;
+    sun.shadow.mapSize.setScalar(q.shadows[session.compact?0:1]);
+    camera.far=project.terrain.horizon;camera.near=.13;camera.updateProjectionMatrix();
+    scene.fog.far=session.compact?188:261;
+  }
   const steady=()=>document.documentElement.dataset.prehistoricReducedMotion==='true';
-  const speaker=soundscape(F,field,()=>document.getElementById('music')?.getAttribute('aria-pressed')==='true',steady);
+  const speaker=soundscape(F,field,()=>document.getElementById('music')?.getAttribute('aria-pressed')==='true',steady,session?.signal);
   let lastEvent=null,wasGrounded=true,landed=-4,stamp=-4,lastTime=-1;
   function enrich(s,dt){
     const t=field.clock,choice=hero.lastChoice;
@@ -384,7 +409,7 @@ export async function createTourView(T,{surface,field,world,assets}){
     if(Math.abs(next-old)>.018)renderer.setPixelRatio(next);
   };
   function draw(s,f,dt){
-    const now=performance.now();tune(now);
+    const now=performance.now();if(adjust)adjust(now,sun);else tune(now);
     const seconds=Math.min(.22,lastDraw?(now-lastDraw)/1000:dt);lastDraw=now;
     player.object.position.set(s.x,s.y+s.jumpHeight+hero.profile.presentation.rootOffsetY+(hero.profile.id==="pteranodon"?1.65:0),s.z);
     player.object.rotation.y=s.yaw;
@@ -392,6 +417,8 @@ export async function createTourView(T,{surface,field,world,assets}){
     camera.position.fromArray(f.position);camera.lookAt(...f.target);
     if(f.fov&&f.fov!==camera.fov){camera.fov=f.fov;camera.updateProjectionMatrix();}
     land.update();pack.draw(seconds);effects(s);
+    if(session)updateRacers(T,session.pack,hero.profile.id,camera,seconds);
+    if(ecology&&!kit)ecology.update(hero.track.metres,s,seconds);
     // Three resets on each render by default, masking the world behind the final quad.
     const autoReset=renderer.info.autoReset;
     renderer.info.autoReset=false;
@@ -401,12 +428,12 @@ export async function createTourView(T,{surface,field,world,assets}){
     }finally{renderer.info.autoReset=autoReset;}
   }
   return {scene,camera,renderer,draw,qualityProfile:surface.qualityProfile,
-    snapshot(){return {playerPresentation:'tour-glb-'+hero.profile.id,frames,world:field.trail.world,
+    snapshot(){return {atlasTiles:session?.atlas.tiles,stream:ecology?.snapshot(),playerPresentation:'tour-glb-'+hero.profile.id,frames,world:field.trail.world,
       backend:'webgl2',resolutionScale:renderer.getPixelRatio(),opponents:pack.snapshot(),terrainPatchCount:land.patches.length,
       terrainPatchIds:land.patches.map(m=>m.userData.chunk),treeFidelityPackageCount:0,
       activeForestPatches:land.patches.length,activeForestPatchIds:land.patches.map(m=>m.userData.chunk),
-      forestTargetPatchCount:land.patches.length,treeCount:land.group.children.filter(o=>o.isInstancedMesh).reduce((n,o)=>n+o.count,0),
+      forestTargetPatchCount:land.patches.length,treeCount:ecology?.snapshot().instances??land.group.children.filter(o=>o.isInstancedMesh).reduce((n,o)=>n+o.count,0),
       grassCount:0,vegetationEnabled:true,triangles:renderer.info.render.triangles,draws:renderer.info.render.calls};},
-    dispose(){kit?.dispose();dust.material.dispose();dust.geometry.dispose();dust.dispose();land.dispose();pack.dispose();player.dispose();renderer.dispose()}
+    dispose(){kit?.dispose();if(session)return;dust.material.dispose();dust.geometry.dispose();dust.dispose();land.dispose();pack.dispose();player.dispose();renderer.dispose()}
   };
 }

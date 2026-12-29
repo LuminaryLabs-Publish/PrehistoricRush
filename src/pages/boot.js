@@ -6,7 +6,10 @@ try{
  const id=host.dataset.scene;
  if(!project[id]||!Object.hasOwn(mounts,id))throw Error('Unknown page '+id);
  document.documentElement.dataset.scene=id;
- await mounts[id]();
+ const query=new URLSearchParams(location.search);
+ const classic=query.has('diagnostic')||query.has('model')||query.get('view')==='map'||query.get('view')==='legacy';
+ if(classic)await mounts[id]();
+ else await (await import('../living/session.js')).start(id);
 }catch(error){
  if (import.meta.url.includes("/releases/")) throw error;
  console.error(error);

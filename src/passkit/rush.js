@@ -5,9 +5,9 @@ import {clouds} from './effects.js';
 import {pose,cameraRig} from './body.js';
 import {clamp} from './feedback.js';
 import {flags as F} from './settings.js';
-export function install(T,{scene,camera,renderer:r,field,world,land,player,sun}){
+export function install(T,{scene,camera,renderer:r,field,world,land,player,sun,ecology}){
  const screen=makeScreen(T,r),ground=terrain(T,land,F,field.trail.kind),decor=dressing(T,scene,field,world,land,F);
- const landscape=biosphere(T,scene,field,world,F),skyline=horizon(T,scene,field,sun,F,r);
+ const landscape=ecology??biosphere(T,scene,field,world,F),skyline=horizon(T,scene,field,sun,F,r);
  const effects=clouds(T,scene,F,field,world),body=pose(T,player.object,world,F),rig=cameraRig(T,camera,world,F,field);
  const shade=scene.getObjectByName('Racer contact shadows'),ring=scene.getObjectByName('Player ring');
  const foliage=scene.getObjectByName('Tour · crown'),leaves=scene.getObjectByName('Tour · boulder');
@@ -54,7 +54,7 @@ export function install(T,{scene,camera,renderer:r,field,world,land,player,sun})
   const currentFov=camera.fov;base.copy(camera.position);q.copy(camera.quaternion);
   const m=field.human.track.metres;
   ground.userData.flow.value=s.steady?0:s.time;
-  rig.apply(s,dt);landscape.update(m,s);skyline(s,camera);decor.update(m);effects.draw(s);body.apply(s);
+  rig.apply(s,dt);landscape.update(m,s,dt);skyline(s,camera);decor.update(m);effects.draw(s);body.apply(s);
   // Budget fallback retains contact shading and stops expensive dynamic shadow updates.
   sun.castShadow=!!F[5]&&!r.userData?.performanceMode;
   wind.value=s.steady?0:Math.sin(s.time*2);
@@ -64,11 +64,11 @@ export function install(T,{scene,camera,renderer:r,field,world,land,player,sun})
   dot.position.set(s.x,s.y+1.94,s.z);dot.intensity=F[9]?1.35:0;
   sun.intensity=light;scene.background?.copy?.(sky);sun.color.copy(sun0);
   if(F[10]){const noon=.5+.5*Math.sin(s.time*.045);sun.color.lerp(warm,noon*.83);scene.background?.lerp?.(dusk,.23*noon);sun.intensity*=.69+.36*noon}
-  if(F[11]&&!baked){
+  if(F[11]&&!baked&&!r.userData?.performanceMode){
    const visible=player.object.visible;player.object.visible=false;
    cube.position.set(s.x,s.y+4,s.z);cube.update(r,scene);baked=true;player.object.visible=visible;
   }
-  scene.environment=F[11]?probe.texture:null;scene.environmentIntensity=.52;
+  scene.environment=F[11]&&baked?probe.texture:null;scene.environmentIntensity=.52;
   // Avoid submitting distant opaque scenery and far-off finish geometry.
   for(const p of land.patches)p.visible=!F[125]||p.userData.chunk<=Math.floor(m/24)+8;
   if(F[125])for(const mesh of land.group.children)if(mesh.isInstancedMesh){

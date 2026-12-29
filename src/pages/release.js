@@ -20,12 +20,14 @@ async function boot() {
     throw error;
   }
   // Navigation checks the manifest again. Never interrupt an active race.
-  addEventListener('pageshow', async event => {
-    if (!event.persisted || document.documentElement.dataset.scene === 'race') return;
+  async function recheck() {
+    if (document.documentElement.dataset.scene === 'race') return;
     try {
-      if (await latest() !== revision) location.reload();
+      if (await latest() !== revision && document.documentElement.dataset.scene === 'menu') location.reload();
     } catch (error) { console.warn(error); }
-  });
+  }
+  addEventListener('pageshow', event => { if (event.persisted) recheck(); });
+  addEventListener('rush:menu', recheck);
 }
 boot().catch(error => {
   console.error(error);

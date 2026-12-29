@@ -47,13 +47,14 @@ export function voice(c,F,{kind='forest',pan=0,blocked=false,step=1,impact=false
  g.gain.exponentialRampToValueAtTime(.0001,t+len);src.connect(tone).connect(g).connect(filter);src.start(t);src.stop(t+len+.02)
  }
 }
-export function soundscape(F,field,enabled,steady){
+export function soundscape(F,field,enabled,steady,signal){
  let ctx,nextStep=0,step=0,wind=0,clock=-1,age=10;
  const audio=document.querySelector('[data-tour-sound]');
  const unlock=()=>{if(enabled()&&window.AudioContext){ctx??=new AudioContext();ctx.resume().catch(()=>{})}};
- addEventListener('keydown',unlock);addEventListener('pointerdown',unlock);
+ addEventListener('keydown',unlock,{signal});addEventListener('pointerdown',unlock,{signal});
  const hush=()=>{ctx?.suspend().catch(()=>{});if(F[115]&&navigator.vibrate)navigator.vibrate(0)};
- addEventListener('blur',hush);addEventListener('pagehide',hush);
+ addEventListener('blur',hush,{signal});addEventListener('pagehide',hush,{signal});
+ signal?.addEventListener('abort',()=>ctx?.close().catch(()=>{}),{once:true});
  return function(s){
   if(clock>s.time){wind=nextStep=step=0;age=10}
   clock=s.time;
