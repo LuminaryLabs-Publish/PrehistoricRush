@@ -11,7 +11,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 
 const T=await import(RUNTIME_URLS.three);
 const survey=await loadSurvey(),atlas=makeAtlas(T,survey),scene=new T.Scene();
-assert.equal(NEXUS_REF,'0.0.8');
+assert.equal(NEXUS_REF,'0.0.9');
 const manifest=JSON.parse(await readFile(new URL('../game-scenes.json',import.meta.url),'utf8'));
 for(const key of ['world','terrain','models','composition','lod','streaming','rendering']){
   assert.equal(manifest.sceneFiles[key],'scenes/'+key+'.nexus');

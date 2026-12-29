@@ -14,7 +14,7 @@ const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 const motion=()=>document.documentElement.dataset.prehistoricReducedMotion!=='true';
 
 // The sky, road, foreground actors and distant geography share one camera and one renderer.
-export function film(T,{surface,pack,atlas,compact},id){
+export function film(T,{surface,pack,atlas,compact},id,lead=cue.first){
   const {scene,camera,renderer}=surface,route=atlas.routes.get(id);
   const start=cue.previewStart,world=atlas.surface(id),hero={track:{metres:start}};
   const field={human:hero,trail:route.stage,point:route.line.point,clock:0};
@@ -34,9 +34,9 @@ export function film(T,{surface,pack,atlas,compact},id){
   scene.add(contact);contact.frustumCulled=false;
   for(const model of pack.values())scene.add(model.object);
   const stamp=new T.Object3D(),pos=new T.Vector3(),aim=new T.Vector3(),target=new T.Vector3();
-  let first=true,elapsed=0,previous=0,subject=cue.first,cut=0,index=0,shown='',distance=start;
+  let first=true,elapsed=0,previous=0,subject=lead,cut=0,index=0,shown='',distance=start;
   camera.fov=42;camera.far=Math.min(project.terrain.horizon,(scene.fog?.far??project.terrain.horizon)+80);camera.near=.14;camera.updateProjectionMatrix();
-  const sequence=[cue.first,...racers.map(r=>r.id).filter(id=>id!==cue.first)];
+  const sequence=[lead,...racers.map(r=>r.id).filter(id=>id!==lead)];
   function draw(now,state,selected,display,frozen){
     const dt=previous?Math.max(0,Math.min(.13,(now-previous)/1000)):.016;
     previous=now;tune(now,sun);
@@ -56,7 +56,7 @@ export function film(T,{surface,pack,atlas,compact},id){
     }
     if(!title&&distance>route.stage.goal-60)distance=start;
     const opacity=cut?clamp(cut<cue.fadeOut?1-cut/cue.fadeOut:(cut-cue.fadeOut)/cue.fadeIn):1;
-    renderer.domElement.style.opacity=String(opacity);
+    if(cut||renderer.domElement.style.opacity!=="1")renderer.domElement.style.opacity=String(opacity);
     const profile=racers.find(p=>p.id===subject),model=pack.get(subject),o=model.object;
     if(shown.replace('#','')!==subject||first){display(profile);shown=subject+(cut>=cue.fadeOut?'#':'')}
     hero.track.metres=distance;land.update();
@@ -82,10 +82,11 @@ export function film(T,{surface,pack,atlas,compact},id){
     }
     contact.instanceMatrix.needsUpdate=true;
     const {size,center}=o.userData,aspect=camera.aspect,tall=aspect<.88;
-    const angle=focus.yaw+(edit?-.82+(motion()?Math.sin(now*.00046)*1.41:0):title?-.90+.13*Math.sin(t*.44):-1.17);
+    const [azimuth,elevation]=project.reserve.actors[subject].shot;
+    const angle=focus.yaw+(edit?-.82+(motion()?Math.sin(now*.00046)*1.41:0):title?azimuth+.14*Math.sin(t*.44):-1.17);
     const range=Math.max(3.6,size.y*2.48,size.z*Math.max(1.52,2.02/aspect),size.x*Math.max(1.54,1.96/aspect))*(tall?1:edit?1.25:title?1.04:1.14);
     aim.copy(center).applyQuaternion(o.quaternion).add(o.position);
-    pos.set(aim.x+Math.sin(angle)*range,aim.y+range*(edit?.17:.125),aim.z+Math.cos(angle)*range);
+    pos.set(aim.x+Math.sin(angle)*range,aim.y+range*(edit?.17:title?elevation:.125),aim.z+Math.cos(angle)*range);
     const blend=first||!motion()?1:1-Math.exp(-dt*6/cue.follow);
     if(first||!motion()){camera.position.copy(pos);target.copy(aim)}
     else{camera.position.lerp(pos,blend);target.lerp(aim,blend)}
@@ -108,7 +109,14 @@ export function film(T,{surface,pack,atlas,compact},id){
     updateRacers(T,pack,subject,camera,dt);
     renderer.render(scene,camera);
   }
-  return {draw,compact,reset(){first=true;previous=0},get target(){return target},localFog,forest,dispose(){world.dispose();releaseSet(scene,pack,atlas)}};
+  function reset(racer){
+    first=true;previous=0;
+    if(racer){
+      subject=racer;index=sequence.indexOf(racer);cut=elapsed=0;
+      if(distance>=cue.previewEnd)distance=start;
+    }
+  }
+  return {draw,compact,reset,get subject(){return subject},get target(){return target},localFog,forest,dispose(){world.dispose();releaseSet(scene,pack,atlas)}};
 }
 
 export function mapShot(T,ctx,id){

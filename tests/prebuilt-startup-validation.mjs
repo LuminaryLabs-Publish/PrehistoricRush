@@ -8,7 +8,7 @@ const output = path.resolve(`.agent/evidence/${RUN_ID}/metrics/prebuilt-startup.
 const evidence = JSON.parse(await readFile(foundationEvidencePath, "utf8"));
 
 assert.equal(evidence.status, "PASS", "current production browser gate must pass before startup validation");
-assert.equal(evidence.nexus, "0.0.8", "production startup consumes Monarch 0.0.8");
+assert.equal(evidence.nexus, "0.0.9", "production startup consumes Monarch 0.0.9");
 assert.equal(evidence.terrainAuthority, "n:world:foundation", "production startup uses Nexus World Foundation terrain");
 assert.equal(evidence.vegetationEnabled, false, "Gate 1 production startup keeps vegetation disabled");
 assert.ok(evidence.landformCount >= 6, "production startup exposes the projected Nexus landform composition");

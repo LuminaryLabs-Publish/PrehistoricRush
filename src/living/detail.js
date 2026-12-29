@@ -33,7 +33,8 @@ export function updateRacers(T,pack,hero,camera,dt){
     const size=record.size;
     const pixels=factor*Math.max(size.y,size.x*.82)/Math.max(1,o.position.distanceTo(camera.position));
     const old=record.level??0;
-    const level=id===hero?0:policies.lod.level(pixels*(1+Math.sign(policies.lod.level(pixels)-old)*lod.hysteresis));
+    const target=id===hero?0:policies.lod.level(pixels);
+    const level=id===hero||target===old?target:policies.lod.level(pixels*(1+Math.sign(target-old)*lod.hysteresis));
     if(old!==level){
       record.elapsed=(record.elapsed||0)+dt;
       if(id!==hero&&record.elapsed<.1)continue;

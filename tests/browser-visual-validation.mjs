@@ -78,7 +78,7 @@ try {
     assert.equal(initial.vegetation.enabled, false, "Foundation diagnostic keeps vegetation off globally");
     assert.equal(initial.streamingReadiness.foundationReady, true, "Foundation must be ready before play");
     assert.ok(initial.world.landforms.length >= 6, "World recipe must project a meaningful landform set");
-    assert.equal(initial.versions.nexus, "0.0.8", "browser runtime must consume Monarch 0.0.8");
+    assert.equal(initial.versions.nexus, "0.0.9", "browser runtime must consume Monarch 0.0.9");
 
     const samplePoints = [[0, 0], [64, 160], [96, 300], [192, 420], [-160, 500], [240, 640]];
     const beforeSamples = await page.evaluate((points) => points.map(([x, z]) => globalThis.PrehistoricRushEngine.n.prehistoricRush.getComponent("world").sampleElevation(x, z)), samplePoints);
@@ -142,7 +142,7 @@ try {
     assert.equal(playable.performance.withinStartupBudget, true, "Production playable startup must remain under 60 seconds");
     assert.ok(productionEngineObservedMs < PRODUCTION_STARTUP_BUDGET_MS, `Browser observed production engine after ${productionEngineObservedMs}ms`);
     assert.equal(playable.streamingReadiness.rendererReady, true, "Playable engine requires the 3x3 terrain ring");
-    assert.equal(playable.versions.nexus, "0.0.8", "Production must follow the pinned branch");
+    assert.equal(playable.versions.nexus, "0.0.9", "Production must follow the pinned branch");
     assert.equal(playable.versions.nexusValidatedCommit.length, 40, "Production must record the exact validated Nexus SHA");
 
     await page.waitForFunction(() => {

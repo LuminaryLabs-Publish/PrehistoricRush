@@ -1,0 +1,37 @@
+{
+  "id": "source.look",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "pack": "data"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "pack.look",
+      "version": "1",
+      "bind": {
+        "recipe": {
+          "value": {
+            "style": "Painted strata",
+            "sun": "#ffe8ad",
+            "cream": "#fff2cb",
+            "ink": "#102d27",
+            "amber": "#ffc550",
+            "rush": "#f36c39",
+            "safe": "#67dcad",
+            "draft": "#61cbfa",
+            "bark": "#70452e",
+            "shadow": "#26382d",
+            "roughness": 0.66,
+            "scaleStrength": 0.058,
+            "grain": 0.16
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "pack": "make.pack"
+  }
+}

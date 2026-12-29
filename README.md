@@ -1,6 +1,6 @@
 # Prehistoric Rush
 
-**Nexus (Monarch) Engine branch 0.0.8 · .nexus project**
+**Nexus (Monarch) Engine branch 0.0.9 · .nexus project**
 
 The safest line through each encounter is the middle of the road. Follow the blue lane for a short burst if nobody is blocking it. Green restores stamina. Read the gold marker before taking a shortcut. A jump clears an obstacle, sand rewards a sprint, and a quiet vent or retreating tide creates a brief opening. The same ten checkpoints count on every line.
 
@@ -39,13 +39,13 @@ Open [the project sequence](scenes/project.nexus). Monarch loads the menu, creat
 
 Each `policy` step supplies settings and ordered rules. Every condition in a row must match. The first matching row wins, with `otherwise` as the fallback. The loader compiles these tables once. JavaScript handles the fixed simulation tick, movement math, rendering, controls, storage and WebRTC. A room checks the simulation rules before accepting peers. Camera changes do not affect compatibility. The browser loads the project over HTTP. Keep `scenes/` next to `vendor/` when packaging.
 
-Run `node tools/tour/build.mjs --write` after a world change to regenerate `scenes/stages.nexus` using `tools/tour/series.nexus` and the model checks in `tools/tour/creature.nexus`. Run again without `--write` to verify. The source revision on branch 0.0.8 is `207eec2916367207deb38b81a57a57004c8d5275`. Its package declares 0.0.8. The browser bundle uses that exact revision, with the two existing adapter implementations linked against its exports. For rebuilding set `MONARCH_DIR` to a clean checkout of the pinned commit.
+Run `node tools/tour/build.mjs --write` after a world change to regenerate `scenes/stages.nexus` using `tools/tour/series.nexus` and the model checks in `tools/tour/creature.nexus`. Run again without `--write` to verify. The source revision on branch 0.0.9 is `c4820cd95900292ed1a704b8fbbc41e8580e0e51`. Its package declares 0.0.8. Branch and commit identify the development build. The browser bundle uses that exact revision, with the two existing adapter implementations linked against its exports. For rebuilding set `MONARCH_DIR` to a clean checkout of the pinned commit.
 
 ## Landscape and menus
 
-Under `scenes/`, edit `world.nexus` for region positions, links and camera timings, `terrain.nexus` for persistent ground, `models.nexus` for species and dyes, and `composition.nexus` for the ten landmarks per circuit. The `lod`, `streaming` and `rendering` sequences set detail, lookahead and pixel budgets. The overview connects all five routes. Each race keeps its own timing, checkpoints and collision surface.
+Start in [.agent/PrehistoricRush-Kit](.agent/PrehistoricRush-Kit/README.md). Under `factories/`, edit `world.nexus` for region positions, links and camera timings, `terrain.nexus` for persistent ground, `models.nexus` for species and dyes, and `composition.nexus` for the ten landmarks per circuit. The `lod`, `streaming` and `rendering` sequences set detail, lookahead and pixel budgets. The overview connects all five routes. Each race keeps its own timing, checkpoints and collision surface.
 
-Every course uses one set of placements for the distant silhouettes and nearby scenery. The skyline comes from surveyed terrain. Each gate anchors a ridge shared by the overhead and ground views. Adjust summit heights in `composition.nexus`, rock profiles in `terrain.nexus` and haze in `rendering.nexus`. Set weather, contact effects and particle limits in `effects.nexus`. Wind moves weather through fixed route cells. Footfalls, boosts, collisions and landings keep their original world positions as the racer moves away.
+Every course uses one set of placements for the distant silhouettes and nearby scenery. The skyline comes from surveyed terrain. Each gate anchors a ridge shared by the overhead and ground views. Adjust summit heights in `composition.nexus`, rock profiles in `terrain.nexus` and haze in `rendering.nexus`. Run `npm run kit:build` after edits. Set weather, contact effects and particle limits in `scenes/effects.nexus`. Wind moves weather through fixed route cells. Footfalls, boosts, collisions and landings keep their original world positions as the racer moves away.
 
 Run `node tests/visual-continuity.mjs` to check surface indices, peak alignment, distance transitions, particle movement, reduced motion and reset. Add `jurassic-valley` to exercise the first circuit separately.
 
@@ -61,4 +61,4 @@ Run `npm ci` and `npm test` with Node.js 24. Run `node tools/tour/build.mjs` to 
 
 Run `python3 tests/living-browser.py` to select all 12 racers, exercise the portrait controls and finish a five-circuit Cup in one browser session. Pass a staged Pages directory as the first argument to test the release loader. Set `CHROMIUM` for a custom executable or `RUSH_EVIDENCE` to save screenshots. This test advances gameplay ticks between captures. Measure frame rates separately during normal play.
 
-GitHub Pages serves the static files from `main` through `.github/workflows/deploy.yml`. Keep `vendor/` alongside `src/`. The browser imports Nexus (Monarch) Engine branch 0.0.8, Three.js 0.179.1 and PeerJS 1.5.5 directly from that folder. Online rooms also need a signaling service. See [PLAY.txt](PLAY.txt) for credits and licensing.
+GitHub Pages serves the static files from `main` through `.github/workflows/deploy.yml`. Keep `vendor/` alongside `src/`. The browser imports Nexus (Monarch) Engine branch 0.0.9, Three.js 0.179.1 and PeerJS 1.5.5 directly from that folder. Online rooms also need a signaling service. See [PLAY.txt](PLAY.txt) for credits and licensing.

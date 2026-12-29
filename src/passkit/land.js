@@ -1,4 +1,5 @@
 // The terrain retains the original grade, footprint, biome and lane vertex colors.
+import {project} from '../shared/project.js';
 import {palette,uploadInstances} from './biomes.js';
 export function terrain(T,land,F,kind){
  const p=palette(kind),flow={value:0};
@@ -12,12 +13,14 @@ export function terrain(T,land,F,kind){
  mat.userData.flow=flow;
  mat.onBeforeCompile=shader=>{
   shader.uniforms.flow=flow;
+  shader.uniforms.paintGrain={value:project.reserve.look.grain};
+  shader.uniforms.moisture={value:kind==='marsh'?.92:kind==='shore'?.7:kind==='forest'?.36:.09};
   shader.uniforms.road={value:new T.Color(p.road)};
   shader.uniforms.bank={value:new T.Color(p.bank)};
   shader.uniforms.features={value:F};
   shader.vertexShader="attribute float lateral;varying float sideD;varying vec3 terrainP;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nterrainP=position;sideD=lateral;");
   shader.fragmentShader=`
- varying vec3 terrainP;varying float sideD;uniform vec3 road,bank;uniform float flow;uniform float features[126];
+ varying vec3 terrainP;varying float sideD;uniform float paintGrain,moisture;uniform vec3 road,bank;uniform float flow;uniform float features[126];
  float hash21(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*437.5453);}
  float heightAt(vec2 p){vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);return mix(mix(hash21(a),hash21(a+vec2(1,0)),b.x),mix(hash21(a+vec2(0,1)),hash21(a+vec2(1,1)),b.x),b.y);}
  `+shader.fragmentShader.replace('#include <normal_fragment_maps>',`
@@ -31,7 +34,7 @@ export function terrain(T,land,F,kind){
  float rim=smoothstep(3.23,3.72,edge);
  float lane=min(abs(dist-1.84),abs(dist-2.32));
  float tracks=1.-smoothstep(.08,.28,lane+wide*.17);
- diffuseColor.rgb=mix(road,bank,rim)*(.74+.41*wide+.32*(layer-.5)+.18*(grain-.5)-.14*tracks);
+ diffuseColor.rgb=mix(road,bank,rim)*(.74+.41*wide+.32*(layer-.5)+paintGrain*(grain-.5)-.14*tracks);
  diffuseColor.rgb*=1.-.44*smoothstep(3.02,4.2,dist)*(1.-wide*.7);
  diffuseColor.rgb+=vec3(.16,.095,.032)*(1.-smoothstep(.0,.09,abs(dist-3.34)))*smoothstep(.28,.54,layer);
  float flecks=heightAt(floor(earth*vec2(8.,14.)));
@@ -46,7 +49,7 @@ export function terrain(T,land,F,kind){
  normal=normalize(normal+mat3(viewMatrix)*(tn-vec3(0.,1.,0.))*.84);}
  if(features[32]>.5)diffuseColor.rgb+=vec3(.154,.098,.048)*smoothstep(.009,.075,length(fwidth(planeN))+length(fwidth(vColor.rgb))+.083*tracks+.13*max(0.,1.-abs(dist-3.28)*3.));
  if(features[33]>.5)diffuseColor.rgb*=1.-.28*smoothstep(.42,.95,layer)*(.5+.5*abs(planeN.y));
- if(features[34]>.5){float wet=smoothstep(.60,.85,heightAt(earth*.18));roughnessFactor=mix(roughnessFactor,.16,wet);diffuseColor.rgb*=1.-.24*wet;}
+ if(features[34]>.5){float wet=moisture*smoothstep(.60,.85,heightAt(earth*.18));roughnessFactor=mix(roughnessFactor,.16,wet);diffuseColor.rgb*=1.-.24*wet;}
  if(features[36]>.5)diffuseColor.rgb+=vec3(.10,.16,.19)*pow(1.-abs(dot(viewDir,planeN)),3.);
  if(features[37]>.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.24,.087),.23*smoothstep(.41,.73,layer+1.-abs(planeN.y)));
  if(features[38]>.5)diffuseColor.rgb*=.77+.46*heightAt(earth*.36+heightAt(earth*.075)*8.);

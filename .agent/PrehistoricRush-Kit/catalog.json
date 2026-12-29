@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "packs": [
+    "look",
+    "motion",
+    "fauna",
+    "flora",
+    "response"
+  ],
+  "habitats": [
+    "jurassic-valley",
+    "desert-plains",
+    "swamp-basin",
+    "volcanic-highlands",
+    "coastal-jungle"
+  ]
+}

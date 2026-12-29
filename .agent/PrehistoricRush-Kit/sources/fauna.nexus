@@ -1,0 +1,120 @@
+{
+  "id": "source.fauna",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "pack": "data"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "pack.fauna",
+      "version": "1",
+      "bind": {
+        "recipe": {
+          "value": {
+            "tyrannosaurus-rex": {
+              "label": "Tyrannosaurus rex",
+              "family": "hunter",
+              "stride": 5.8,
+              "head": 1.12,
+              "chest": 1.09,
+              "feature": "ridge"
+            },
+            "velociraptor": {
+              "label": "Velociraptor",
+              "family": "runner",
+              "stride": 3.6,
+              "head": 0.93,
+              "chest": 0.89,
+              "feature": "quill"
+            },
+            "triceratops": {
+              "label": "Triceratops",
+              "family": "shield",
+              "stride": 4.8,
+              "head": 1.09,
+              "chest": 1.15,
+              "feature": "boss"
+            },
+            "stegosaurus": {
+              "label": "Stegosaurus",
+              "family": "shield",
+              "stride": 4.3,
+              "head": 0.96,
+              "chest": 1.12,
+              "feature": "plate"
+            },
+            "spinosaurus": {
+              "label": "Spinosaurus",
+              "family": "hunter",
+              "stride": 5.4,
+              "head": 1.04,
+              "chest": 1.06,
+              "feature": "fin"
+            },
+            "ankylosaurus": {
+              "label": "Ankylosaurus",
+              "family": "shield",
+              "stride": 3.8,
+              "head": 1.05,
+              "chest": 1.18,
+              "feature": "club"
+            },
+            "pachycephalosaurus": {
+              "label": "Pachycephalosaurus",
+              "family": "runner",
+              "stride": 4.1,
+              "head": 1.13,
+              "chest": 0.98,
+              "feature": "dome"
+            },
+            "carnotaurus": {
+              "label": "Carnotaurus",
+              "family": "hunter",
+              "stride": 5.1,
+              "head": 1.06,
+              "chest": 1.04,
+              "feature": "horn"
+            },
+            "gallimimus": {
+              "label": "Gallimimus",
+              "family": "runner",
+              "stride": 4.6,
+              "head": 0.88,
+              "chest": 0.82,
+              "feature": "quill"
+            },
+            "therizinosaurus": {
+              "label": "Therizinosaurus",
+              "family": "hunter",
+              "stride": 4.9,
+              "head": 0.96,
+              "chest": 0.92,
+              "feature": "talon"
+            },
+            "brachiosaurus": {
+              "label": "Brachiosaurus",
+              "family": "shield",
+              "stride": 6.2,
+              "head": 0.95,
+              "chest": 1.07,
+              "feature": "crest"
+            },
+            "pteranodon": {
+              "label": "Pteranodon",
+              "family": "flyer",
+              "stride": 7.6,
+              "head": 1.08,
+              "chest": 0.93,
+              "feature": "crest"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "pack": "make.pack"
+  }
+}

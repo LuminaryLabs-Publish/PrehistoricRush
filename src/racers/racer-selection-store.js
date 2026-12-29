@@ -6,10 +6,12 @@ function storage() {
   try { return globalThis.localStorage ?? null; }
   catch { return null; }
 }
-export function loadSelectedRacerId(location = globalThis.location) {
+export function loadSelectedRacerId(location = globalThis.location, fallback = DEFAULT_RACER_ID) {
   const requested = new URLSearchParams(location?.search ?? "").get("racer");
-  const saved = storage()?.getItem(RACER_SELECTION_STORAGE_KEY);
-  for (const candidate of [requested, saved, DEFAULT_RACER_ID]) {
+  let saved;
+  try { saved = storage()?.getItem(RACER_SELECTION_STORAGE_KEY); } catch { /* private browsing */ }
+  for (const candidate of [requested, saved, fallback]) {
+    if (!candidate) continue;
     try { return getRacerProfile(candidate, { playableOnly: true }).id; }
     catch { /* continue to the canonical default */ }
   }
@@ -18,6 +20,6 @@ export function loadSelectedRacerId(location = globalThis.location) {
 
 export function saveSelectedRacerId(id) {
   const racerId = getRacerProfile(id, { playableOnly: true }).id;
-  storage()?.setItem(RACER_SELECTION_STORAGE_KEY, racerId);
+  try { storage()?.setItem(RACER_SELECTION_STORAGE_KEY, racerId); } catch { /* the race URL still carries the choice */ }
   return racerId;
 }

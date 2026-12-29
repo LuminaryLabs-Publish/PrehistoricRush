@@ -1,0 +1,39 @@
+{
+  "id": "desert-plains",
+  "name": "Desert Plains",
+  "kind": "dune",
+  "landmark": "Wind gate",
+  "obstacle": "Loose sand",
+  "action": "Sprint or jump",
+  "shape": "mesa",
+  "trees": [
+    "forked-ghostwood",
+    "fan-cycad",
+    "understory-cycad"
+  ],
+  "colors": {
+    "leaf": "#c1ae58",
+    "shade": "#8f472e",
+    "earth": "#ecad62",
+    "fog": "#ffcd91",
+    "sun": "#ffe6b8",
+    "sky": "#ffe0bc",
+    "soil": "#f9b55e",
+    "zenith": "#197bc3",
+    "bank": "#c56b3d",
+    "edge": "#ba633e",
+    "far": "#e88042",
+    "stone": "#923e3b"
+  },
+  "light": 2.89,
+  "fill": 1.41,
+  "tone": 1100,
+  "decay": 0.21,
+  "cover": [
+    "rubble",
+    "bone",
+    "rubble",
+    "mesa"
+  ],
+  "groupLength": 67
+}

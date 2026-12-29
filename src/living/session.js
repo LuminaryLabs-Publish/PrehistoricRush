@@ -1,6 +1,7 @@
 import {project,pageFor,loadSurvey} from '../shared/project.js';
 import {RUNTIME_URLS} from '../shared/runtime-versions.js';
-import {load} from '../shared/championship.js';
+import {load,circuit as ids,formatTime} from '../shared/championship.js';
+import {laneLabel} from '../domains/prehistoric-rush/trail.js';
 import {loadSelectedRacerId,saveSelectedRacerId} from '../racers/racer-selection-store.js';
 import {getRacerRosterDetails as details} from '../racers/racer-roster.js';
 import {resolvePrehistoricRushWorldId} from '../domains/prehistoric-rush/world-recipes.js';
@@ -11,8 +12,10 @@ import {makeAtlas} from './atlas.js';
 import {actors,racers,paint,preset,saveLook,releaseSet} from './actors.js';
 import {film,flight,mapShot} from './director.js';
 
-const ids=Object.keys(project.world.regions);
 const $=s=>document.querySelector(s);
+for(const name of ['cream','amber','rush','ink','safe','draft']){
+  document.documentElement.style.setProperty('--'+name,project.reserve.look[name]);
+}
 const profile=id=>racers.find(p=>p.id===id);
 const one=(id,label)=>'<button id="'+id+'">'+label+'</button>';
 const next='<span aria-hidden="true">›</span>';
@@ -32,7 +35,7 @@ const layout=`
     <div id="headbar">${one('back','‹ &nbsp; Back')}<span id="route-mode"></span></div>
     <section id="picker">
       <aside id="rail" aria-label="Racers">${roster}</aside>
-      <div id="selection"><span class="eyebrow" id="discipline"></span><h2 id="who"></h2><div id="traits"></div></div>
+      <div id="selection" aria-live="polite"><span class="eyebrow" id="discipline"></span><h2 id="who"></h2><div id="traits"></div></div>
       <div class="advance">${one('customize','Customize')}${one('confirm','Choose circuit '+next)}</div>
     </section>
     <section id="editor">
@@ -54,13 +57,13 @@ export async function start(entry){
   const menu=$('.menu-shell'),host=$('#event'),vista=$('#vista'),cover=$('#veil');
   const notice=text=>{$('#loading').textContent=text};
   const T=await import(RUNTIME_URLS.three);
-  const initial=new URLSearchParams(location.search);
   const surface=compactSurface(T,vista),{renderer,scene,camera}=surface;
   const [survey,pack]=await Promise.all([loadSurvey(),actors(T)]);
   const atlas=makeAtlas(T,survey);
   const ctx={surface,pack,atlas,compact:true};
   const canvas=renderer.domElement;
-  let id=loadSelectedRacerId(),region=resolvePrehistoricRushWorldId(),state='loading',online=false;
+  let id=loadSelectedRacerId(location,entry==='menu'?project.world.director.first:undefined);
+  let region=resolvePrehistoricRushWorldId(),state='loading',online=false;
   if(!ids.includes(region))region=ids[0];
   let preview=null,ticket,draft,race,busy=false,hover=null,selectedBefore=id;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -85,11 +88,13 @@ export async function start(entry){
   function detail(who){
     const def=details(who);
     $('#who').textContent=profile(who).displayName;
-    $('#discipline').textContent=def.className;
+    const actor=project.reserve.actors[who];
+    $('#discipline').textContent=def.className+'  /  '+actor.movement;
     $('#traits').innerHTML='<b>E</b> '+def.activeName+' <span>·</span> '+def.passiveName;
   }
   function select(who,scroll=false){
     id=who;hover=null;detail(id);
+    menu.style.setProperty("--racer",details(id).accent);
     for(const b of $('#rail').children){
       attribute(b,b.dataset.racerId===id);
       if(scroll&&b.dataset.racerId===id)b.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -110,9 +115,10 @@ export async function start(entry){
     prefs();selectMode(new URLSearchParams(location.search));
     if(!preview||atlas.active!==region||preview.compact!==ctx.compact){
       preview?.dispose();vista.append(canvas);
-      preview=film(T,ctx,region);
-    }else preview.reset();
-    $('#habitat').textContent=project[region].recipe.name;
+      preview=film(T,ctx,region,id);
+    }else preview.reset(id);
+    const home=project.reserve.places[region];
+    $('#habitat').textContent=home.name+'  /  '+home.landmark;
     mode(next);
     canvas.style.opacity=1;
     if(next==='pick')select(id,true);
@@ -122,7 +128,8 @@ export async function start(entry){
     cover.hidden=true;
   }
   function choose(isOnline){
-    online=isOnline;mode('pick');select(id,true);$('#open-cup').hidden=online;
+    // Follow the actual shot without saving a choice until the player confirms.
+    online=isOnline;mode('pick');select(preview.subject,true);$('#open-cup').hidden=online;
     $('#rail [aria-pressed=true]').focus({preventScroll:true});
   }
   function course(w){
@@ -130,11 +137,21 @@ export async function start(entry){
     const r=atlas.routes.get(w),{stage}=r;
     const {labels}=mapShot(T,ctx,w);
     $('#course-name').textContent=project[w].recipe.name;
-    const best=load().bests[w+'/'+id];
-    $('#course-stat').textContent=(stage.goal/1000).toFixed(1)+' km   /   10 shortcuts'+(best?'   /   Best '+best.toFixed(2)+' s':'');
-    $('#risk').textContent=stage.hint+' or stay in the middle.';
+    const records=load().bests,best=records[w+'/'+id];
+    const count=ids.reduce((n,k)=>n+Number(!!records[k+'/'+id]),0);
+    const habitat=project.reserve.places[w];
+    $('#route-mode').textContent=(online?'Multiplayer':'Single race')+'  /  '+count+' of '+ids.length+' raced';
+    const first=stage.gates[0];
+    $('#course-stat').textContent=[profile(id).displayName,(stage.goal/1000).toFixed(1)+' km',stage.gates.length+' shortcuts',
+      ...(best?['Best '+formatTime(best)]:[])].join('  /  ');
+    $('#risk').textContent=habitat.landmark+' · '+laneLabel(first.side)+' at '+first.m+' m · '+stage.hint+' or stay in the middle.';
     $('#grid').innerHTML=(online?'Find a room ':'Go to grid ')+next;
-    for(const el of $('#circuits').children)attribute(el,el.dataset.route===w);
+    for(const el of $('#circuits').children){
+      attribute(el,el.dataset.route===w);
+      const time=records[el.dataset.route+'/'+id];
+      el.classList.toggle('recorded',!!time);
+      el.title=time?'Personal best '+formatTime(time):'Set a first time';
+    }
     for(const label of labels){
       const p=label.point.project(camera),el=$('[data-pin="'+label.id+'"]');
       el.style.left=(p.x+1)*50+'%';el.style.top=(1-p.y)*50+'%';attribute(el,label.id===w);
@@ -219,7 +236,7 @@ export async function start(entry){
   function back(){
     if(busy||dialog.open)return;
     if(state==='create'){paint(T,pack.get(id),preset(id));mode('pick');$('#customize').focus()}
-    else if(state==='pick'){id=selectedBefore;hover=null;mode('title');$('#start-run').focus()}
+    else if(state==='pick'){id=selectedBefore;hover=null;preview.reset(id);mode('title');$('#start-run').focus()}
     else if(state==='map'){
       atlas.lines.visible=false;
       if(atlas.active===region){
@@ -246,7 +263,7 @@ export async function start(entry){
   };
   for(const el of $('#rail').children){
     el.onclick=()=>select(el.dataset.racerId);
-    el.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=el.dataset.racerId;detail(hover)}};
+    el.onpointermove=e=>{if(e.pointerType==='mouse'&&hover!==el.dataset.racerId){hover=el.dataset.racerId;detail(hover)}};
     el.onpointerleave=()=>{hover=null;detail(id)};
   }
   for(const b of menu.querySelectorAll('[data-route],[data-pin]'))b.onclick=()=>course(b.dataset.route||b.dataset.pin);

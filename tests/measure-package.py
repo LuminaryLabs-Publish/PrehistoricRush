@@ -51,7 +51,7 @@ with serve() as server,sync_playwright() as pw:
        heap:performance.memory.usedJSHeapSize,lost:gl.isContextLost(),calls:v.renderer.info.render.calls,triangles:v.renderer.info.render.triangles,
        startupMs:s.performance.startupMs,presentation:s.playerPresentation,version:s.versions.nexus}
    }""")
-   assert data['models']==12 and data['version']=='0.0.8' and not data['lost']
+   assert data['models']==12 and data['version']=='0.0.9' and not data['lost']
    data['p50ms']=statistics.median(data['spans']);data['p95ms']=sorted(data['spans'])[23]
    result['samples'].append(data);save()
   sample()

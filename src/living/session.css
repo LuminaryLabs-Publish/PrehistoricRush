@@ -1,5 +1,5 @@
 @font-face{font-family:Range;src:url(../../assets/menu/heading.woff) format("woff");font-display:swap;font-weight:700}
-:root{--cream:#fff1c6;--amber:#ffc34e;--tide:#123e33;--edge:clamp(18px,4.6vw,84px);color-scheme:dark}
+:root{--cream:#fff1c6;--amber:#ffc34e;--tide:var(--ink,#123e33);--edge:clamp(18px,4.6vw,84px);color-scheme:dark}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061813;font-family:system-ui,sans-serif}
 #app{color:var(--cream)}.menu-shell *,.menu-shell,#veil{box-sizing:border-box}
 .menu-shell,#vista,#tint,#veil,#event:not(:empty){position:fixed;inset:0;overflow:hidden}
@@ -119,3 +119,13 @@ fieldset{margin:13px 0;padding:0;border:0;display:flex;flex-wrap:wrap;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){.menu-shell button{transition:none}}
 .menu-shell[data-screen=race]{background:transparent;pointer-events:none}.menu-shell[data-screen=race]>:not(dialog){display:none}.menu-shell dialog{pointer-events:auto}
+
+/* A permanent shape and a color cue distinguish selection from completion. */
+#selection{border-left:4px solid var(--racer,var(--amber));padding:0 0 1px 14px;pointer-events:none}
+#rail button{border-left:4px solid var(--accent);transition:filter .15s,box-shadow .16s}
+#rail button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--cream)}
+#circuits button.recorded::after{content:'✓';margin-left:auto;font-weight:900}
+.menu-shell button:focus-visible{outline:3px solid var(--safe);outline-offset:2px}
+#risk{max-width:56ch;text-wrap:balance}
+@media(max-width:580px){#selection{padding-left:9px}#discipline{letter-spacing:.06em}#habitat{font-size:9px;letter-spacing:.08em}}
+@media(prefers-reduced-motion:reduce){#rail button{transition:none}}

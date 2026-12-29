@@ -10,7 +10,7 @@ const section=m=>Math.floor(m/stream.section);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 export function canopy(T,scene,field,world,renderer,camera,compact,land){
-  const id=field.trail.world,{stage,dressing}=stages[id],species=models.species[id],gates=layout.gates[id];
+  const id=field.trail.world,{stage,dressing}=stages[id],habitat=project.reserve.places[id],species=habitat.trees,gates=layout.gates[id];
   const library=new Map(),resident=new Map(),root=new T.Group(),matrix=new T.Object3D(),tint=new T.Color();
   const batches=createInstanceBatchService();
   const radius=compact?stream.compactRadius:stream.normalRadius;
@@ -36,8 +36,9 @@ export function canopy(T,scene,field,world,renderer,camera,compact,land){
   function pool(name,level){
     const key=name+'@'+level;
     if(!library.has(key)){
-      const g=sculpt(T,name,level),limit=name.includes(':')?2:160;
+      const g=sculpt(T,name,level,habitat,project.reserve.look),limit=name.includes(':')?2:160;
       g.setAttribute('blend',new T.InstancedBufferAttribute(new Float32Array(limit*3),3));
+      g.attributes.blend.setUsage(T.DynamicDrawUsage);
       const mesh=new T.InstancedMesh(g,surface,limit);
       mesh.name=key;mesh.visible=false;mesh.count=0;mesh.receiveShadow=level<3;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(mesh);library.set(key,mesh);
@@ -59,7 +60,10 @@ export function canopy(T,scene,field,world,renderer,camera,compact,land){
       const shore=stage.kind==='shore'&&sign<0,dry=stage.kind==='dune',hot=stage.kind==='basalt';
       const clearing=gates.some(g=>Math.abs(g.m-m)<(g.form==='glade'?layout.gladeRadius+6:8));
       if(clearing)continue;
-      const name=shore?'rubble':(hot||dry)&&shape!==2?(hot?'basalt':'mesa'):species[(shape+Math.floor(noise(i)*species.length))%species.length];
+      // Keep the same species group from the skyline to the roadside.
+      const band=Math.floor((m+sign*7)/habitat.groupLength);
+      const family=Math.floor(noise(band*19+sign)*species.length);
+      const name=shore?'rubble':(hot||dry)&&shape!==2?(hot?'basalt':'mesa'):species[(family+(i%4===1?shape:0))%species.length];
       const h=shore?height*.12:height;
       const offset=Math.max(Math.abs(side),models.minimumClearance+h*.29)*sign;
       place(m,offset,name,h,turn);
@@ -70,10 +74,10 @@ export function canopy(T,scene,field,world,renderer,camera,compact,land){
       if(shore)continue;
       if(!hot&&!dry){
         for(let k=0;k<2;k++)place(m+noise(i+k)*4,sign*(7.3+k*2.1),k?'leaf':'grove',1.32+noise(k+i)*1.4,turn+k);
-        if(i%2===0)place(m-2.1,sign*(11+noise(i+3)*5),species[(i+1)%species.length],height*.76,turn+2);
+        if(i%2===0)place(m-2.1,sign*(11+noise(i+3)*5),species[(family+1)%species.length],height*.76,turn+2);
       }
       const [low,high]=layout.groundCover;
-      const ground=hot||dry?'rubble':stage.kind==='marsh'?'reed':i%19===0?'nest':i%13===0?'mushroom':i%6===0?'bloom':'leaf';
+      const ground=i%41===0&&!hot&&!dry?'nest':habitat.cover[(Math.abs(band)+(i%4===1?1:0))%habitat.cover.length];
       for(let k=0;k<3;k++)place(m+k*1.28,sign*(low+noise(i*6+k)*(high-low)),k?ground:i%27===0?'bone':ground,.24+.83*noise(i+k),turn+k);
     }
     for(const g of gates)if(section(g.m)===n)place(g.m,g.bank*layout.gateDistance,g.form+':'+stage.kind+':'+g.height,1,0,g.bank,true);
@@ -156,7 +160,10 @@ export function canopy(T,scene,field,world,renderer,camera,compact,land){
     if(s.subject){
       const eye=camera.position,t=s.subject;
       sameShot=previousShot&&previousShot.eye.distanceToSquared(eye)<.0001&&previousShot.t.distanceToSquared(t)<.0001;
-      if(!sameShot)previousShot={eye:eye.clone(),t:t.clone()};
+      if(!sameShot){
+        previousShot??={eye:new T.Vector3(),t:new T.Vector3()};
+        previousShot.eye.copy(eye);previousShot.t.copy(t);
+      }
     }
     if(!added&&!changes&&sameShot&&Math.abs(m-previous)<1.9)return;
     previous=m;changes=false;far.update(m,clock.value,!!s.subject);
@@ -165,6 +172,7 @@ export function canopy(T,scene,field,world,renderer,camera,compact,land){
     for(const mesh of library.values()){mesh.count=0;mesh.castShadow=false}
     const factor=innerHeight/(2*Math.tan(camera.fov*Math.PI/360));
     const eye=camera.position,dx=s.subject?s.subject.x-eye.x:0,dz=s.subject?s.subject.z-eye.z:0;
+    const detail=(compact?.83:1)*(renderer.userData.performanceMode?.79:1);
     const lengthSquared=Math.max(1,dx*dx+dz*dz);
     instances=0;
     for(const rows of resident.values())for(const r of rows){
@@ -192,7 +200,6 @@ export function canopy(T,scene,field,world,renderer,camera,compact,land){
       }
       const distance=Math.max(1,Math.hypot(a[12]-camera.position.x,a[14]-camera.position.z));
       const px=r.h*factor/distance;
-      const detail=(compact?.83:1)*(renderer.userData.performanceMode?.79:1);
       let level=policies.lod.level(px*detail);
       if(r.level>=0&&level!==r.level)level=policies.lod.level(px*detail*(1+Math.sign(level-r.level)*lod.hysteresis));
       if(r.level!==level&&clock.value-r.changed>lod.blendSeconds){
@@ -204,7 +211,12 @@ export function canopy(T,scene,field,world,renderer,camera,compact,land){
     }
     for(const mesh of library.values()){
       uploadInstances(mesh);
-      if(mesh.count){mesh.computeBoundingSphere();mesh.geometry.attributes.blend.needsUpdate=true}
+      if(mesh.count){
+        mesh.computeBoundingSphere();
+        const blend=mesh.geometry.attributes.blend;
+        blend.clearUpdateRanges();blend.addUpdateRange(0,mesh.count*3);
+        blend.needsUpdate=true;
+      }
     }
   }
   return {update,root,snapshot:()=>({instances,distant:far.shown,coverage:far.count,farMetres:far.extent,farTriangles:far.triangles,loads,pending,peak,yields,focus,sections:[...resident.keys()],levels:[...new Set([...library.values()].filter(x=>x.count).map(x=>+x.name.split('@')[1]))],landmarks:gates.length})};

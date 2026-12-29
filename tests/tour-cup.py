@@ -83,7 +83,7 @@ with serve() as server,sync_playwright() as pw:
       models:1+v.snapshot().opponents.length,intervals:times,graphics:v.snapshot().backend,triangles:v.snapshot().triangles,draws:v.snapshot().draws,
       gl:!v.renderer.getContext().isContextLost(),heap:performance.memory.usedJSHeapSize,goal:g.field.goalDistance,hero:g.field.human.profile.id}
    }""")
-   assert state['stage']==world and state['models']==12 and state['gl'] and state['hero']=='triceratops' and state['engine']=='0.0.8'
+   assert state['stage']==world and state['models']==12 and state['gl'] and state['hero']=='triceratops' and state['engine']=='0.0.9'
    advance(127);twoFrames();shot(world+'-gate')
    advance(state['goal']*.52);twoFrames();shot(world+'-mid')
    advance(state['goal']-48);twoFrames();shot(world+'-arch')

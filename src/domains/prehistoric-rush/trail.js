@@ -3,6 +3,8 @@ import {project,policies} from '../../shared/project.js';
 import {PREHISTORIC_WORLD_RECIPES as worlds} from "./world-recipes.js";
 const eventsConfig=project.hazards.settings;
 export const biomes=worlds.map(w=>project[w.id].biome);
+// Track coordinates use positive offsets to the racer's left.
+export const laneLabel=side=>side===1?"← Left":"Right →";
 export function trailFor(seed,goal,offset=0){
   const index=Math.max(0,worlds.findIndex(w=>w.seed===seed));
   const [name,hint,kind,dark,leaf,sand]=biomes[index];

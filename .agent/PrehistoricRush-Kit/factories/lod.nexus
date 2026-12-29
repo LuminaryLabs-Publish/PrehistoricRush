@@ -1,0 +1,106 @@
+{
+  "id": "lod",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "build",
+      "use": "policy",
+      "version": "1",
+      "bind": {
+        "settings": {
+          "value": {
+            "nearBands": {
+              "cover": 55,
+              "shrub": 78,
+              "tree": 148,
+              "landmark": 180
+            },
+            "crossfadeMetres": 21,
+            "behindBlend": 18,
+            "markerMetres": 132,
+            "ridgeDetail": 405,
+            "hysteresis": 0.12,
+            "blendSeconds": 0.38,
+            "divisions": [
+              0,
+              28,
+              16,
+              10,
+              7,
+              5
+            ]
+          }
+        },
+        "rules": {
+          "value": {
+            "level": {
+              "inputs": [
+                "pixels"
+              ],
+              "rows": [
+                [
+                  [
+                    [
+                      "pixels",
+                      "gte",
+                      360
+                    ]
+                  ],
+                  0
+                ],
+                [
+                  [
+                    [
+                      "pixels",
+                      "gte",
+                      180
+                    ]
+                  ],
+                  1
+                ],
+                [
+                  [
+                    [
+                      "pixels",
+                      "gte",
+                      80
+                    ]
+                  ],
+                  2
+                ],
+                [
+                  [
+                    [
+                      "pixels",
+                      "gte",
+                      30
+                    ]
+                  ],
+                  3
+                ],
+                [
+                  [
+                    [
+                      "pixels",
+                      "gte",
+                      10
+                    ]
+                  ],
+                  4
+                ]
+              ],
+              "otherwise": 5
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "build.scene"
+  }
+}

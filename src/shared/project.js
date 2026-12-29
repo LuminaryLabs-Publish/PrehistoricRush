@@ -12,7 +12,10 @@ async function read(file){
 }
 function link({parts}){
   const game=Object.fromEntries(parts.map(({id,scene})=>[id,scene]));
-  const {cup,roster,room,menu,effects,race}=game;
+  const {cup,roster,room,menu,effects,race,reserve}=game;
+  if(reserve.engine!==NEXUS_COMMIT||!roster.profiles.every(p=>reserve.actors[p.id])||
+     !cup.order.every(id=>reserve.places[id]?.trees.every(k=>reserve.flora.species[k])))
+    throw Error('Rebuild the field collection for the active release');
   if(Object.keys(game).length!==parts.length||new Set(cup.order).size!==5||
      room.capacity!==12||room.tickRate!==20||room.checkpointTicks!==20||cup.points.length!==room.capacity||roster.profiles.length!==room.capacity||
      new Set(roster.profiles.map(p=>p.id)).size!==room.capacity||

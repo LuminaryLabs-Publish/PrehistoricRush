@@ -1,0 +1,61 @@
+{
+  "id": "models",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "build",
+      "use": "scene",
+      "version": "1",
+      "bind": {
+        "config": {
+          "value": {
+            "distantPaint": {
+              "crown": "#569341",
+              "pine": "#357246",
+              "snag": "#a37a5c",
+              "trunk": "#76502d",
+              "leaf": "#649e3b",
+              "rubble": "#a99777",
+              "bone": "#edd59f",
+              "mesa": "#b85d33",
+              "basalt": "#564351",
+              "mushroom": "#ca512a",
+              "bloom": "#ffa442",
+              "nest": "#8a5e3d"
+            },
+            "dyes": [
+              "Natural",
+              "#c9522c",
+              "#dfa931",
+              "#489772",
+              "#367da2",
+              "#925a98",
+              "#604035",
+              "#e2ce98"
+            ],
+            "patterns": [
+              "Plain",
+              "Bars",
+              "Spots",
+              "Saddle"
+            ],
+            "roughness": 0.76,
+            "minimumClearance": 5.65,
+            "featureScale": [
+              0.93,
+              1,
+              1.07
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "build.scene"
+  }
+}

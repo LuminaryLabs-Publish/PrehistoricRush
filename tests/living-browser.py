@@ -63,10 +63,26 @@ def test(page, url):
         assert page.get_attribute("html", "data-release") == REVISION
     page.evaluate("window.firstCanvas=document.querySelector('canvas')")
     snap("title")
-    click("#start-run")
+    # Read the title and press Race in the same frame, even during a camera cut.
+    opening = page.evaluate("""()=>{
+        const name=document.querySelector('#watching').textContent;
+        document.querySelector('#start-run').click();
+        return name;
+    }""")
     stage("pick")
+    assert opening and opening == page.text_content("#who") == page.text_content("#rail [aria-pressed=true] span")
+    print("Title carried into selection", opening, flush=True)
     ids = page.locator("#rail button").evaluate_all("els=>els.map(b=>b.dataset.racerId)")
     assert len(set(ids)) == 12
+    assert page.locator('#rail [aria-pressed=true]').evaluate('''el=>{
+        const css=getComputedStyle(el);
+        const brightness=c=>{
+          const rgb=c.match(/[0-9]+/g).slice(0,3).map(x=>Number(x)/255);
+          const L=rgb.map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+          return .2126*L[0]+.7152*L[1]+.0722*L[2]+.05;
+        };
+        return brightness(css.backgroundColor)/brightness(css.color)>=4.5;
+    }''')
     for racer in ids:
         click('[data-racer-id="'+racer+'"]')
         assert page.get_attribute("body", "data-selected-racer") == racer
@@ -87,14 +103,25 @@ def test(page, url):
     snap("atlas")
     assert page.locator("#pins button:visible").count() == 5
     routes = page.locator("[data-route]").evaluate_all("els=>els.map(b=>b.dataset.route)")
-    for course in routes:
+    briefings = {}
+    names = []
+    for number, course in enumerate(routes, 1):
         click('[data-pin="'+course+'"]')
         assert page.get_attribute('[data-route="'+course+'"]', "aria-pressed") == "true"
+        assert page.text_content('[data-pin="'+course+'"]') == str(number)
+        assert page.text_content('[data-route="'+course+'"] span') == str(number)
+        assert "Velociraptor" in page.text_content("#course-stat")
+        names.append(page.text_content("#course-name"))
+        briefings[course] = page.text_content("#risk")
     click('[data-route="jurassic-valley"]')
     click("#grid")
     stage("race")
     assert page.evaluate("document.querySelector('canvas')===firstCanvas")
+    assert page.text_content("#vr-name") == "Velociraptor"
+    assert page.evaluate("PrehistoricRushEngine.n.prehistoricRush.getComponent('rendering').snapshot().gait.family") == "runner"
     page.keyboard.press("Escape")
+    assert "Jurassic Valley · Velociraptor" in page.text_content("dialog.tour-stop p")
+    assert "cup" not in page.text_content("dialog.tour-stop p").lower()
     click("dialog.tour-stop button:nth-of-type(3)")
     click("input[data-pref=steady]")
     click(".dismiss")
@@ -110,11 +137,23 @@ def test(page, url):
     click(".dismiss")
     click("dialog.tour-stop button")
     assert page.get_attribute("html", "data-prehistoric-reduced-motion") == "false"
+    solo = advance(6200)
+    assert solo[-2:] == [12, True], solo
+    page.wait_for_selector(".vr-results:not([hidden])")
+    click(".vr-card button")
+    page.wait_for_selector(".vr-results[hidden]", state="attached")
+    assert page.evaluate("""()=>{
+      const f=PrehistoricRushEngine.n.prehistoricRush.getComponent('gameplay').field;
+      return !f.complete && f.trail.world==='jurassic-valley' && f.human.profile.id==='velociraptor';
+    }""")
+    print("Valley solo results and replay kept the selected racer", flush=True)
     click("#pause")
     click("dialog.tour-stop a")
     stage("pick")
     print("Roster, saved look, map, pause and return passed", flush=True)
     click("#open-cup")
+    assert page.locator(".tour-sheet aside").evaluate_all(
+        "els=>els.slice(0,5).map(el=>el.firstChild.textContent.trim().replace(/^\\d+\\s+/,''))") == names
     click("#begin")
     seen = set()
     for i in range(5):
@@ -127,7 +166,14 @@ def test(page, url):
         }""")
         assert prepared == [63, 0, True, 0], prepared
         world, racer, *_ = advance(145)
-        assert world in routes and world not in seen and racer == "velociraptor"
+        assert world == routes[i] and world not in seen and racer == "velociraptor"
+        assert page.evaluate("PrehistoricRushEngine.n.prehistoricRush.getComponent('rendering').snapshot().gait.family") == 'runner'
+        gate, hint = page.evaluate("""()=>{
+          const t=PrehistoricRushEngine.n.prehistoricRush.getComponent("gameplay").field.trail;
+          return [t.gates[0],t.hint];
+        }""")
+        for cue in ["Left" if gate["side"]==1 else "Right", str(gate["m"])+" m", hint]:
+            assert cue in briefings[world], (cue,briefings[world])
         seen.add(world)
         snap(world)
         result = page.evaluate("""()=>{
@@ -154,6 +200,10 @@ def test(page, url):
         assert heights["liveSamples"] == 0, (world, heights)
         print(world, heights, flush=True)
         page.wait_for_selector(".vr-results:not([hidden])")
+        expected = names[i+1] if i+1<len(names) else "Cup standings"
+        page.wait_for_function("s=>document.querySelector('.vr-card button').textContent.includes(s)", arg=expected)
+        if i==0:
+            snap("next-round")
         print("Cup", i+1, world, events, "events", finishers, "finishers", flush=True)
         click(".vr-card button")
     stage("title")
@@ -161,6 +211,7 @@ def test(page, url):
     snap("standings")
     page.reload(wait_until="domcontentloaded")
     stage("title")
+    assert page.text_content("#watching") == "Velociraptor"
     assert page.evaluate("JSON.parse(localStorage.getItem('rush.championship.1')).cups") == 1
     assert page.evaluate("JSON.parse(localStorage.getItem('rush.livery.1.velociraptor')).motif") == 1
     if REVISION:

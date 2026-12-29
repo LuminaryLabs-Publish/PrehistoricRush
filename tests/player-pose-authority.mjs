@@ -91,9 +91,9 @@ assert.ok(
   gameSource.indexOf("engine.tick(dt);") < gameSource.indexOf("adapter.render(state, dt);"),
   "rendering observes the pose after the authoritative simulation tick"
 );
-assert.equal(NEXUS_REF, "0.0.8");
-assert.match(runtimeSource, /NEXUS_REF = "0.0.8"/);
-assert.equal(RUNTIME_URLS.nexus, new URL("../vendor/monarch-207eec291636/nexus.js",import.meta.url).href);
+assert.equal(NEXUS_REF, "0.0.9");
+assert.match(runtimeSource, /NEXUS_REF = "0.0.9"/);
+assert.equal(RUNTIME_URLS.nexus, new URL("../vendor/monarch-c4820cd95900/nexus.js",import.meta.url).href);
 assert.match(runtimeSource, /NEXUS_COMMIT\.slice\(0,12\)/, "runtime paths use the pinned revision");
 
 console.log("player pose authority test ok");

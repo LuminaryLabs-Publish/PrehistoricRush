@@ -1,7 +1,7 @@
 import {project} from '../shared/project.js';
 import {sculpt,noise} from './sculpt.js';
 const {models,lod:{settings:lod},streaming:{settings:stream}}=project;
-const {nearBands:bands}=lod,paint=models.distantPaint;
+const {nearBands:bands}=lod;
 export const nearLimit=(name,h,gate)=>gate?bands.landmark:h<1.3?bands.cover:
   name==='grove'||h<3?bands.shrub:bands.tree;
 
@@ -9,6 +9,8 @@ export const nearLimit=(name,h,gate)=>gate?bands.landmark:h<1.3?bands.cover:
 // generator's exact metre, bank, angle, height, variation and landmark ID.
 // These vertices stay put, even if a streaming request is interrupted.
 export function distantCourse(T,root,field,land,compact,scatter,stage){
+  const habitat=project.reserve.places[field.trail.world],c=habitat.colors;
+  const paint={...models.distantPaint,leaf:c.leaf,crown:c.leaf,pine:c.shade,trunk:project.reserve.look.bark};
   const positions=[],colors=[],ids=[],bands=[],ranges=[],tint=new T.Color();
   const start=-1,end=Math.ceil((stage.goal+96)/stream.section);
   const extent=compact?stream.compactDistantMetres:stream.distantMetres;
@@ -43,7 +45,7 @@ export function distantCourse(T,root,field,land,compact,scatter,stage){
     px=p.x;py=(land.groundHeight(m,side)??0)-.09;pz=p.z;
     cs=Math.cos(p.yaw+angle);sn=Math.sin(p.yaw+angle);
     if(gate){
-      const g=sculpt(T,name,5),a=g.attributes.position,c=g.attributes.color;
+      const g=sculpt(T,name,5,habitat,project.reserve.look),a=g.attributes.position,c=g.attributes.color;
       const source=new T.Color(),base=positions.length/3;
       for(let i=0;i<a.count;i++)v(a.getX(i)*ratio,a.getY(i),a.getZ(i),source.fromBufferAttribute(c,i));
       for(const i of g.index.array)ids.push(base+i);

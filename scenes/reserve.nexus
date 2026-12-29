@@ -1,0 +1,718 @@
+{
+  "id": "reserve",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "assemble",
+      "use": "scene",
+      "version": "1",
+      "bind": {
+        "config": {
+          "value": {
+            "places": {
+              "jurassic-valley": {
+                "id": "jurassic-valley",
+                "name": "Jurassic Valley",
+                "kind": "forest",
+                "landmark": "Split arch",
+                "obstacle": "Fallen timber",
+                "action": "Jump",
+                "shape": "fern",
+                "trees": [
+                  "giant-fern-tree",
+                  "tower-conifer",
+                  "understory-cycad",
+                  "broad-canopy",
+                  "moss-column",
+                  "layered-araucaria",
+                  "fan-cycad",
+                  "ginkgo-crown-tree"
+                ],
+                "colors": {
+                  "leaf": "#72b955",
+                  "shade": "#235c41",
+                  "earth": "#d4995b",
+                  "fog": "#89d3df",
+                  "sun": "#ffdf93",
+                  "sky": "#bed89f",
+                  "soil": "#bc6b39",
+                  "zenith": "#1e96bc",
+                  "bank": "#6b993a",
+                  "edge": "#488039",
+                  "far": "#126452",
+                  "stone": "#15423d"
+                },
+                "light": 2.55,
+                "fill": 1.63,
+                "tone": 520,
+                "decay": 0.33,
+                "cover": [
+                  "grove",
+                  "leaf",
+                  "mushroom",
+                  "bloom"
+                ],
+                "groupLength": 34,
+                "lights": [
+                  {
+                    "id": "sun",
+                    "kind": "directional",
+                    "intensity": 2.55,
+                    "color": "#ffdf93",
+                    "position": [
+                      6,
+                      11,
+                      4
+                    ],
+                    "direction": null,
+                    "castsShadow": true,
+                    "metadata": {}
+                  },
+                  {
+                    "id": "fill",
+                    "kind": "hemisphere",
+                    "intensity": 1.63,
+                    "color": "#bed89f",
+                    "position": [
+                      0,
+                      1,
+                      0
+                    ],
+                    "direction": null,
+                    "castsShadow": false,
+                    "metadata": {
+                      "ground": "#bc6b39"
+                    }
+                  }
+                ]
+              },
+              "desert-plains": {
+                "id": "desert-plains",
+                "name": "Desert Plains",
+                "kind": "dune",
+                "landmark": "Wind gate",
+                "obstacle": "Loose sand",
+                "action": "Sprint or jump",
+                "shape": "mesa",
+                "trees": [
+                  "forked-ghostwood",
+                  "fan-cycad",
+                  "understory-cycad"
+                ],
+                "colors": {
+                  "leaf": "#c1ae58",
+                  "shade": "#8f472e",
+                  "earth": "#ecad62",
+                  "fog": "#ffcd91",
+                  "sun": "#ffe6b8",
+                  "sky": "#ffe0bc",
+                  "soil": "#f9b55e",
+                  "zenith": "#197bc3",
+                  "bank": "#c56b3d",
+                  "edge": "#ba633e",
+                  "far": "#e88042",
+                  "stone": "#923e3b"
+                },
+                "light": 2.89,
+                "fill": 1.41,
+                "tone": 1100,
+                "decay": 0.21,
+                "cover": [
+                  "rubble",
+                  "bone",
+                  "rubble",
+                  "mesa"
+                ],
+                "groupLength": 67,
+                "lights": [
+                  {
+                    "id": "sun",
+                    "kind": "directional",
+                    "intensity": 2.89,
+                    "color": "#ffe6b8",
+                    "position": [
+                      6,
+                      11,
+                      4
+                    ],
+                    "direction": null,
+                    "castsShadow": true,
+                    "metadata": {}
+                  },
+                  {
+                    "id": "fill",
+                    "kind": "hemisphere",
+                    "intensity": 1.41,
+                    "color": "#ffe0bc",
+                    "position": [
+                      0,
+                      1,
+                      0
+                    ],
+                    "direction": null,
+                    "castsShadow": false,
+                    "metadata": {
+                      "ground": "#f9b55e"
+                    }
+                  }
+                ]
+              },
+              "swamp-basin": {
+                "id": "swamp-basin",
+                "name": "Swamp Basin",
+                "kind": "marsh",
+                "landmark": "Cypress knees",
+                "obstacle": "Mud pool",
+                "action": "Jump",
+                "shape": "reed",
+                "trees": [
+                  "marsh-horsetail-tower",
+                  "forked-ghostwood",
+                  "broad-canopy",
+                  "moss-column",
+                  "understory-cycad"
+                ],
+                "colors": {
+                  "leaf": "#95bc5a",
+                  "shade": "#24535a",
+                  "earth": "#997364",
+                  "fog": "#86bbad",
+                  "sun": "#fed895",
+                  "sky": "#a0dacc",
+                  "soil": "#69b8ae",
+                  "zenith": "#324777",
+                  "bank": "#36585c",
+                  "edge": "#27626e",
+                  "far": "#146077",
+                  "stone": "#253f52"
+                },
+                "light": 2.05,
+                "fill": 1.67,
+                "tone": 285,
+                "decay": 0.38,
+                "cover": [
+                  "reed",
+                  "grove",
+                  "reed",
+                  "mushroom"
+                ],
+                "groupLength": 30,
+                "lights": [
+                  {
+                    "id": "sun",
+                    "kind": "directional",
+                    "intensity": 2.05,
+                    "color": "#fed895",
+                    "position": [
+                      6,
+                      11,
+                      4
+                    ],
+                    "direction": null,
+                    "castsShadow": true,
+                    "metadata": {}
+                  },
+                  {
+                    "id": "fill",
+                    "kind": "hemisphere",
+                    "intensity": 1.67,
+                    "color": "#a0dacc",
+                    "position": [
+                      0,
+                      1,
+                      0
+                    ],
+                    "direction": null,
+                    "castsShadow": false,
+                    "metadata": {
+                      "ground": "#69b8ae"
+                    }
+                  }
+                ]
+              },
+              "volcanic-highlands": {
+                "id": "volcanic-highlands",
+                "name": "Volcanic Highlands",
+                "kind": "basalt",
+                "landmark": "Black organ",
+                "obstacle": "Steam vent",
+                "action": "Wait or jump",
+                "shape": "basalt",
+                "trees": [
+                  "tower-conifer",
+                  "forked-ghostwood",
+                  "layered-araucaria"
+                ],
+                "colors": {
+                  "leaf": "#bc713e",
+                  "shade": "#473747",
+                  "earth": "#67505b",
+                  "fog": "#c58585",
+                  "sun": "#ffb179",
+                  "sky": "#bbb5d2",
+                  "soil": "#f88753",
+                  "zenith": "#442952",
+                  "bank": "#231c34",
+                  "edge": "#301e36",
+                  "far": "#7a4247",
+                  "stone": "#52304a"
+                },
+                "light": 2.35,
+                "fill": 1.33,
+                "tone": 715,
+                "decay": 0.26,
+                "cover": [
+                  "basalt",
+                  "rubble",
+                  "rubble",
+                  "bone"
+                ],
+                "groupLength": 53,
+                "lights": [
+                  {
+                    "id": "sun",
+                    "kind": "directional",
+                    "intensity": 2.35,
+                    "color": "#ffb179",
+                    "position": [
+                      6,
+                      11,
+                      4
+                    ],
+                    "direction": null,
+                    "castsShadow": true,
+                    "metadata": {}
+                  },
+                  {
+                    "id": "fill",
+                    "kind": "hemisphere",
+                    "intensity": 1.33,
+                    "color": "#bbb5d2",
+                    "position": [
+                      0,
+                      1,
+                      0
+                    ],
+                    "direction": null,
+                    "castsShadow": false,
+                    "metadata": {
+                      "ground": "#f88753"
+                    }
+                  }
+                ]
+              },
+              "coastal-jungle": {
+                "id": "coastal-jungle",
+                "name": "Coastal Jungle",
+                "kind": "shore",
+                "landmark": "Reef tooth",
+                "obstacle": "Breaking wave",
+                "action": "Jump or wait",
+                "shape": "palm",
+                "trees": [
+                  "tall-prehistoric-palm",
+                  "short-jungle-palm",
+                  "fan-cycad",
+                  "broad-canopy",
+                  "giant-fern-tree"
+                ],
+                "colors": {
+                  "leaf": "#58c186",
+                  "shade": "#14635e",
+                  "earth": "#f2cf91",
+                  "fog": "#83dbdf",
+                  "sun": "#fff0b5",
+                  "sky": "#a4eaff",
+                  "soil": "#9de6da",
+                  "zenith": "#037fd3",
+                  "bank": "#65b63d",
+                  "edge": "#1e9ba2",
+                  "far": "#008179",
+                  "stone": "#127584"
+                },
+                "light": 2.75,
+                "fill": 1.8,
+                "tone": 1620,
+                "decay": 0.25,
+                "cover": [
+                  "leaf",
+                  "grove",
+                  "bloom",
+                  "nest"
+                ],
+                "groupLength": 41,
+                "lights": [
+                  {
+                    "id": "sun",
+                    "kind": "directional",
+                    "intensity": 2.75,
+                    "color": "#fff0b5",
+                    "position": [
+                      6,
+                      11,
+                      4
+                    ],
+                    "direction": null,
+                    "castsShadow": true,
+                    "metadata": {}
+                  },
+                  {
+                    "id": "fill",
+                    "kind": "hemisphere",
+                    "intensity": 1.8,
+                    "color": "#a4eaff",
+                    "position": [
+                      0,
+                      1,
+                      0
+                    ],
+                    "direction": null,
+                    "castsShadow": false,
+                    "metadata": {
+                      "ground": "#9de6da"
+                    }
+                  }
+                ]
+              }
+            },
+            "actors": {
+              "tyrannosaurus-rex": {
+                "label": "Tyrannosaurus rex",
+                "family": "hunter",
+                "stride": 5.8,
+                "head": 1.12,
+                "chest": 1.09,
+                "feature": "ridge",
+                "mass": 1.18,
+                "lean": 0.18,
+                "sway": 0.105,
+                "reach": 0.22,
+                "beats": [
+                  0,
+                  0.5
+                ],
+                "shot": [
+                  -0.84,
+                  0.11
+                ],
+                "movement": "Power stride"
+              },
+              "velociraptor": {
+                "label": "Velociraptor",
+                "family": "runner",
+                "stride": 3.6,
+                "head": 0.93,
+                "chest": 0.89,
+                "feature": "quill",
+                "mass": 0.68,
+                "lean": 0.32,
+                "sway": 0.13,
+                "reach": 0.34,
+                "beats": [
+                  0,
+                  0.5
+                ],
+                "shot": [
+                  -1.03,
+                  0.105
+                ],
+                "movement": "Quick stride"
+              },
+              "triceratops": {
+                "label": "Triceratops",
+                "family": "shield",
+                "stride": 4.8,
+                "head": 1.09,
+                "chest": 1.15,
+                "feature": "boss",
+                "mass": 1.52,
+                "lean": 0.095,
+                "sway": 0.065,
+                "reach": 0.135,
+                "beats": [
+                  0,
+                  0.21,
+                  0.5,
+                  0.71
+                ],
+                "shot": [
+                  -0.97,
+                  0.16
+                ],
+                "movement": "Heavy stride"
+              },
+              "stegosaurus": {
+                "label": "Stegosaurus",
+                "family": "shield",
+                "stride": 4.3,
+                "head": 0.96,
+                "chest": 1.12,
+                "feature": "plate",
+                "mass": 1.52,
+                "lean": 0.095,
+                "sway": 0.065,
+                "reach": 0.135,
+                "beats": [
+                  0,
+                  0.21,
+                  0.5,
+                  0.71
+                ],
+                "shot": [
+                  -0.97,
+                  0.16
+                ],
+                "movement": "Heavy stride"
+              },
+              "spinosaurus": {
+                "label": "Spinosaurus",
+                "family": "hunter",
+                "stride": 5.4,
+                "head": 1.04,
+                "chest": 1.06,
+                "feature": "fin",
+                "mass": 1.18,
+                "lean": 0.18,
+                "sway": 0.105,
+                "reach": 0.22,
+                "beats": [
+                  0,
+                  0.5
+                ],
+                "shot": [
+                  -0.84,
+                  0.11
+                ],
+                "movement": "Power stride"
+              },
+              "ankylosaurus": {
+                "label": "Ankylosaurus",
+                "family": "shield",
+                "stride": 3.8,
+                "head": 1.05,
+                "chest": 1.18,
+                "feature": "club",
+                "mass": 1.52,
+                "lean": 0.095,
+                "sway": 0.065,
+                "reach": 0.135,
+                "beats": [
+                  0,
+                  0.21,
+                  0.5,
+                  0.71
+                ],
+                "shot": [
+                  -0.97,
+                  0.16
+                ],
+                "movement": "Heavy stride"
+              },
+              "pachycephalosaurus": {
+                "label": "Pachycephalosaurus",
+                "family": "runner",
+                "stride": 4.1,
+                "head": 1.13,
+                "chest": 0.98,
+                "feature": "dome",
+                "mass": 0.68,
+                "lean": 0.32,
+                "sway": 0.13,
+                "reach": 0.34,
+                "beats": [
+                  0,
+                  0.5
+                ],
+                "shot": [
+                  -1.03,
+                  0.105
+                ],
+                "movement": "Quick stride"
+              },
+              "carnotaurus": {
+                "label": "Carnotaurus",
+                "family": "hunter",
+                "stride": 5.1,
+                "head": 1.06,
+                "chest": 1.04,
+                "feature": "horn",
+                "mass": 1.18,
+                "lean": 0.18,
+                "sway": 0.105,
+                "reach": 0.22,
+                "beats": [
+                  0,
+                  0.5
+                ],
+                "shot": [
+                  -0.84,
+                  0.11
+                ],
+                "movement": "Power stride"
+              },
+              "gallimimus": {
+                "label": "Gallimimus",
+                "family": "runner",
+                "stride": 4.6,
+                "head": 0.88,
+                "chest": 0.82,
+                "feature": "quill",
+                "mass": 0.68,
+                "lean": 0.32,
+                "sway": 0.13,
+                "reach": 0.34,
+                "beats": [
+                  0,
+                  0.5
+                ],
+                "shot": [
+                  -1.03,
+                  0.105
+                ],
+                "movement": "Quick stride"
+              },
+              "therizinosaurus": {
+                "label": "Therizinosaurus",
+                "family": "hunter",
+                "stride": 4.9,
+                "head": 0.96,
+                "chest": 0.92,
+                "feature": "talon",
+                "mass": 1.18,
+                "lean": 0.18,
+                "sway": 0.105,
+                "reach": 0.22,
+                "beats": [
+                  0,
+                  0.5
+                ],
+                "shot": [
+                  -0.84,
+                  0.11
+                ],
+                "movement": "Power stride"
+              },
+              "brachiosaurus": {
+                "label": "Brachiosaurus",
+                "family": "shield",
+                "stride": 6.2,
+                "head": 0.95,
+                "chest": 1.07,
+                "feature": "crest",
+                "mass": 1.52,
+                "lean": 0.095,
+                "sway": 0.065,
+                "reach": 0.135,
+                "beats": [
+                  0,
+                  0.21,
+                  0.5,
+                  0.71
+                ],
+                "shot": [
+                  -0.97,
+                  0.16
+                ],
+                "movement": "Heavy stride"
+              },
+              "pteranodon": {
+                "label": "Pteranodon",
+                "family": "flyer",
+                "stride": 7.6,
+                "head": 1.08,
+                "chest": 0.93,
+                "feature": "crest",
+                "mass": 0.43,
+                "lean": 0.46,
+                "sway": 0.23,
+                "reach": 0.52,
+                "beats": [],
+                "shot": [
+                  -0.7,
+                  0.19
+                ],
+                "movement": "Glide"
+              }
+            },
+            "flora": {
+              "species": {
+                "giant-fern-tree": "fern",
+                "tower-conifer": "pine",
+                "understory-cycad": "cycad",
+                "broad-canopy": "broad",
+                "moss-column": "column",
+                "layered-araucaria": "pine",
+                "fan-cycad": "fan",
+                "ginkgo-crown-tree": "broad",
+                "marsh-horsetail-tower": "reed",
+                "forked-ghostwood": "snag",
+                "tall-prehistoric-palm": "palm",
+                "short-jungle-palm": "palm"
+              },
+              "seed": 317,
+              "rings": [
+                6,
+                5,
+                4,
+                3,
+                2,
+                1
+              ],
+              "ribs": [
+                13,
+                10,
+                8,
+                6,
+                4,
+                3
+              ],
+              "branches": [
+                13,
+                10,
+                7,
+                5,
+                3,
+                2
+              ]
+            },
+            "look": {
+              "style": "Painted strata",
+              "sun": "#ffe8ad",
+              "cream": "#fff2cb",
+              "ink": "#102d27",
+              "amber": "#ffc550",
+              "rush": "#f36c39",
+              "safe": "#67dcad",
+              "draft": "#61cbfa",
+              "bark": "#70452e",
+              "shadow": "#26382d",
+              "roughness": 0.66,
+              "scaleStrength": 0.058,
+              "grain": 0.16
+            },
+            "response": {
+              "boostFov": 3.4,
+              "horizonEase": 7.4,
+              "landKick": 0.11,
+              "impactKick": 0.15,
+              "groundPulse": 0.21,
+              "wingLift": 0.16,
+              "subtle": 0.32,
+              "gesture": "Follow the trail",
+              "signalFade": 0.32,
+              "noticeSeconds": 1.18
+            },
+            "engine": "c4820cd95900292ed1a704b8fbbc41e8580e0e51"
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "assemble.scene"
+  }
+}

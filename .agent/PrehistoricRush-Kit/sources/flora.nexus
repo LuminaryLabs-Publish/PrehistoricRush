@@ -1,0 +1,63 @@
+{
+  "id": "source.flora",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "pack": "data"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "pack.flora",
+      "version": "1",
+      "bind": {
+        "recipe": {
+          "value": {
+            "species": {
+              "giant-fern-tree": "fern",
+              "tower-conifer": "pine",
+              "understory-cycad": "cycad",
+              "broad-canopy": "broad",
+              "moss-column": "column",
+              "layered-araucaria": "pine",
+              "fan-cycad": "fan",
+              "ginkgo-crown-tree": "broad",
+              "marsh-horsetail-tower": "reed",
+              "forked-ghostwood": "snag",
+              "tall-prehistoric-palm": "palm",
+              "short-jungle-palm": "palm"
+            },
+            "seed": 317,
+            "rings": [
+              6,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "ribs": [
+              13,
+              10,
+              8,
+              6,
+              4,
+              3
+            ],
+            "branches": [
+              13,
+              10,
+              7,
+              5,
+              3,
+              2
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "pack": "make.pack"
+  }
+}

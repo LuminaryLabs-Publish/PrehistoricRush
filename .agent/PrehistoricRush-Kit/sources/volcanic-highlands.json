@@ -1,0 +1,39 @@
+{
+  "id": "volcanic-highlands",
+  "name": "Volcanic Highlands",
+  "kind": "basalt",
+  "landmark": "Black organ",
+  "obstacle": "Steam vent",
+  "action": "Wait or jump",
+  "shape": "basalt",
+  "trees": [
+    "tower-conifer",
+    "forked-ghostwood",
+    "layered-araucaria"
+  ],
+  "colors": {
+    "leaf": "#bc713e",
+    "shade": "#473747",
+    "earth": "#67505b",
+    "fog": "#c58585",
+    "sun": "#ffb179",
+    "sky": "#bbb5d2",
+    "soil": "#f88753",
+    "zenith": "#442952",
+    "bank": "#231c34",
+    "edge": "#301e36",
+    "far": "#7a4247",
+    "stone": "#52304a"
+  },
+  "light": 2.35,
+  "fill": 1.33,
+  "tone": 715,
+  "decay": 0.26,
+  "cover": [
+    "basalt",
+    "rubble",
+    "rubble",
+    "bone"
+  ],
+  "groupLength": 53
+}

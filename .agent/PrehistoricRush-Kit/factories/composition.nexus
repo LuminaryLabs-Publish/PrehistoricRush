@@ -1,0 +1,466 @@
+{
+  "id": "composition",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "build",
+      "use": "scene",
+      "version": "1",
+      "bind": {
+        "config": {
+          "value": {
+            "summitHeights": {
+              "jurassic-valley": [
+                51,
+                107,
+                78,
+                135,
+                61,
+                86,
+                42,
+                117,
+                64,
+                91
+              ],
+              "swamp-basin": [
+                34,
+                47,
+                72,
+                30,
+                71,
+                54,
+                63,
+                50,
+                88,
+                41
+              ],
+              "coastal-jungle": [
+                62,
+                105,
+                48,
+                152,
+                57,
+                95,
+                46,
+                125,
+                49,
+                113
+              ],
+              "desert-plains": [
+                58,
+                89,
+                37,
+                102,
+                70,
+                67,
+                86,
+                54,
+                95,
+                62
+              ],
+              "volcanic-highlands": [
+                60,
+                93,
+                74,
+                159,
+                105,
+                72,
+                94,
+                169,
+                81,
+                118
+              ]
+            },
+            "gates": {
+              "jurassic-valley": [
+                {
+                  "name": "Split arch",
+                  "form": "arch",
+                  "m": 170,
+                  "bank": -1,
+                  "height": 16
+                },
+                {
+                  "name": "Fern amphitheatre",
+                  "form": "fern",
+                  "m": 553,
+                  "bank": 1,
+                  "height": 14
+                },
+                {
+                  "name": "Spear rock",
+                  "form": "tooth",
+                  "m": 871,
+                  "bank": -1,
+                  "height": 13
+                },
+                {
+                  "name": "Twin falls",
+                  "form": "falls",
+                  "m": 1286,
+                  "bank": 1,
+                  "height": 9
+                },
+                {
+                  "name": "Root cathedral",
+                  "form": "root",
+                  "m": 1662,
+                  "bank": -1,
+                  "height": 7
+                },
+                {
+                  "name": "Rib garden",
+                  "form": "ribs",
+                  "m": 1952,
+                  "bank": 1,
+                  "height": 5
+                },
+                {
+                  "name": "Sun break",
+                  "form": "glade",
+                  "m": 2355,
+                  "bank": -1,
+                  "height": 12
+                },
+                {
+                  "name": "Red trunk pair",
+                  "form": "red",
+                  "m": 2720,
+                  "bank": 1,
+                  "height": 17
+                },
+                {
+                  "name": "Pool overlook",
+                  "form": "pool",
+                  "m": 3014,
+                  "bank": -1,
+                  "height": 5
+                },
+                {
+                  "name": "Valley mouth",
+                  "form": "fins",
+                  "m": 3371,
+                  "bank": 1,
+                  "height": 22
+                }
+              ],
+              "swamp-basin": [
+                {
+                  "name": "Cypress knees",
+                  "form": "knees",
+                  "m": 170,
+                  "bank": -1,
+                  "height": 8
+                },
+                {
+                  "name": "Copper reed island",
+                  "form": "reeds",
+                  "m": 502,
+                  "bank": 1,
+                  "height": 6
+                },
+                {
+                  "name": "Drowned willow",
+                  "form": "willow",
+                  "m": 800,
+                  "bank": -1,
+                  "height": 11
+                },
+                {
+                  "name": "Stillwater eye",
+                  "form": "pool",
+                  "m": 1125,
+                  "bank": 1,
+                  "height": 4
+                },
+                {
+                  "name": "Root bridge",
+                  "form": "root",
+                  "m": 1460,
+                  "bank": -1,
+                  "height": 10
+                },
+                {
+                  "name": "Stilt grove",
+                  "form": "stilts",
+                  "m": 1817,
+                  "bank": 1,
+                  "height": 10
+                },
+                {
+                  "name": "Peat terrace",
+                  "form": "terrace",
+                  "m": 2151,
+                  "bank": -1,
+                  "height": 6
+                },
+                {
+                  "name": "Heron snag",
+                  "form": "snag",
+                  "m": 2451,
+                  "bank": 1,
+                  "height": 9
+                },
+                {
+                  "name": "Mirror narrows",
+                  "form": "narrows",
+                  "m": 2792,
+                  "bank": -1,
+                  "height": 12
+                },
+                {
+                  "name": "Delta fan",
+                  "form": "delta",
+                  "m": 3087,
+                  "bank": 1,
+                  "height": 7
+                }
+              ],
+              "coastal-jungle": [
+                {
+                  "name": "Reef tooth",
+                  "form": "tooth",
+                  "m": 170,
+                  "bank": -1,
+                  "height": 14
+                },
+                {
+                  "name": "Wind palms",
+                  "form": "palms",
+                  "m": 571,
+                  "bank": 1,
+                  "height": 13
+                },
+                {
+                  "name": "Lagoon window",
+                  "form": "window",
+                  "m": 957,
+                  "bank": -1,
+                  "height": 13
+                },
+                {
+                  "name": "Sea cave",
+                  "form": "cave",
+                  "m": 1371,
+                  "bank": 1,
+                  "height": 17
+                },
+                {
+                  "name": "White cape",
+                  "form": "cape",
+                  "m": 1763,
+                  "bank": -1,
+                  "height": 21
+                },
+                {
+                  "name": "Broken mast",
+                  "form": "mast",
+                  "m": 2149,
+                  "bank": 1,
+                  "height": 10
+                },
+                {
+                  "name": "Stair reef",
+                  "form": "terrace",
+                  "m": 2511,
+                  "bank": -1,
+                  "height": 7
+                },
+                {
+                  "name": "Split stack",
+                  "form": "stack",
+                  "m": 2948,
+                  "bank": 1,
+                  "height": 18
+                },
+                {
+                  "name": "Amber beach",
+                  "form": "beach",
+                  "m": 3317,
+                  "bank": -1,
+                  "height": 6
+                },
+                {
+                  "name": "Open headland",
+                  "form": "ramp",
+                  "m": 3691,
+                  "bank": 1,
+                  "height": 25
+                }
+              ],
+              "desert-plains": [
+                {
+                  "name": "Wind gate",
+                  "form": "wind",
+                  "m": 170,
+                  "bank": 1,
+                  "height": 12
+                },
+                {
+                  "name": "Leaning mesa",
+                  "form": "mesa",
+                  "m": 661,
+                  "bank": -1,
+                  "height": 26
+                },
+                {
+                  "name": "Sun bowl",
+                  "form": "bowl",
+                  "m": 1062,
+                  "bank": 1,
+                  "height": 9
+                },
+                {
+                  "name": "Salt needles",
+                  "form": "needles",
+                  "m": 1457,
+                  "bank": -1,
+                  "height": 11
+                },
+                {
+                  "name": "Buried jaw",
+                  "form": "jaw",
+                  "m": 1862,
+                  "bank": 1,
+                  "height": 8
+                },
+                {
+                  "name": "Red stair",
+                  "form": "terrace",
+                  "m": 2297,
+                  "bank": -1,
+                  "height": 14
+                },
+                {
+                  "name": "Dry waterfall",
+                  "form": "falls",
+                  "m": 2780,
+                  "bank": 1,
+                  "height": 12
+                },
+                {
+                  "name": "Sand saddle",
+                  "form": "saddle",
+                  "m": 3132,
+                  "bank": -1,
+                  "height": 19
+                },
+                {
+                  "name": "Copper chimney",
+                  "form": "chimney",
+                  "m": 3565,
+                  "bank": 1,
+                  "height": 18
+                },
+                {
+                  "name": "Ash boundary",
+                  "form": "ash",
+                  "m": 4031,
+                  "bank": -1,
+                  "height": 20
+                }
+              ],
+              "volcanic-highlands": [
+                {
+                  "name": "Black organ",
+                  "form": "organ",
+                  "m": 170,
+                  "bank": 1,
+                  "height": 15
+                },
+                {
+                  "name": "Sulfur wall",
+                  "form": "sulfur",
+                  "m": 559,
+                  "bank": -1,
+                  "height": 12
+                },
+                {
+                  "name": "Cooling tongue",
+                  "form": "tongue",
+                  "m": 934,
+                  "bank": 1,
+                  "height": 7
+                },
+                {
+                  "name": "Crater eye",
+                  "form": "crater",
+                  "m": 1307,
+                  "bank": -1,
+                  "height": 14
+                },
+                {
+                  "name": "Broken rampart",
+                  "form": "wall",
+                  "m": 1718,
+                  "bank": 1,
+                  "height": 11
+                },
+                {
+                  "name": "Steam split",
+                  "form": "steam",
+                  "m": 2127,
+                  "bank": -1,
+                  "height": 12
+                },
+                {
+                  "name": "Glass ridge",
+                  "form": "glass",
+                  "m": 2445,
+                  "bank": 1,
+                  "height": 24
+                },
+                {
+                  "name": "Copper caldera",
+                  "form": "caldera",
+                  "m": 2880,
+                  "bank": -1,
+                  "height": 20
+                },
+                {
+                  "name": "Leeward spines",
+                  "form": "fins",
+                  "m": 3232,
+                  "bank": 1,
+                  "height": 16
+                },
+                {
+                  "name": "Summit cleft",
+                  "form": "cleft",
+                  "m": 3594,
+                  "bank": -1,
+                  "height": 28
+                }
+              ]
+            },
+            "gateDistance": 12,
+            "lane": 3.56,
+            "gladeRadius": 14,
+            "slope": 0.16,
+            "groundCover": [
+              4.5,
+              6.2
+            ],
+            "distantStands": 4,
+            "details": [
+              "leaf",
+              "bloom",
+              "rubble",
+              "mushroom",
+              "nest",
+              "bone",
+              "reed"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "build.scene"
+  }
+}

@@ -1,11 +1,13 @@
 import {project,pageFor} from '../shared/project.js';
-import {windowOpen,stepHeight} from "../domains/prehistoric-rush/trail.js";
-import {load,save,commit} from "../shared/championship.js";
+import {windowOpen,stepHeight,laneLabel} from "../domains/prehistoric-rush/trail.js";
+import {load,save,commit,circuit,formatTime} from "../shared/championship.js";
 
 import {flags as passFlags} from '../passkit/settings.js';
 export function raceCompanion(field,room,query,details,session){
   const signal=session?.signal;
+  const habitat=project.reserve.places[field.trail.world];
   const progress=load(),prefs=progress.settings,hero=field.human,cup=!room&&query.get("cup");
+  const round=Number(query.get("round")),cupStage=cup?"Cup "+(round+1)+"/"+circuit.length+" · ":"";
   const root=document.querySelector("#valley-race"),$=sel=>root.querySelector(sel);
   // Journal state is local-only and never participates in the simulation or cup scoring.
   const depth=import("../depth/journal.js").then(async mod=>{await mod.prepareJournal();return mod;}).catch(()=>null);
@@ -54,10 +56,10 @@ export function raceCompanion(field,room,query,details,session){
   body[data-room=lobby] .tour-tip,body[data-room=lobby] .tour-pad,body[data-room=lobby] .tour-shortcuts{display:none}
   .tour-stop{width:min(380px,85vw);color:#fff0ce;background:#0d2823;border:1px solid #ffdf9466;padding:24px;border-radius:15px;text-align:center;font:700 15px system-ui;pointer-events:auto}
   .tour-stop::backdrop{background:#0c1f1bbe}.tour-stop h2{margin:0 0 8px;font-size:30px}.tour-stop a,.tour-stop button{display:inline-block;cursor:pointer;color:#112724;background:#ffce60;font:800 14px system-ui;border:none;border-radius:10px;margin:6px;padding:10px 15px;text-decoration:none}.tour-stop a{color:#fff1cb;background:#1e4238}
-  .tour-tip{--tint:#ffcf60;min-width:0;width:max-content;box-sizing:border-box;overflow:hidden;bottom:max(60px,11%);border:0;border-radius:7px;padding:7px 11px 10px;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px #0018103d}
+  .tour-tip{--tint:var(--amber,#ffcf60);min-width:0;width:max-content;box-sizing:border-box;overflow:hidden;bottom:max(60px,11%);border:0;border-radius:7px;padding:7px 11px 10px;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px #0018103d}
   .tour-tip:after{content:"";background:var(--tint);position:absolute;bottom:0;left:0;width:100%;height:3px;transform-origin:left;transform:scaleX(var(--remaining,1))}
-  .tour-tip[data-type=pass]{--tint:#73d9ff}
-  .tour-tip[data-type=rest]{--tint:#75f8a9}
+  .tour-tip[data-type=pass]{--tint:var(--draft,#73d9ff)}
+  .tour-tip[data-type=rest]{--tint:var(--safe,#75f8a9)}
   .tour-tip b{color:var(--tint);text-transform:uppercase;letter-spacing:.06em;font-size:.88em}
   .tour-tip span:not(:empty){margin:0 10px;color:white}
   .tour-tip small{display:inline-block;font-size:.93em;color:var(--tint)}
@@ -111,7 +113,8 @@ export function raceCompanion(field,room,query,details,session){
   }
   if(!room){
     const panel=document.createElement("dialog");
-    panel.className="tour-stop";panel.innerHTML=`<h2></h2><p>Your cup saves after every event.</p><button>Resume</button><a href="${pageFor(project[project.race.pause].back)}">Exit to menu</a>`;panel.querySelector("h2").textContent=project[project.race.pause].title;
+    panel.className="tour-stop";panel.innerHTML=`<h2></h2><p></p><button>Resume</button><a href="${pageFor(project[project.race.pause].back)}">Exit to menu</a>`;panel.querySelector("h2").textContent=project[project.race.pause].title;
+    panel.querySelector("p").textContent=cupStage+project[field.trail.world].recipe.name+" · "+hero.profile.displayName+(cup?" · Progress saves after each race.":"");
     root.append(panel);
     function pause(){
       if(paused||hero.finish!=null)return;
@@ -145,7 +148,7 @@ export function raceCompanion(field,room,query,details,session){
     const timed=kind==="shore"||kind==="basalt";
     const flight=Math.min(.32,hero.profile.movement.jumpImpulse/hero.profile.movement.gravity);
     const near=metres<=Math.min(14,Math.max(7,hero.state.speed*(kind==="dune"?.51:flight+.19)));
-    let prompt=hint,urgent=false;
+    let prompt=metres>32?habitat.obstacle:habitat.action||hint,urgent=false;
     if(type==="rest"){
       prompt=hero.state.stamina01>=.995?"Stamina full":"Refill stamina";
     }else if(type==="pass"){
@@ -157,6 +160,7 @@ export function raceCompanion(field,room,query,details,session){
       const open=timed&&windowOpen(field.trail,mark,field.clock);
       const skill=kind==="shore"&&hero.state.abilityId==="water-rush"&&hero.state.abilityStatus==="active";
       const ready=open||skill||hero.footClear||hero.state.jumpHeight>stepHeight||(kind==="dune"&&hero.state.paceMode==="sprint");
+      if(ready&&!open&&!skill)prompt='Clear';
       if(open)prompt=kind==="shore"?"Low tide":"Vent clear";
       if(skill)prompt="Water rush";
       if(inLane&&near&&!ready){
@@ -171,7 +175,7 @@ export function raceCompanion(field,room,query,details,session){
     tip.dataset.type=type;
     tip.dataset.act=urgent?"now":inLane?"set":"";
     tip.style.setProperty("--remaining",String(Math.max(0,Math.min(1,metres/warning))));
-    set(direction,side===1?"← Left":"Right →");
+    set(direction,laneLabel(side));
     set(action,prompt);set(range,Math.ceil(metres)+" m");
     tip.hidden=false;
   }
@@ -183,13 +187,14 @@ export function raceCompanion(field,room,query,details,session){
       if(last.outcome==="miss")cue(144);
     }
     const slow=hero.drag>field.clock,fast=hero.surge>field.clock;
-    const fresh=last&&field.clock>=last.time&&field.clock-last.time<.92;
+    const fresh=last&&field.clock>=last.time&&field.clock-last.time<project.reserve.response.noticeSeconds;
     let signal="";
     if(slow||fast){
       const title=slow?"SLOWED":last?.type==="pass"?"CLEAR LANE":"SHORTCUT BOOST";
       signal=title+" · "+((slow?hero.drag:hero.surge)-field.clock).toFixed(1)+" s";
     }else if(fresh&&last.type==="rest"&&last.outcome==="clear")signal="STAMINA PICKUP";
     else if(fresh&&last.outcome==="blocked")signal="LANE BLOCKED";
+    else if(fresh&&last.outcome==="miss")signal="MISSED · CENTER IS SAFE";
     feedback.hidden=ended||!signal;
     if(!feedback.hidden){
       feedback.toggleAttribute("data-slow",slow||last?.outcome==="blocked");
@@ -211,7 +216,7 @@ export function raceCompanion(field,room,query,details,session){
       const gap=mark?mark.m-hero.track.metres:Infinity;
       if(field.countdown>0){
         const touch=matchMedia("(pointer:coarse)").matches;
-        const hint=(cup?"Cup "+(Number(query.get("round"))+1)+"/5 · ":"")+(touch?"← → steer · Skill ":"A / D steer · E ")+details.activeName+" · Center is safe"+(journalGoal?" · "+journalGoal:"");
+        const hint=cupStage+(touch?"← → steer · Skill ":"A / D steer · E ")+details.activeName+" · Center is safe"+(journalGoal?" · "+journalGoal:"");
         const count=Math.ceil(field.countdown);if(count!==lastCue){cue(380);lastCue=count;}
         tip.hidden=false;tip.dataset.type="";tip.dataset.act="";
         tip.style.removeProperty("--remaining");
@@ -226,11 +231,12 @@ export function raceCompanion(field,room,query,details,session){
       resolution(finished);
       if(!done||recorded)return;
       recorded=true;cue(940,.4);
-      const round=Number(query.get("round")),before=load().cup;
+      const before=load().cup;
       const eligible=!cup||(before?.id===cup&&before.racer===hero.profile.id&&before.events.length===round&&project.cup.order[round]===field.trail.world);
+      const former=load().bests[field.trail.world+"/"+hero.profile.id];
       const result=commit({world:field.trail.world,racer:hero.profile.id,cup,round,results:field.order.map(e=>[e.profile.id,e.finish])});
       if(eligible){
-        const runId=run.runId,receipt={world:field.trail.world,racer:hero.profile.id,place:field.order.indexOf(hero)+1,time:hero.finish,clears:hero.clears,moves:hero.eventWins,misses:hero.misses??0,skills:hero.used??0,cupComplete:Boolean(cup&&round===4)};
+        const runId=run.runId,receipt={world:field.trail.world,racer:hero.profile.id,place:field.order.indexOf(hero)+1,time:hero.finish,clears:hero.clears,moves:hero.eventWins,misses:hero.misses??0,skills:hero.used??0,cupComplete:Boolean(cup&&round===circuit.length-1)};
         const receiptId=journalId;
         depth.then(async mod=>{
           if(!mod)return null;
@@ -238,21 +244,35 @@ export function raceCompanion(field,room,query,details,session){
         }).then(saved=>{
           if(id!==runId)return;
           const status=document.createElement("small");
-          status.textContent=saved?.saved?"Expedition recorded · "+(saved.data.state["gameplay-depth"].resources["trail-marks"]??0)+" trail marks":saved?.duplicate?"Expedition already recorded":"Expedition journal unavailable";
+          if(saved?.saved){
+            const marks=saved.data.state["gameplay-depth"].resources["trail-marks"]??0;
+            status.textContent="Expedition recorded · "+marks+(marks===1?" trail mark":" trail marks");
+          }else status.textContent=saved?.duplicate?"Expedition already recorded":"Expedition journal unavailable";
           text.append(status);
         }).catch(()=>{if(id===runId){const status=document.createElement("small");status.textContent="Journal not saved · race result unchanged";text.append(status);}});
       }
-      next=result.next;text.textContent=result.message+" · "+hero.clears+" / 10 shortcuts";
+      next=result.next;text.textContent=result.message+" · "+hero.clears+" / "+field.trail.gates.length+" shortcuts";
+      if(!room&&!cup)primary.textContent='Race again';
+      if(!room&&Number.isFinite(former)&&Number.isFinite(hero.finish)){
+        const delta=hero.finish-former;
+        const comparison=document.createElement('small');
+        comparison.textContent=delta===0?'Matched your best':formatTime(Math.abs(delta))+(delta<0?' faster than your best':' behind your best');
+        text.append(comparison);
+      }
       const best=hero.bestMove;
       const chosen=best&&field.trail.events[best.i];
       if(chosen){
-        const label=best.type==="rest"?"Stamina pickup":best.type==="pass"?"Clear lane boost":field.trail.name+" shortcut";
+        const label=best.type==="rest"?"Stamina pickup":best.type==="pass"?"Clear lane boost":"Shortcut boost";
         const detail=document.createElement("small");
-        detail.textContent=label+" at "+chosen.m.toLocaleString("en-US")+" m · "+hero.eventWins+" successful moves";
+        detail.textContent=laneLabel(chosen.side)+" at "+chosen.m.toLocaleString("en-US")+" m · "+label+" · "+
+          hero.eventWins+(hero.eventWins===1?" successful move":" successful moves");
         text.append(detail);
       }
       if(cup){
-        primary.disabled=false;primary.textContent=next.startsWith("./menu")?"Cup standings":"Next race · Enter";
+        const destination=new URL(next,location.href);
+        const world=destination.searchParams.get("world");
+        primary.disabled=false;
+        primary.textContent=circuit.includes(world)?"Next · "+project[world].recipe.name:destination.searchParams.has("standings")?"Cup standings":"Return to menu";
         $(".vr-card a").textContent="Menu";
       }
     }

@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "kit:studio": "python3 -m http.server 8081 --bind 127.0.0.1",
+    "kit:build": "node .agent/PrehistoricRush-Kit/build.mjs --write",
+    "kit:check": "node .agent/PrehistoricRush-Kit/build.mjs --check",
+    "kit:export": "node .agent/PrehistoricRush-Kit/build.mjs --export",
     "test:competition": "node tests/system-policies.mjs && node tests/race-field.mjs && node tests/valley-interactions.mjs && node tests/room-authority.mjs",
     "test:room": "python3 tests/peer-season.py",
     "test:grids": "python3 tests/rotated-grids.py",

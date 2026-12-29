@@ -1,5 +1,5 @@
 PREHISTORIC RUSH
-Luminary Labs · Nexus (Monarch) Engine branch 0.0.8 · .nexus project
+Luminary Labs · Nexus (Monarch) Engine branch 0.0.9 · .nexus project
 
 Extract the whole archive. In that folder run python3 play.py
 (or py play.py on Windows). Open the printed local address in a WebGL2
@@ -34,6 +34,6 @@ local trial does not establish cross-network operation. No relay is bundled.
 
 Art, racer data and world designs from the Prehistoric Rush project.
 Original canopy loop generated with Sound. Event cues use Web Audio.
-Engine and Three.js notices are under vendor/monarch-207eec291636.
+Engine and Three.js notices are under vendor/monarch-c4820cd95900.
 PeerJS license is under vendor/peerjs-1.5.5 and server dependency notices
 are in tools/rooms/NOTICES.txt.

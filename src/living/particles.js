@@ -8,6 +8,7 @@ const {weatherLength:length,weatherBehind:behind,weatherAhead:ahead}=project.str
 const colors=Object.fromEntries(Object.entries(airborne).map(([id,p])=>[id,{
   ...p,mote:parseInt(p.mote.slice(1),16),weather:parseInt(p.weather.slice(1),16),soil:parseInt(p.soil.slice(1),16)
 }]));
+const dyes=Object.fromEntries(['amber','draft','rush','safe'].map(k=>[k,parseInt(project.reserve.look[k].slice(1),16)]));
 const TAU=Math.PI*2,fract=x=>x-Math.floor(x);
 
 // Stable seeds in route cells. Moving the camera cannot translate a mote.
@@ -80,7 +81,7 @@ export function traces(field,world,put,F,glow){
     const [amount,width,force]=response[kind],stride=kind==='stride',boost=kind==='boost';
     const hit=kind==='impact',landed=kind==='land',clear=kind==='clear';
     const sn=Math.sin(yaw),cs=Math.cos(yaw),base=++serial*29;
-    const tone=hit?0xff652b:clear?0x79ffbc:boost?0xffcf43:wet?0x91f3ff:air.soil;
+    const tone=hit?dyes.rush:clear?dyes.safe:boost?dyes.amber:wet?dyes.draft:air.soil;
     totals[kind]++;
     if(!stride&&kind!=='brush'){
       Object.assign(flash,{x,y:y+.47,z,time:t,strength:power*(hit?9:landed?6:boost?5:3)});
@@ -114,10 +115,17 @@ export function traces(field,world,put,F,glow){
     const ground=s.grounded&&s.jumpHeight<.08&&!s.fly;
     const fast=s.paceMode==='sprint'||human.surge>t;
     if(t>old.time){
-      if(ground&&old.air>.14)burst('land',x,y,z,yaw,t,clamp(.65+old.air*.24,.7,1.15));
+      if(ground&&old.air>.14)burst('land',x,y,z,yaw,t,clamp(.51+old.air*.24+(s.weight??1)*.17,.66,1.18));
       old.air=ground?0:Math.max(old.air,s.jumpHeight);
       if(fast&&!old.fast&&F[61])burst('boost',x,y+s.jumpHeight,z,yaw,t);
-      if(ground&&old.time>=0){
+      if(ground&&s.step){
+        const sn=Math.sin(yaw),cs=Math.cos(yaw),u=s.step*(.26+.09*s.weight);
+        const px=x+u*cs-sn*.5,pz=z-u*sn-cs*.5;
+        const py=world.sampleElevation(px,pz);
+        burst('stride',px,py,pz,yaw,t,clamp((fast?.95:.7)*s.weight,.55,1.22));
+        if(fast&&F[61])launch(2,px,py+.2,pz,t,-sn*2.9,.37,-cs*2.9,.19,.04,dyes.amber,2,0,yaw);
+      }else if(ground&&s.step===undefined&&old.time>=0){
+        // Consumers without an articulated model use a distance fallback.
         const d=Math.hypot(x-old.x,z-old.z);
         // Spawn along the travelled segment, independent of display cadence.
         if(d>0&&d<14){
@@ -158,7 +166,7 @@ export function traces(field,world,put,F,glow){
       contact=!!near;
       Object.assign(old,{time:t,x,y,z,fast});
     }
-    glow.intensity=F[60]?flash.strength*clamp(1-(t-flash.time)/.21)**2:0;
+    glow.intensity=F[60]?flash.strength*clamp(1-(t-flash.time)/project.reserve.response.groundPulse)**2:0;
     alive=0;
     for(const b of slots){
       const age=t-b.t;

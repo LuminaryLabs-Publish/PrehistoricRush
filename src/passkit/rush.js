@@ -15,18 +15,6 @@ export function install(T,{scene,camera,renderer:r,field,world,land,player,sun,e
  scene.children.filter(o=>o.userData.racerId).forEach(o=>o.traverse(node=>{
   if(!node.isMesh)return;
   node.castShadow=o===player.object;node.receiveShadow=true;
-  for(const material of [node.material].flat()){
-   material.roughness=.58;
-   material.onBeforeCompile=sh=>{
-    sh.vertexShader='varying vec3 localP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlocalP=position;');
-    sh.fragmentShader='varying vec3 localP;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
-     float contour=pow(1.-max(.0,dot(normalize(vViewPosition),normal)),2.4);
-     float scalePattern=sin(localP.x*72.)*sin(localP.z*84.+localP.y*64.);
-     outgoingLight*=1.+.055*scalePattern;
-     outgoingLight+= vec3(1.,.59,.22)*(.13+.56*max(0.,normal.y))*contour;
-     #include <opaque_fragment>`);
-   }
-  }
  }));
  const dot=new T.PointLight(0xffcf5a,0,6);scene.add(dot);
  const sun0=sun.color.clone(),sky=scene.background?.clone?.()||new T.Color(0x92bbce),light=sun.intensity;
@@ -65,7 +53,7 @@ export function install(T,{scene,camera,renderer:r,field,world,land,player,sun,e
   shade.material.opacity=F[4]?.42:.23;
   dot.position.set(s.x,s.y+1.94,s.z);dot.intensity=F[9]?1.35:0;
   sun.intensity=light;scene.background?.copy?.(sky);sun.color.copy(sun0);
-  if(F[10]){const noon=.5+.5*Math.sin(s.time*.045);sun.color.lerp(warm,noon*.83);scene.background?.lerp?.(dusk,.23*noon);sun.intensity*=.69+.36*noon}
+  if(F[10]){const noon=.5+.5*Math.sin(s.time*.045);sun.color.lerp(warm,noon*.26);scene.background?.lerp?.(dusk,.23*noon);sun.intensity*=.91+.15*noon}
   if(F[11]&&!baked&&!r.userData?.performanceMode){
    const visible=player.object.visible;player.object.visible=false;
    cube.position.set(s.x,s.y+4,s.z);cube.update(r,scene);baked=true;player.object.visible=visible;

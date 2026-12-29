@@ -1,0 +1,76 @@
+{
+  "id": "prehistoric.collection",
+  "version": "1",
+  "inputs": {
+    "habitats": "array"
+  },
+  "outputs": {
+    "collection": "data"
+  },
+  "steps": [
+    {
+      "id": "look",
+      "use": "source.look",
+      "version": "1",
+      "bind": {}
+    },
+    {
+      "id": "motion",
+      "use": "source.motion",
+      "version": "1",
+      "bind": {}
+    },
+    {
+      "id": "fauna",
+      "use": "source.fauna",
+      "version": "1",
+      "bind": {}
+    },
+    {
+      "id": "flora",
+      "use": "source.flora",
+      "version": "1",
+      "bind": {}
+    },
+    {
+      "id": "response",
+      "use": "source.response",
+      "version": "1",
+      "bind": {}
+    },
+    {
+      "id": "places",
+      "use": "build.habitats",
+      "version": "1",
+      "bind": {
+        "habitats": "input.habitats",
+        "flora": "flora.pack",
+        "look": "look.pack"
+      }
+    },
+    {
+      "id": "rigs",
+      "use": "build.actors",
+      "version": "1",
+      "bind": {
+        "fauna": "fauna.pack",
+        "motion": "motion.pack"
+      }
+    },
+    {
+      "id": "assemble",
+      "use": "build.collection",
+      "version": "1",
+      "bind": {
+        "places": "places.pack",
+        "actors": "rigs.pack",
+        "flora": "flora.pack",
+        "look": "look.pack",
+        "response": "response.pack"
+      }
+    }
+  ],
+  "publish": {
+    "collection": "assemble.pack"
+  }
+}

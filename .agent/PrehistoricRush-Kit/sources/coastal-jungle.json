@@ -1,0 +1,41 @@
+{
+  "id": "coastal-jungle",
+  "name": "Coastal Jungle",
+  "kind": "shore",
+  "landmark": "Reef tooth",
+  "obstacle": "Breaking wave",
+  "action": "Jump or wait",
+  "shape": "palm",
+  "trees": [
+    "tall-prehistoric-palm",
+    "short-jungle-palm",
+    "fan-cycad",
+    "broad-canopy",
+    "giant-fern-tree"
+  ],
+  "colors": {
+    "leaf": "#58c186",
+    "shade": "#14635e",
+    "earth": "#f2cf91",
+    "fog": "#83dbdf",
+    "sun": "#fff0b5",
+    "sky": "#a4eaff",
+    "soil": "#9de6da",
+    "zenith": "#037fd3",
+    "bank": "#65b63d",
+    "edge": "#1e9ba2",
+    "far": "#008179",
+    "stone": "#127584"
+  },
+  "light": 2.75,
+  "fill": 1.8,
+  "tone": 1620,
+  "decay": 0.25,
+  "cover": [
+    "leaf",
+    "grove",
+    "bloom",
+    "nest"
+  ],
+  "groupLength": 41
+}

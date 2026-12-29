@@ -1,0 +1,83 @@
+{
+  "id": "source.motion",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "pack": "data"
+  },
+  "steps": [
+    {
+      "id": "make",
+      "use": "pack.motion",
+      "version": "1",
+      "bind": {
+        "recipe": {
+          "value": {
+            "hunter": {
+              "mass": 1.18,
+              "lean": 0.18,
+              "sway": 0.105,
+              "reach": 0.22,
+              "beats": [
+                0,
+                0.5
+              ],
+              "shot": [
+                -0.84,
+                0.11
+              ],
+              "movement": "Power stride"
+            },
+            "runner": {
+              "mass": 0.68,
+              "lean": 0.32,
+              "sway": 0.13,
+              "reach": 0.34,
+              "beats": [
+                0,
+                0.5
+              ],
+              "shot": [
+                -1.03,
+                0.105
+              ],
+              "movement": "Quick stride"
+            },
+            "shield": {
+              "mass": 1.52,
+              "lean": 0.095,
+              "sway": 0.065,
+              "reach": 0.135,
+              "beats": [
+                0,
+                0.21,
+                0.5,
+                0.71
+              ],
+              "shot": [
+                -0.97,
+                0.16
+              ],
+              "movement": "Heavy stride"
+            },
+            "flyer": {
+              "mass": 0.43,
+              "lean": 0.46,
+              "sway": 0.23,
+              "reach": 0.52,
+              "beats": [],
+              "shot": [
+                -0.7,
+                0.19
+              ],
+              "movement": "Glide"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "pack": "make.pack"
+  }
+}

@@ -23,7 +23,7 @@ export function paint(T,model,options=defaults){
   const {skin,belly,accent,motif,feature}=options;
   const primary=new T.Color(),base=new T.Color(),mark=new T.Color(palette[accent||2]);
   model.object.traverse(node=>{
-    if(node.name.endsWith('-head-surface'))node.scale.setScalar(project.models.featureScale[feature]);
+    if(node.name.endsWith('-head-surface'))node.scale.setScalar((node.userData.headRatio??1)*project.models.featureScale[feature]);
     if(!node.isMesh)return;
     const g=node.geometry,a=g.attributes.color,p=g.attributes.position;
     if(!a)return;

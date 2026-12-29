@@ -13,20 +13,25 @@
       "bind": {
         "settings": {
           "value": {
-            "nearBands": {"cover": 55, "shrub": 78, "tree": 148, "landmark": 180},
+            "nearBands": {
+              "cover": 55,
+              "shrub": 78,
+              "tree": 148,
+              "landmark": 180
+            },
             "crossfadeMetres": 21,
             "behindBlend": 18,
             "markerMetres": 132,
             "ridgeDetail": 405,
             "hysteresis": 0.12,
             "blendSeconds": 0.38,
-            "ribs": [
-              13,
+            "divisions": [
+              0,
+              28,
+              16,
               10,
-              8,
-              6,
-              4,
-              3
+              7,
+              5
             ],
             "rings": [
               6,
@@ -36,6 +41,14 @@
               2,
               1
             ],
+            "ribs": [
+              13,
+              10,
+              8,
+              6,
+              4,
+              3
+            ],
             "branches": [
               13,
               10,
@@ -43,14 +56,6 @@
               5,
               3,
               2
-            ],
-            "divisions": [
-              0,
-              28,
-              16,
-              10,
-              7,
-              5
             ]
           }
         },

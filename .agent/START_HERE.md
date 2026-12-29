@@ -1,3 +1,7 @@
+# Prehistoric Rush authoring
+
+Open the [PrehistoricRush-Kit](PrehistoricRush-Kit/README.md) for current 0.0.9 authoring, preview and validation. Regenerate the seven environment sequences and the shared reserve before testing the game. The earlier verification record below documents the previous race runtime.
+
 # START HERE: PrehistoricRush Race and Streamed-World Verification
 
 **Last aligned:** `2026-08-25`

@@ -297,6 +297,16 @@
       }
     },
     {
+      "id": "reserveFactory",
+      "use": "load",
+      "version": "1",
+      "bind": {
+        "file": {
+          "value": "reserve.nexus"
+        }
+      }
+    },
+    {
       "id": "link",
       "use": "link",
       "version": "1",
@@ -331,7 +341,8 @@
             "compositionFactory.part",
             "lodFactory.part",
             "streamingFactory.part",
-            "renderingFactory.part"
+            "renderingFactory.part",
+            "reserveFactory.part"
           ]
         }
       }

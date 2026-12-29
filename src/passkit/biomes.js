@@ -12,13 +12,9 @@ export function uploadInstances(mesh){
  dirty(mesh.instanceMatrix);
  if(mesh.instanceColor)dirty(mesh.instanceColor);
 }
-const biomeData={
- basalt:[0x442952,0xc87b6b,0x46324b,0x231c34,0x301e36,0xffc08a,0x352c60,0x7a4247,0x52304a],
- dune:[0x197bc3,0xffe2ac,0xecaa61,0xc56b3d,0xba633e,0xffedba,0x86cdff,0xe88042,0x923e3b],
- forest:[0x1e96bc,0x99d5e7,0xd49253,0x6b993a,0x488039,0xffefbd,0x9bdcfe,0x126452,0x15423d],
- marsh:[0x324777,0xcb9fb2,0x8d6270,0x36585c,0x27626e,0xffb67a,0x9bbfff,0x146077,0x253f52],
- shore:[0x037fd3,0xa1ddd9,0xf0c77d,0x65b63d,0x1e9ba2,0xfff0be,0x9eeaff,0x008179,0x127584]
-};
+const environments=Object.fromEntries(Object.values(project.reserve.places).map(h=>[h.kind,h]));
+const biomeData=Object.fromEntries(Object.values(environments).map(({kind,colors:c})=>[kind,
+ [c.zenith,c.fog,c.earth,c.bank,c.edge,c.sun,c.sky,c.far,c.stone].map(x=>parseInt(x.slice(1),16))]));
 export function palette(kind){
  const [zenith,haze,road,bank,edge,sun,sky,far,stone]=biomeData[kind];
  return {zenith,haze,road,bank,edge,sun,sky,far,stone};
@@ -35,10 +31,11 @@ export function atmosphere(scene,id,compact){
 export function horizon(T,scene,field,sun,F,r){
  const kind=field.trail.kind,p=palette(kind),hot=kind==='basalt',mist=kind==='marsh';
  const hemi=scene.children.find(o=>o.isHemisphereLight);
- hemi.color.setHex(p.sky);hemi.groundColor.setHex(hot?0xe15630:mist?0x944775:0xcd865c);hemi.intensity=hot?1.78:1.64;
- sun.color.setHex(p.sun);sun.intensity=hot?3.25:3.15;
+ const [key,fill]=environments[kind].lights;
+ hemi.color.set(fill.color);hemi.groundColor.set(fill.metadata.ground);hemi.intensity=fill.intensity;
+ sun.color.set(key.color);sun.intensity=key.intensity;
  scene.fog=new T.Fog(p.haze,hot?31:mist?29:42,hot?133:mist?136:152);
- const direction=new T.Vector3(-.62,hot?.56:.83,.58).normalize();
+ const direction=new T.Vector3().fromArray(key.position).normalize();
  scene.add(sun.target);
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  Object.assign(sun.shadow.camera,{left:-22,right:22,bottom:-22,top:22,near:1,far:115});
@@ -68,7 +65,7 @@ export function horizon(T,scene,field,sun,F,r){
  sky.name='Daylight and clouds';sky.frustumCulled=false;sky.renderOrder=15;scene.add(sky);
  return (s,cam)=>{
   sky.position.copy(cam.position);sky.material.uniforms.t.value=s.steady?0:s.time;
-  sun.castShadow=!!F[5];sun.target.position.set(s.x+7*Math.sin(s.yaw),s.y,s.z+7*Math.cos(s.yaw));
+  sun.castShadow=key.castsShadow&&!!F[5]&&!r.userData?.performanceMode;sun.target.position.set(s.x+7*Math.sin(s.yaw),s.y,s.z+7*Math.cos(s.yaw));
   sun.position.copy(sun.target.position).addScaledVector(direction,56);
  };
 }

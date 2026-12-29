@@ -1,5 +1,5 @@
 import {project,policies} from '../shared/project.js';
-const lens=project.lens.settings;
+const lens=project.lens.settings,response=project.reserve.response;
 import {clamp} from './feedback.js';
 export function pose(T,object,world,F){
  const bones=[];
@@ -102,16 +102,23 @@ export function cameraRig(T,cam,world,F,field){
     }
    }
    if(!cut){
-    const eased=prev.rise+(rise-prev.rise)*smooth(rise>prev.rise?9:4.8);
+    const eased=prev.rise+(rise-prev.rise)*smooth(rise>prev.rise?response.horizonEase*1.22:response.horizonEase*.65);
     rise=Math.max(eased,rise-.38);
    }
-   const hFov=lens.baseFov+(F[83]&&!steady?lens.speedFov*v:0)-(F[89]?lens.pulseFov*pulse:0);
+   // Keep every impulse local to the presentation camera. A reward opens the
+   // view while a blocked lane pulls it in. Both settle without changing pace.
+   const boost=s.sprint?response.boostFov:0;
+   const lunge=(s.hit?1:-response.subtle)*lens.pulseFov*pulse;
+   const hFov=lens.baseFov+(F[83]&&!steady?lens.speedFov*v+boost:0)-(F[89]?lunge:0);
+   const weight=clamp(s.weight??1,.5,1.6);
+   const compression=steady||s.fly?0:response.landKick*weight*Math.exp(-12*(s.landAge??4));
+   const recoil=steady||!s.hit?0:response.impactKick*pulse*pulse;
    fov=cut?hFov:prev.fov+(hFov-prev.fov)*smooth(5);
    const lean=!steady&&F[88]?steer*lens.lean:0;
-   const bias=cut?lean:prev.bias+(lean-prev.bias)*smooth(6);
+   const bias=cut?lean:prev.bias+(lean-prev.bias)*smooth(Math.abs(lean)>Math.abs(prev.bias)?12:8);
    const sway=lens.shakeX*shake*Math.sin(s.age*40);
-   p.set(x-back*sx+cz*sway,height+rise+lens.shakeY*shake*Math.cos(s.age*37),z-back*cz-sx*sway);
-   const pitch=Math.atan2(rise,back)-Math.atan(.258*Math.tan(fov*Math.PI/360));
+   p.set(x-back*sx+cz*sway,height+rise-compression+recoil+lens.shakeY*shake*Math.cos(s.age*37),z-back*cz-sx*sway);
+   const pitch=Math.atan2(rise-compression+recoil,back)-Math.atan(.258*Math.tan(fov*Math.PI/360));
    cam.lookAt(p.x+Math.sin(heading+bias),p.y-Math.tan(pitch),p.z+Math.cos(heading+bias));
    prev={m,x,z,heading,rise,fov,bias,time:s.time};
   }else{

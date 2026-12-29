@@ -54,3 +54,17 @@ const receipt = {adapterSource:"51f7c0e", branch:NEXUS_REF, engine:NEXUS_COMMIT,
   physicsProvider:pkg.exports["./domains/physics/provider-contract"], entries:ENGINE_ENTRIES, outputs};
 writeFileSync(path.join(outdir,"build.json"),JSON.stringify(receipt,null,2)+"\n");
 console.log("Monarch",NEXUS_COMMIT,receipt.sourceModules,"modules,",result.outputFiles.length,"artifacts");
+
+// Room contracts must share the runtime's source revision, even on the static host.
+const network = "src/core-domains/network/";
+const repository = "https://github.com/LuminaryLabs-Dev/NexusEngine";
+const networkDir = path.resolve(root,"vendor/network-"+NEXUS_COMMIT.slice(0,12));
+const files = {};
+for(const file of ["portable.js",...["","authority/","replication/","session/","tick-sync/"].map(p=>"multiplayer/"+p+"contracts.js")]){
+ const src=network+file;
+ const dest=path.join(networkDir,file);
+ mkdirSync(path.dirname(dest),{recursive:true});
+ copyFileSync(path.resolve(engine,src),dest);
+ files[file]={gitBlob:execFileSync("git",["-C",engine,"rev-parse","HEAD:"+src],{encoding:"utf8"}).trim(),source:repository+"/blob/"+NEXUS_COMMIT+"/"+src};
+}
+writeFileSync(path.join(networkDir,"source.json"),JSON.stringify({repository,branch:NEXUS_REF,commit:NEXUS_COMMIT,root:network,files},null,2)+"\n");

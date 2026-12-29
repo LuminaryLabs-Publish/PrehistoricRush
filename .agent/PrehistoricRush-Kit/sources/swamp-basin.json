@@ -1,0 +1,41 @@
+{
+  "id": "swamp-basin",
+  "name": "Swamp Basin",
+  "kind": "marsh",
+  "landmark": "Cypress knees",
+  "obstacle": "Mud pool",
+  "action": "Jump",
+  "shape": "reed",
+  "trees": [
+    "marsh-horsetail-tower",
+    "forked-ghostwood",
+    "broad-canopy",
+    "moss-column",
+    "understory-cycad"
+  ],
+  "colors": {
+    "leaf": "#95bc5a",
+    "shade": "#24535a",
+    "earth": "#997364",
+    "fog": "#86bbad",
+    "sun": "#fed895",
+    "sky": "#a0dacc",
+    "soil": "#69b8ae",
+    "zenith": "#324777",
+    "bank": "#36585c",
+    "edge": "#27626e",
+    "far": "#146077",
+    "stone": "#253f52"
+  },
+  "light": 2.05,
+  "fill": 1.67,
+  "tone": 285,
+  "decay": 0.38,
+  "cover": [
+    "reed",
+    "grove",
+    "reed",
+    "mushroom"
+  ],
+  "groupLength": 30
+}

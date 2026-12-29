@@ -1,0 +1,72 @@
+{
+  "id": "streaming",
+  "version": "1",
+  "inputs": {},
+  "outputs": {
+    "scene": "data"
+  },
+  "steps": [
+    {
+      "id": "build",
+      "use": "policy",
+      "version": "1",
+      "bind": {
+        "settings": {
+          "value": {
+            "distantMetres": 1180,
+            "compactDistantMetres": 970,
+            "weatherLength": 22,
+            "weatherBehind": 1,
+            "weatherAhead": 2,
+            "section": 48,
+            "normalRadius": 296,
+            "compactRadius": 206,
+            "behind": 82,
+            "leadSeconds": 2.8,
+            "maxSections": 16,
+            "budgetMs": 2.6,
+            "preload": 3,
+            "steps": 2,
+            "prefetchSections": 2,
+            "sourceSlice": 3
+          }
+        },
+        "rules": {
+          "value": {
+            "lookahead": {
+              "inputs": [
+                "speed"
+              ],
+              "rows": [
+                [
+                  [
+                    [
+                      "speed",
+                      "gte",
+                      26
+                    ]
+                  ],
+                  108
+                ],
+                [
+                  [
+                    [
+                      "speed",
+                      "gte",
+                      16
+                    ]
+                  ],
+                  78
+                ]
+              ],
+              "otherwise": 52
+            }
+          }
+        }
+      }
+    }
+  ],
+  "publish": {
+    "scene": "build.scene"
+  }
+}

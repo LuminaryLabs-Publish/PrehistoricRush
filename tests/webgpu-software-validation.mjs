@@ -114,7 +114,7 @@ try {
   assert.equal(result.gpuCanvasCount, 1, "dense world must use exactly one Nexus WebGPU canvas");
   assert.ok(result.hiddenDenseFallbacks > 0, "Three dense fallback meshes must be hidden after unified WebGPU activation");
   assert.equal(result.visibleDenseFallbacks, 0, "no dense Three fallback mesh may remain visible behind the unified GPU scene");
-  assert.equal(result.versions.nexusValidatedCommit, "207eec2916367207deb38b81a57a57004c8d5275");
+  assert.equal(result.versions.nexusValidatedCommit, "c4820cd95900292ed1a704b8fbbc41e8580e0e51");
   assert.deepEqual(pageErrors, []);
   assert.deepEqual(consoleErrors, []);
 

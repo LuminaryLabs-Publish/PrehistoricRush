@@ -33,12 +33,13 @@
     "lod": "scenes/lod.nexus",
     "streaming": "scenes/streaming.nexus",
     "rendering": "scenes/rendering.nexus",
+    "reserve": "scenes/reserve.nexus",
     "heights": "scenes/heights.nexus",
     "survey": "scenes/survey.nexus"
   },
   "nexusEngine": {
-    "branch": "0.0.8",
-    "commit": "207eec2916367207deb38b81a57a57004c8d5275",
+    "branch": "0.0.9",
+    "commit": "c4820cd95900292ed1a704b8fbbc41e8580e0e51",
     "packageVersion": "0.0.8"
   }
 }

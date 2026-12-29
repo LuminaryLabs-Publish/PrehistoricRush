@@ -1,0 +1,44 @@
+{
+  "id": "jurassic-valley",
+  "name": "Jurassic Valley",
+  "kind": "forest",
+  "landmark": "Split arch",
+  "obstacle": "Fallen timber",
+  "action": "Jump",
+  "shape": "fern",
+  "trees": [
+    "giant-fern-tree",
+    "tower-conifer",
+    "understory-cycad",
+    "broad-canopy",
+    "moss-column",
+    "layered-araucaria",
+    "fan-cycad",
+    "ginkgo-crown-tree"
+  ],
+  "colors": {
+    "leaf": "#72b955",
+    "shade": "#235c41",
+    "earth": "#d4995b",
+    "fog": "#89d3df",
+    "sun": "#ffdf93",
+    "sky": "#bed89f",
+    "soil": "#bc6b39",
+    "zenith": "#1e96bc",
+    "bank": "#6b993a",
+    "edge": "#488039",
+    "far": "#126452",
+    "stone": "#15423d"
+  },
+  "light": 2.55,
+  "fill": 1.63,
+  "tone": 520,
+  "decay": 0.33,
+  "cover": [
+    "grove",
+    "leaf",
+    "mushroom",
+    "bloom"
+  ],
+  "groupLength": 34
+}

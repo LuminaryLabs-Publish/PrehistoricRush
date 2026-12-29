@@ -26,7 +26,9 @@ export function courseDressing(T,scene,field,world,compact,living=false,stripHei
   const {stage:g,dressing}=stages[field.trail.world];
   if(g.seed!==field.trail.seed||JSON.stringify(g.gates)!==JSON.stringify(field.trail.gates))throw Error("Terrain recipe and gate plan differ");
   if(!g.events?.length||JSON.stringify(g.events)!==JSON.stringify(field.trail.events))throw Error("Race and scenery schedules differ");
-  const palette={forest:[0x5e913f,0x54853d],dune:[0xd99a58,0xd89f59],marsh:[0x438576,0x39776f],basalt:[0x5e4b51,0x725252],shore:[0x63a95e,0x4f9856]}[g.kind];
+  const habitat=project.reserve.places[field.trail.world],look=project.reserve.look;
+  const hex=value=>parseInt(value.slice(1),16);
+  const palette=[hex(habitat.colors.bank),hex(habitat.colors.shade)];
   const group=new T.Group();group.name="Stage · "+g.name;scene.add(group);
   const batches={},transform=new T.Object3D(),c=new T.Color();
   for(const [key,geom] of Object.entries({boulder:new T.DodecahedronGeometry(1,0),cut:new T.CylinderGeometry(.65,1,1,6),crown:new T.IcosahedronGeometry(1,0),box:new T.BoxGeometry(),plume:new T.ConeGeometry(1,1,5)})){
@@ -154,7 +156,25 @@ export function courseDressing(T,scene,field,world,compact,living=false,stripHei
   }
   // The center stays unmarked. All colored lane markings follow the actual
   // track tangent and sit within the 1.02–3.56 m optional lane.
-  const amber=0xffbb24, jade=0x58ec99, blue=0x4bcfff, ivory=0xfff5cd;
+  const amber=hex(look.amber),jade=hex(look.safe),blue=hex(look.draft),ivory=hex(look.cream);
+  const bark=hex(look.bark),accent=hex(habitat.colors.leaf);
+  // One plant or outcrop on each gate post, using the existing instance pools.
+  function crest(p,h){
+    switch(habitat.shape){
+      case 'palm':
+      case 'fern': {
+        const spread=habitat.shape==='palm'?.7:.47;
+        for(const k of [-1,0,1])prop('plume',p,h+.76,.112,.69,.11,k?accent:jade,0,-k*spread,k*.2*Math.cos(p.yaw),-k*.2*Math.sin(p.yaw));
+        break;
+      }
+      case 'reed':
+        for(const k of [-1,0,1])accentBar(p,h+.77,k*.21,.086,k?.52:.83,.09,accent);break;
+      case 'mesa':
+        for(let i=0;i<3;i++)accentBar(p,h+.63+i*.13,0,1.56-.31*i,.135,.19,i===1?amber:hex(habitat.colors.earth));break;
+      case 'basalt':
+        for(const k of [-1,0,1])accentBar(p,h+.72,k*.23,.18,k?.48:.86,.2,k?hex(look.rush):amber,0,-k*.22);
+    }
+  }
   function accentBar(p,y,x,w,h,d,color,angle=0,lean=0){
     prop("box",p,y+x*(p.bank||0),w,h,d,color,angle,lean,x*Math.cos(p.yaw),-x*Math.sin(p.yaw));
   }
@@ -164,7 +184,8 @@ export function courseDressing(T,scene,field,world,compact,living=false,stripHei
     const color=rest?jade:pass?blue:amber;
     const ink=rest?0x105134:pass?0x15385d:0x69321c;
     const post=at(m,4.23*side),h=gate?3.65:2.48;
-    prop("cut",post,h*.45,.15,h+.75,.15,0x673e27);
+    prop("cut",post,h*.45,.15,h+.75,.15,bark);
+    if(gate)crest(post,h);
     prop("box",post,h,1.23,1.22,.17,ink);
     prop("box",post,h,1.04,1.03,.19,color);
     if(rest){
@@ -201,7 +222,8 @@ export function courseDressing(T,scene,field,world,compact,living=false,stripHei
     }
     const q=g.kind==="forest"?at(m,side*2.29):ground(m,side*2.29);
     if(g.kind==="forest"){
-      prop("box",q,.22,2.54,.43,.62,0x704025);
+      prop("cut",q,.235,.34,2.52,.34,bark,0,Math.PI/2);
+      for(const x of [-.93,-.61,.28,.72])accentBar(q,.47,x,.13,.083,.35,accent);
       prop("box",q,.44,2.54,.1,.5,0x8a532d);
       for(const x of [-.78,.65])prop("cut",q,.58,.13,.46,.13,0x966139,0,x*.52,x*Math.cos(q.yaw),-x*Math.sin(q.yaw));
       for(const x of [-1.10,1.10])accentBar(q,.26,x,.11,.47,.65,0xd69c58);
@@ -245,7 +267,16 @@ export function courseDressing(T,scene,field,world,compact,living=false,stripHei
     pulses.count=0;
     const steady=document.documentElement.dataset.prehistoricReducedMotion==="true";
     for(const {mark,q} of active){
-      if(windowOpen(g,mark,field.clock))continue;
+      if(windowOpen(g,mark,field.clock)){
+        // An open channel stays legible even with motion reduced or color removed.
+        for(const side of [-1,1]){
+          transform.rotation.set(0,q.yaw,0);
+          transform.scale.set(.085,.09,tide?1.7:1.3);
+          transform.position.set(q.x+side*Math.cos(q.yaw),q.y+.19,q.z-side*Math.sin(q.yaw));
+          transform.updateMatrix();pulses.setMatrixAt(pulses.count++,transform.matrix);
+        }
+        continue;
+      }
       const phase=steady?0:field.clock;
       if(tide){
         for(let j=-2;j<=2;j++){
@@ -374,15 +405,22 @@ export async function createTourView(T,{surface,field,world,assets,session}){
   let lastEvent=null,wasGrounded=true,landed=-4,stamp=-4,lastTime=-1;
   function enrich(s,dt){
     const t=field.clock,choice=hero.lastChoice;
-    if(t<lastTime){lastEvent=null;landed=stamp=-4;kit.screen.reset();kit.rig.reset()}
+    const contact=player.motion;
+    const committed=field.countdown<=0&&t>lastTime;
+    if(t<lastTime){wasGrounded=true;lastEvent=null;landed=stamp=-4;kit.screen.reset();kit.rig.reset()}
     lastTime=t;
     const event=choice&&choice.i!==lastEvent&&choice.outcome!=='safe'?choice.outcome:null;
     if(choice)lastEvent=choice.i;
     if(event)stamp=t;
-    if(!wasGrounded&&s.grounded)landed=t;
+    const landing=committed&&!wasGrounded&&s.grounded;
+    if(landing)landed=t;
     wasGrounded=s.grounded;
     const next=field.trail.events[hero.eventIndex],gap=next?next.m-hero.track.metres:999;
-    return {...s,dt,next,gap,age:t-stamp,pulse:Math.max(0,1-(t-stamp)/.57),landAge:t-landed,steady:steady(),time:t,
+    const hit=choice?.outcome==='miss'||choice?.outcome==='blocked';
+    const sprint=hero.surge>t||s.paceMode==='sprint';
+    const duration=project.reserve.response.signalFade*(hit?1:1.55);
+    return {...s,dt,next,gap,age:t-stamp,pulse:Math.max(0,1-(t-stamp)/duration),landAge:t-landed,steady:steady(),time:t,
+     hit,sprint,landing,weight:contact?.weight??1,step:!contact?undefined:committed&&contact.contact?contact.side:0,
      broken:choice?.type==="gate"||choice?.type==="cut",idle:field.countdown>0,event,last:choice?.outcome,staminaFraction:hero.state.stamina01,fly:hero.profile.id==='pteranodon'};
   }
   let frames=0,lastDraw=0,measured=0,totalTime=0,good=0;
@@ -408,7 +446,7 @@ export async function createTourView(T,{surface,field,world,assets,session}){
     const seconds=Math.min(.22,lastDraw?(now-lastDraw)/1000:dt);lastDraw=now;
     player.object.position.set(s.x,s.y+s.jumpHeight+hero.profile.presentation.rootOffsetY+(hero.profile.id==="pteranodon"?1.65:0),s.z);
     player.object.rotation.y=s.yaw;
-    player.update(s.status==="game"?s:{speed:0},seconds);
+    player.update(s.status==="game"&&field.countdown<=0?s:{speed:0},seconds);
     camera.position.fromArray(f.position);camera.lookAt(...f.target);
     if(f.fov&&f.fov!==camera.fov){camera.fov=f.fov;camera.updateProjectionMatrix();}
     land.update();pack.draw(seconds,display);
@@ -423,11 +461,11 @@ export async function createTourView(T,{surface,field,world,assets,session}){
     }finally{renderer.info.autoReset=autoReset;}
   }
   return {scene,camera,renderer,draw,qualityProfile:surface.qualityProfile,
-    snapshot(){return {atlasTiles:session?.atlas.tiles,stream:ecology?.snapshot(),effects:kit?.effects.snapshot(),playerPresentation:'tour-glb-'+hero.profile.id,frames,world:field.trail.world,
+    snapshot(){const stream=ecology?.snapshot();return {gait:player.motion&&{...player.motion},atlasTiles:session?.atlas.tiles,stream,effects:kit?.effects.snapshot(),playerPresentation:'tour-glb-'+hero.profile.id,frames,world:field.trail.world,
       backend:'webgl2',resolutionScale:renderer.getPixelRatio(),opponents:pack.snapshot(),terrainPatchCount:land.patches.length,
       terrainPatchIds:land.patches.map(m=>m.userData.chunk),treeFidelityPackageCount:0,
       activeForestPatches:land.patches.length,activeForestPatchIds:land.patches.map(m=>m.userData.chunk),
-      forestTargetPatchCount:land.patches.length,treeCount:ecology?.snapshot().instances??land.group.children.filter(o=>o.isInstancedMesh).reduce((n,o)=>n+o.count,0),
+      forestTargetPatchCount:land.patches.length,treeCount:stream?.instances??land.group.children.filter(o=>o.isInstancedMesh).reduce((n,o)=>n+o.count,0),
       grassCount:0,vegetationEnabled:true,triangles:renderer.info.render.triangles,draws:renderer.info.render.calls};},
     dispose(){kit?.dispose();if(session)return;land.dispose();pack.dispose();player.dispose();renderer.dispose()}
   };

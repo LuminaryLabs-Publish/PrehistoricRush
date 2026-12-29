@@ -7,8 +7,8 @@ import { PREHISTORIC_WORLD_RECIPES } from "../src/domains/prehistoric-rush/world
 import { createPrehistoricRushCourseImplementation } from "../src/domains/prehistoric-rush/course-implementation.js";
 
 const manifest = JSON.parse(readFileSync(new URL("build.json", NEXUS_SOURCE_BASE), "utf8"));
-assert.equal(NEXUS_COMMIT, "207eec2916367207deb38b81a57a57004c8d5275");
-assert.equal(NEXUS_REF, "0.0.8");
+assert.equal(NEXUS_COMMIT, "c4820cd95900292ed1a704b8fbbc41e8580e0e51");
+assert.equal(NEXUS_REF, "0.0.9");
 for (const [key, expected] of Object.entries({engine:NEXUS_COMMIT, branch:NEXUS_REF,
     three:THREE_VERSION, kits:KITS_COMMIT, providers:PROVIDERS_COMMIT, entries:ENGINE_ENTRIES})) {
   assert.deepEqual(manifest[key], expected, key);

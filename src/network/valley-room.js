@@ -288,7 +288,13 @@ export async function joinValley(preference,status,recipe){
     bus.drain(receive);
     const time=now();
     if(!self()){
-      if(!opening&&leader&&linked(leader)&&time-joinSent>1500)joinRequest();
+      // Directory discovery can succeed while the first data channel fails.
+      // Reuse the same leader, seat and admission deadline. The bus deduplicates
+      // an in-progress negotiation and the roster still needs its usual votes.
+      if(!opening&&leader&&leader!==id&&time-joinSent>1500){
+        if(linked(leader))joinRequest();
+        else {joinSent=time;bus.connect(leader);}
+      }
       return;
     }
     if(restoring.size&&time>=nextRepair){

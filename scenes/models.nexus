@@ -13,56 +13,19 @@
       "bind": {
         "config": {
           "value": {
-            "distantPaint": {"crown": "#569341", "pine": "#357246", "snag": "#a37a5c", "trunk": "#76502d", "leaf": "#649e3b", "rubble": "#a99777", "bone": "#edd59f", "mesa": "#b85d33", "basalt": "#564351", "mushroom": "#ca512a", "bloom": "#ffa442", "nest": "#8a5e3d"},
-            "species": {
-              "jurassic-valley": [
-                "giant-fern-tree",
-                "tower-conifer",
-                "understory-cycad",
-                "broad-canopy",
-                "moss-column",
-                "layered-araucaria",
-                "fan-cycad",
-                "ginkgo-crown-tree"
-              ],
-              "swamp-basin": [
-                "marsh-horsetail-tower",
-                "forked-ghostwood",
-                "broad-canopy",
-                "moss-column",
-                "understory-cycad"
-              ],
-              "coastal-jungle": [
-                "tall-prehistoric-palm",
-                "short-jungle-palm",
-                "fan-cycad",
-                "broad-canopy",
-                "giant-fern-tree"
-              ],
-              "desert-plains": [
-                "forked-ghostwood",
-                "fan-cycad",
-                "understory-cycad"
-              ],
-              "volcanic-highlands": [
-                "tower-conifer",
-                "forked-ghostwood",
-                "layered-araucaria"
-              ]
-            },
-            "silhouettes": {
-              "giant-fern-tree": "fern",
-              "tower-conifer": "pine",
-              "understory-cycad": "cycad",
-              "broad-canopy": "broad",
-              "moss-column": "column",
-              "layered-araucaria": "pine",
-              "fan-cycad": "fan",
-              "ginkgo-crown-tree": "broad",
-              "marsh-horsetail-tower": "reed",
-              "forked-ghostwood": "snag",
-              "tall-prehistoric-palm": "palm",
-              "short-jungle-palm": "palm"
+            "distantPaint": {
+              "crown": "#569341",
+              "pine": "#357246",
+              "snag": "#a37a5c",
+              "trunk": "#76502d",
+              "leaf": "#649e3b",
+              "rubble": "#a99777",
+              "bone": "#edd59f",
+              "mesa": "#b85d33",
+              "basalt": "#564351",
+              "mushroom": "#ca512a",
+              "bloom": "#ffa442",
+              "nest": "#8a5e3d"
             },
             "dyes": [
               "Natural",
@@ -81,13 +44,63 @@
               "Saddle"
             ],
             "roughness": 0.76,
-            "seed": 317,
             "minimumClearance": 5.65,
             "featureScale": [
               0.93,
               1,
               1.07
-            ]
+            ],
+            "seed": 317,
+            "silhouettes": {
+              "giant-fern-tree": "fern",
+              "tower-conifer": "pine",
+              "understory-cycad": "cycad",
+              "broad-canopy": "broad",
+              "moss-column": "column",
+              "layered-araucaria": "pine",
+              "fan-cycad": "fan",
+              "ginkgo-crown-tree": "broad",
+              "marsh-horsetail-tower": "reed",
+              "forked-ghostwood": "snag",
+              "tall-prehistoric-palm": "palm",
+              "short-jungle-palm": "palm"
+            },
+            "species": {
+              "jurassic-valley": [
+                "giant-fern-tree",
+                "tower-conifer",
+                "understory-cycad",
+                "broad-canopy",
+                "moss-column",
+                "layered-araucaria",
+                "fan-cycad",
+                "ginkgo-crown-tree"
+              ],
+              "desert-plains": [
+                "forked-ghostwood",
+                "fan-cycad",
+                "understory-cycad"
+              ],
+              "swamp-basin": [
+                "marsh-horsetail-tower",
+                "forked-ghostwood",
+                "broad-canopy",
+                "moss-column",
+                "understory-cycad"
+              ],
+              "volcanic-highlands": [
+                "tower-conifer",
+                "forked-ghostwood",
+                "layered-araucaria"
+              ],
+              "coastal-jungle": [
+                "tall-prehistoric-palm",
+                "short-jungle-palm",
+                "fan-cycad",
+                "broad-canopy",
+                "giant-fern-tree"
+              ]
+            }
           }
         }
       }

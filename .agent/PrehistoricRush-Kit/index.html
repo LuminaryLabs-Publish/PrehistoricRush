@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prehistoric Rush • Reserve studio</title>
+<style>
+@font-face{font-family:Trail;src:url('../../assets/menu/heading.woff')}
+*{box-sizing:border-box}body{background:#102d27;color:#fff2cb;font:15px system-ui;margin:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 314px;min-height:100dvh}
+section{position:relative;min-height:420px;overflow:hidden;isolation:isolate}
+canvas{width:100%;height:100%;display:block;position:absolute;inset:0;z-index:-2;touch-action:pan-y}
+section:before{content:'';position:absolute;inset:0;background:linear-gradient(#0d241a96,transparent 30%,transparent 65%,#0a2019e8);z-index:-1}
+header,footer{position:absolute;left:5%;right:5%;pointer-events:none}header{top:5%}footer{bottom:6%}
+aside{padding:30px 24px;background:#0c231e;box-shadow:0 0 50px #11271950}
+small,label,output,a{font:bold 12px system-ui;text-transform:uppercase;letter-spacing:.13em}
+small,a,output{color:#ffc550}h1,h2,h3{font:clamp(36px,5vw,78px)/.95 Trail,sans-serif;text-transform:uppercase;margin:7px 0}
+h2{font-size:30px;margin-bottom:25px}h3{font-size:26px}
+label{display:block;margin:18px 0 6px;color:#c4d6c8}
+button,select{color:inherit;font:600 15px system-ui;background:#193831;border:1px solid #49645a;border-radius:10px;min-height:43px;width:100%;padding:9px;cursor:pointer}
+button:hover,select:hover{border-color:#ffc550}input{width:100%;accent-color:#ffc550;margin:0}
+button{margin:6px 0}button.primary{color:#16251e;background:#ffc550;border:0}output{float:right}
+#checks{font-size:13px;color:#a8d7bd;min-height:32px}a{display:inline-block;margin-top:14px}
+[hidden]{display:none!important}.field #quiz{display:block}.field #edit{display:none}
+details{margin-top:18px}summary{cursor:pointer;color:#ffc550;font-weight:650}
+@media(min-width:761px){main{height:100dvh;overflow:hidden}aside{overflow:auto;scrollbar-color:#5d8375 #0c231e}section{min-height:0}}
+@media(max-width:760px){main{display:block}section{min-height:48dvh}aside{padding:18px 6%}h2{margin-bottom:10px}label{margin-top:10px}}
+</style></head>
+<body><main><section><canvas aria-label="Habitat preview. Drag to orbit."></canvas>
+<header><small id="stamp">PREHISTORIC RUSH &nbsp; / &nbsp; RESERVE</small><h1 id="region">Loading…</h1></header>
+<footer><small id="kind"></small><h3 id="name"></h3></footer></section>
+<aside><div id="edit"><small>Authoring kit &nbsp; • &nbsp; 01</small><h2>Field studio</h2>
+<label for="place">Habitat</label><select id="place"></select>
+<label for="species">Dinosaur</label><select id="species"></select>
+<label for="move">Motion</label><select id="move"><option value="idle">Breathe</option><option value="run">Run</option><option value="air">Jump</option><option value="ability">Signature</option></select>
+<details><summary>Shape &amp; stride</summary>
+<label for="stride">Stride <output id="metres"></output></label><input id="stride" type="range" min="2" max="12" step=".1">
+<label for="head">Head ratio <output id="ratio"></output></label><input id="head" type="range" min=".75" max="1.32" step=".01">
+<button id="saveAnimal">Export dinosaur recipes</button>
+<button id="resetAnimal">Restore this dinosaur</button>
+</details><label for="sun">Sun strength <output id="meter"></output></label><input type="range" min=".5" max="4" step=".05" id="sun">
+<label for="leaf">Canopy tint</label><input id="leaf" type="color" style="height:32px">
+<label for="detail">Scenery detail <output id="level"></output></label><input type="range" min="0" max="5" id="detail" value="1" step="1">
+<p id="checks" role="status"></p><button class="primary" id="save">Export habitat recipe</button>
+<button id="restore">Restore this habitat</button><a href="?field=1">Play field survey ↗</a></div>
+<div id="quiz" hidden><small id="progress"></small><h2>Field survey</h2><p>Look at the head, feet and tail. Which species did you spot?</p><div id="answers"></div><p id="hint" aria-live="polite"></p><button class="primary" id="again" hidden>New expedition</button><a href="./">Open studio ↗</a></div>
+</aside></main><script type="module" src="./studio.mjs"></script></body></html>
